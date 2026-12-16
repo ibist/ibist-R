@@ -5,7 +5,7 @@
 #' @param x A 2 x 2 matrix or table of non-negative integer counts. Rows
 #'   are exposed and unexposed; columns are events and non-events.
 #' @param design \code{"cohort"} (default) or \code{"case-control"}.
-#' @param conf.level Confidence level between zero and one, default 0.95.
+#' @param conf_level Confidence level between zero and one, default 0.95.
 #' @param exposure Known population exposure proportion for cohort data.
 #' @param prevalence Known population outcome prevalence for case-control
 #'   data, strictly between zero and one. It is used to reconstruct risks
@@ -13,7 +13,7 @@
 #'   uncertainty in external estimates is not included.
 #' @param rare Logical. With case-control data and no outcome prevalence,
 #'   TRUE explicitly selects the rare-outcome odds-ratio approximation.
-#' @param rr.method Risk-ratio interval used for the cohort exposed fraction,
+#' @param rr_method Risk-ratio interval used for the cohort exposed fraction,
 #'   \code{"katz"} (default) or \code{"koopman"}. Other measures use Wald
 #'   intervals on their documented scales.
 #' @param measure Optional character vector selecting measures and their
@@ -38,9 +38,9 @@
 #' comparability and appropriate control of confounding.
 #'
 #' The exposed risk uses the uncorrected Wald interval from
-#' \code{\link{prop.2s.ci}}. Exposed fractions transform risk-ratio limits
+#' \code{\link{prop_2s_ci}}. Exposed fractions transform risk-ratio limits
 #' \eqn{[L,U]} to \eqn{[1-1/L,1-1/U]}. Katz uses log-risk-ratio limits;
-#' Koopman uses \code{\link{rr.2x2.ci}} score limits. Katz requires positive
+#' Koopman uses \code{\link{rr_2x2_ci}} score limits. Katz requires positive
 #' event counts. With Koopman, a zero exposed event count gives an undefined
 #' point estimate (NA) and extended confidence limits; no pseudo-counts are
 #' added. Both-zero event counts give the full interval \eqn{[-\infty,1]}.
@@ -113,28 +113,28 @@
 #' for Population Attributable Measures from Under-identified Models.
 #' Sections 1--3 (definitions and sampling-design identifiability).
 #' \url{https://arxiv.org/abs/2105.12901}.
-#' @seealso \code{\link{rr.2x2.ci}}, \code{\link{or.2x2.ci}},
-#'   \code{\link{prop.2s.ci}}
+#' @seealso \code{\link{rr_2x2_ci}}, \code{\link{or_2x2_ci}},
+#'   \code{\link{prop_2s_ci}}
 #' @examples
 #' vf <- matrix(c(38, 62, 267, 717), 2, byrow = TRUE)
-#' impact.2x2(vf, design = "cohort")
-#' impact.2x2(vf, design = "cohort", exposure = 0.1)
+#' impact_2x2(vf, design = "cohort")
+#' impact_2x2(vf, design = "cohort", exposure = 0.1)
 #' coffee <- matrix(c(265, 483, 112, 280), 2, byrow = TRUE)
-#' impact.2x2(coffee, design = "case-control", rare = TRUE)
-#' impact.2x2(coffee, design = "case-control", prevalence = 0.01)
+#' impact_2x2(coffee, design = "case-control", rare = TRUE)
+#' impact_2x2(coffee, design = "case-control", prevalence = 0.01)
 #' @export
-impact.2x2 <- function(
-  x, design = c("cohort", "case-control"), conf.level = 0.95,
+impact_2x2 <- function(
+  x, design = c("cohort", "case-control"), conf_level = 0.95,
   exposure = NULL, prevalence = NULL, rare = FALSE,
-  rr.method = c("katz", "koopman"), measure = NULL,
+  rr_method = c("katz", "koopman"), measure = NULL,
   alternative = NULL, tol = 1e-8, side = NULL
 ) {
   data.name <- deparse(substitute(x))
   design <- match.arg(design)
-  rr.method <- match.arg(rr.method)
+  rr_method <- match.arg(rr_method)
   orientation <- resolve_ci_side(side, alternative)
   side <- orientation$side
-  validate_binomial_ci_settings(conf.level, orientation$alternative, tol)
+  validate_binomial_ci_settings(conf_level, orientation$alternative, tol)
   validate_ci_flag(rare, "rare")
   if (!is.matrix(x) && !inherits(x, "table")) {
     stop("'x' must be a 2 x 2 table of non-negative integer counts.")
@@ -163,8 +163,8 @@ impact.2x2 <- function(
     if (!is.null(prevalence) && (prevalence == 0 || prevalence == 1)) {
       stop("'prevalence' must be strictly between zero and one.")
     }
-    if (rr.method != "katz") {
-      stop("'rr.method' applies only to the cohort exposed fraction.")
+    if (rr_method != "katz") {
+      stop("'rr_method' applies only to the cohort exposed fraction.")
     }
     if (is.null(prevalence) && !rare) {
       stop("Supply outcome prevalence or explicitly set 'rare = TRUE'.")
@@ -203,7 +203,7 @@ impact.2x2 <- function(
   notes <- rep(NA_character_, length(measure))
   methods <- vapply(measure, function(m) {
     if (m == "fraction-exposed" && design == "cohort") {
-      paste(rr.method, "RR transformation")
+      paste(rr_method, "RR transformation")
     } else if (m == "fraction-exposed" && !known) {
       "Wald OR transformation (rare outcome)"
     } else if (startsWith(m, "fraction")) "log-complement Wald" else "Wald"
@@ -214,20 +214,20 @@ impact.2x2 <- function(
       if (known) {
         j <- match(m, choices)
         impact_wald(model$center[j], model$variance[j],
-                    conf.level, side, startsWith(m, "fraction"))
+                    conf_level, side, startsWith(m, "fraction"))
       } else if (m == "risk-exposed") {
-        as.numeric(prop.2s.ci(tab, conf.level = conf.level, method = "wald",
+        as.numeric(prop_2s_ci(tab, conf_level = conf_level, method = "wald",
                              correct = FALSE, side = side)$conf.int)
       } else if (m == "fraction-exposed") {
         fit <- if (design == "cohort") {
-          rr.2x2.ci(tab, conf.level = conf.level, method = rr.method,
+          rr_2x2_ci(tab, conf_level = conf_level, method = rr_method,
                     side = side, tol = tol)
-        } else or.2x2.ci(tab, conf.level = conf.level, method = "wald",
+        } else or_2x2_ci(tab, conf_level = conf_level, method = "wald",
                          side = side)
         as.numeric(1-1/fit$conf.int)
       } else {
         moments <- impact_population(tab, m, design, exposure)
-        impact_wald(moments$center, moments$variance, conf.level, side,
+        impact_wald(moments$center, moments$variance, conf_level, side,
                     startsWith(m, "fraction"))
       }
     }, error = function(err) {
@@ -242,12 +242,12 @@ impact.2x2 <- function(
   }
   limits <- do.call(rbind, intervals)
   dimnames(limits) <- list(measure, c("lower", "upper"))
-  attr(limits, "conf.level") <- conf.level
+  attr(limits, "conf.level") <- conf_level
   structure(list(estimate = estimates[measure], conf.int = limits,
     method = unname(methods), measure = measure, design = design,
-    conf.level = conf.level, side = side,
+    conf.level = conf_level, side = side,
     alternative = orientation$alternative, observed = tab,
-    data.name = data.name, rr.method = rr.method,
+    data.name = data.name, rr.method = rr_method,
     exposure = if (known) model$exposure else {
       if (design == "cohort") unname(e) else NULL
     },
@@ -264,11 +264,11 @@ impact.2x2 <- function(
     notes = notes), class = "ibist_impact")
 }
 
-impact_wald <- function(center, variance, conf.level, side, fraction) {
+impact_wald <- function(center, variance, conf_level, side, fraction) {
   if (!is.finite(center) || !is.finite(variance) || variance < 0) {
     stop("The log-complement or its variance is undefined at this boundary.")
   }
-  z <- stats::qnorm(ci_tail(conf.level, side), lower.tail = FALSE)
+  z <- stats::qnorm(ci_tail(conf_level, side), lower.tail = FALSE)
   limits <- if (fraction) {
     -expm1(center + c(1, -1)*z*sqrt(variance))
   } else center + c(-1, 1)*z*sqrt(variance)
@@ -336,7 +336,7 @@ impact_population <- function(tab, measure, design, exposure) {
        center = center, variance = variance)
 }
 
-#' @rdname impact.2x2
+#' @rdname impact_2x2
 #' @param row.names Optional row names for the summary data frame.
 #' @param optional Logical, passed to \code{as.data.frame()}.
 #' @param ... Further arguments passed to the print or data-frame method.
@@ -351,7 +351,7 @@ as.data.frame.ibist_impact <- function(x, row.names = NULL, optional = FALSE,
              }, check.names = !optional, ...)
 }
 
-#' @rdname impact.2x2
+#' @rdname impact_2x2
 #' @param digits Number of significant digits to print.
 #' @export
 print.ibist_impact <- function(x, digits = max(3L, getOption("digits")-3L),

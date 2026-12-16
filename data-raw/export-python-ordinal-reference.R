@@ -36,11 +36,11 @@ for (example in examples) {
   if (!is.null(example$col_labels)) colnames(tab) <- example$col_labels
   for (alternative in c("two.sided", "greater", "less")) {
     level <- if (alternative == "two.sided") 0.95 else 0.9
-    args <- list(x = tab, conf.level = level, alternative = alternative)
-    if (!is.null(example$row_scores)) args$row.scores <- example$row_scores
-    if (!is.null(example$col_scores)) args$col.scores <- example$col_scores
+    args <- list(x = tab, conf_level = level, alternative = alternative)
+    if (!is.null(example$row_scores)) args$row_scores <- example$row_scores
+    if (!is.null(example$col_scores)) args$col_scores <- example$col_scores
     if (!is.null(example$measure)) args$measure <- example$measure
-    result <- do.call(ordinal.assoc, args)
+    result <- do.call(ordinal_assoc, args)
     example$x <- lapply(seq_len(nrow(tab)), function(i) unname(tab[i, ]))
     cases[[length(cases) + 1L]] <- c(
       example, list(

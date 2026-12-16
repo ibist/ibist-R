@@ -1,9 +1,9 @@
 % Generated from R/ca_trend_test.R: do not edit by hand
-\name{ca.trend.test}
-\alias{ca.trend.test}
+\name{ca_trend_test}
+\alias{ca_trend_test}
 \title{Cochran-Armitage Trend Test}
 \usage{
-ca.trend.test(
+ca_trend_test(
   x,
   scores = NULL,
   alternative = c("two.sided", "greater", "less"),
@@ -47,10 +47,10 @@ the table has many rows or large margins.
 }
 \examples{
 tab <- matrix(c(106, 109, 128, 130, 99, 95, 76, 74), nrow = 4)
-ca.trend.test(tab)
-ca.trend.test(tab, scores = c(1, 2, 4, 8), alternative = "greater")
+ca_trend_test(tab)
+ca_trend_test(tab, scores = c(1, 2, 4, 8), alternative = "greater")
 small.tab <- matrix(c(2, 0, 1, 1, 0, 2), nrow = 3, byrow = TRUE)
-ca.trend.test(small.tab, exact = TRUE)
+ca_trend_test(small.tab, exact = TRUE)
 }
 \references{
 Cochran, W. G. (1954). Some methods for strengthening the common

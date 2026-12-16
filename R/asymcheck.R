@@ -6,7 +6,7 @@
 #' @param object A supported inference function, a supported result, or raw
 #'   counts with an explicit \code{method}.
 #' @param ... Arguments of the inference function for a pre-check. Raw
-#'   one-rate counts accept the arguments of \code{rate.1s.ci()}.
+#'   one-rate counts accept the arguments of \code{rate_1s_ci()}.
 #' @param method Raw-data procedure: \code{"pearson"}, \code{"lr"},
 #'   \code{"fisher"}, or \code{"mantel-haenszel"}. Rate CI methods
 #'   \code{"exact"}, \code{"score"}, \code{"wh"}, \code{"wald"}, and
@@ -14,20 +14,20 @@
 #'   this is that function's method argument. Omit for result objects.
 #'
 #' @details
-#' Function pre-checks support \code{indep.test()}, \code{rate.1s.ci()},
+#' Function pre-checks support \code{indep_test()}, \code{rate_1s_ci()},
 #' and \code{stats::mantelhaen.test()} for 2 x 2 x K tables. They do not
-#' run the test or interval. Results from \code{indep.test()} and newly
-#' computed \code{rate.1s.ci()} objects support post-checks. Arbitrary
+#' run the test or interval. Results from \code{indep_test()} and newly
+#' computed \code{rate_1s_ci()} objects support post-checks. Arbitrary
 #' htest objects without the required inputs are not reconstructed by
 #' evaluating their printed data names.
-#' GLM GOF pre-checks accept \code{asymcheck(glm.gof, fit = fit, ...)}.
+#' GLM GOF pre-checks accept \code{asymcheck(glm_gof, fit = fit, ...)}.
 #' Their results support post-checks, including multiple-method collections.
 #' Grouped binomial GOF checks use the Chapter 11 binomial guideline within
 #' Chapter 16's covariate-pattern/risk groups; HL also checks actual H >= 6.
 #' Poisson GOF reports the Chapter 23 expected-count screen and small counts.
 #' Osius-Rojek/Stukel adequacy remains unassessed. Positive GOF df and usable
 #' standardization are separate computability information; inference rejects
-#' uncomputable tests. See \code{\link{glm.gof}} for sources and interpretation.
+#' uncomputable tests. See \code{\link{glm_gof}} for sources and interpretation.
 #' Convergence, model rank, and distance from fitted-value boundaries are
 #' retained. All supported GLM GOF methods use asymptotic reference laws.
 #'
@@ -44,8 +44,8 @@
 #' \eqn{n\pi_0(1-\pi_0)\ge5}; two-sample equality tests check the four pooled
 #' expected counts >= 5. Base R results lack retained counts: use pre-checks.
 #'
-#' CI pre-checks support \code{prop.1s.ci()}, \code{prop.2s.ci()},
-#' \code{rr.2x2.ci()}, and \code{or.2x2.ci()}. New results retain inputs for
+#' CI pre-checks support \code{prop_1s_ci()}, \code{prop_2s_ci()},
+#' \code{rr_2x2_ci()}, and \code{or_2x2_ci()}. New results retain inputs for
 #' attached/post checks. Approximate methods use the book's original-sample
 #' binomial-normal guideline \eqn{n_i\hat\pi_i(1-\hat\pi_i)\ge5} in each
 #' sample. One-sample vector inputs are checked separately. Continuity
@@ -56,13 +56,13 @@
 #' not guarantee nominal coverage. Odds-ratio pre-checks accept named
 #' \code{tol} through \code{...}; no conditional inversion is run.
 #'
-#' Rate test pre-checks accept \code{rate.test()}. A one-rate test checks
+#' Rate test pre-checks accept \code{rate_test()}. A one-rate test checks
 #' null expected events \eqn{\lambda_0T\ge10}. A two-rate equality test checks
 #' \eqn{n\pi_0(1-\pi_0)\ge5}, where \eqn{n=x_1+x_2} and
 #' \eqn{\pi_0=T_1/(T_1+T_2)}. These checks apply to the test approximation,
 #' not its accompanying interval, which can use a different construction.
 #'
-#' For \code{rate.2s.ci()}, log-Wald checks both observed counts > 10;
+#' For \code{rate_2s_ci()}, log-Wald checks both observed counts > 10;
 #' conditional score uses the one-proportion CI guideline after conditioning
 #' on the total. Exact intervals need no asymptotic check. Pre/attached/post
 #' checks retain counts, exposures, method order, repetitions, and CI side.
@@ -93,21 +93,21 @@
 #'   Chapter 14 (contingency tables), Chapter 15 (risk ratios, odds ratios,
 #'   and Mantel--Haenszel), and Chapters 21--22 (Poisson rates). Criteria
 #'   follow the inferential summaries and practical notes in those chapters.
-#' @seealso \code{\link{indep.test}}, \code{\link{rate.1s.ci}},
-#'   \code{\link{mantelhaen.asymcheck}}, \code{\link{prop.1s.ci}},
-#'   \code{\link{prop.2s.ci}}, \code{\link{rr.2x2.ci}},
-#'   \code{\link{or.2x2.ci}}, \code{\link{rate.test}},
-#'   \code{\link{rate.2s.ci}}
+#' @seealso \code{\link{indep_test}}, \code{\link{rate_1s_ci}},
+#'   \code{\link{mantelhaen_asymcheck}}, \code{\link{prop_1s_ci}},
+#'   \code{\link{prop_2s_ci}}, \code{\link{rr_2x2_ci}},
+#'   \code{\link{or_2x2_ci}}, \code{\link{rate_test}},
+#'   \code{\link{rate_2s_ci}}
 #' @examples
 #' tab <- matrix(c(12, 8, 5, 15), 2)
-#' asymcheck(indep.test, x = tab)
-#' fit <- indep.test(tab, asymcheck = TRUE)
+#' asymcheck(indep_test, x = tab)
+#' fit <- indep_test(tab, asymcheck = TRUE)
 #' fit$diagnostics
 #' asymcheck(fit)
-#' asymcheck(rate.1s.ci, x = 12, exposure = 100, method = "wald")
+#' asymcheck(rate_1s_ci, x = 12, exposure = 100, method = "wald")
 #' vf <- matrix(c(38, 62, 267, 717), 2, byrow = TRUE)
-#' asymcheck(rr.2x2.ci, x = vf)
-#' fit <- or.2x2.ci(vf, method = "gart", asymcheck = TRUE)
+#' asymcheck(rr_2x2_ci, x = vf)
+#' fit <- or_2x2_ci(vf, method = "gart", asymcheck = TRUE)
 #' asymcheck(fit)
 #' @export
 asymcheck <- function(object, ..., method = NULL) {
@@ -119,29 +119,29 @@ asymcheck <- function(object, ..., method = NULL) {
       return(.asymcheck_prop_test(.asymcheck_bind(object, args),
         exact = identical(object, stats::binom.test)))
     }
-    adapters <- c(prop.1s.ci = "p1", prop.2s.ci = "p2", rr.2x2.ci = "rr",
-                  or.2x2.ci = "or", rate.2s.ci = "rate2")
+    adapters <- c(prop_1s_ci = "p1", prop_2s_ci = "p2", rr_2x2_ci = "rr",
+                  or_2x2_ci = "or", rate_2s_ci = "rate2")
     for (name in names(adapters)) {
       if (exists(name, mode = "function") && identical(object, get(name))) {
         args <- .asymcheck_bind(object, args,
-          allowed.dots = if (name == "or.2x2.ci") "tol" else character())
+          allowed.dots = if (name == "or_2x2_ci") "tol" else character())
         args$family <- unname(adapters[name])
         return(.asymcheck_book_ci(args))
       }
     }
-    if (exists("rate.test", mode = "function") &&
-        identical(object, rate.test)) {
+    if (exists("rate_test", mode = "function") &&
+        identical(object, rate_test)) {
       return(.asymcheck_rate_test(.asymcheck_bind(object, args)))
     }
-    if (exists("glm.gof", mode = "function") && identical(object, glm.gof)) {
+    if (exists("glm_gof", mode = "function") && identical(object, glm_gof)) {
       args <- .asymcheck_bind(object, args, input = "fit")
       return(do.call(.glm_gof_precheck, args))
     }
-    if (identical(object, indep.test)) {
+    if (identical(object, indep_test)) {
       args <- .asymcheck_bind(object, args)
       return(.asymcheck_indep(args$x, args$method, args$correct))
     }
-    if (identical(object, rate.1s.ci)) {
+    if (identical(object, rate_1s_ci)) {
       args <- .asymcheck_bind(object, args)
       return(.asymcheck_rate(args))
     }
@@ -188,7 +188,7 @@ asymcheck <- function(object, ..., method = NULL) {
         !is.null(object$inputs)) {
       return(.asymcheck_rate(list(x = object$inputs$x,
         exposure = object$inputs$exposure, method = object$method,
-        conf.level = object$conf.level, correct = object$correct,
+        conf_level = object$conf.level, correct = object$correct,
         side = object$side, alternative = NULL)))
     }
     stop("unsupported result or missing retained inputs; use a pre-check")
@@ -201,11 +201,11 @@ asymcheck <- function(object, ..., method = NULL) {
   if (length(method) == 1L && method %in% c("pearson", "lr", "fisher")) {
     args$x <- object
     args$method <- method
-    return(do.call(asymcheck, c(list(object = indep.test), args)))
+    return(do.call(asymcheck, c(list(object = indep_test), args)))
   }
   args$x <- object
   args$method <- method
-  do.call(asymcheck, c(list(object = rate.1s.ci), args))
+  do.call(asymcheck, c(list(object = rate_1s_ci), args))
 }
 
 .asymcheck_bind <- function(fun, args, input = "x",
@@ -326,12 +326,12 @@ asymcheck <- function(object, ..., method = NULL) {
   exposure <- args$exposure
   if (!is.numeric(x) || length(x) != 1L || !is.finite(x) || x < 0 ||
       x != floor(x) || x > 2^53 - 1) stop("invalid event count")
-  for (name in c("exposure", "conf.level")) {
+  for (name in c("exposure", "conf_level")) {
     value <- args[[name]]
     if (!is.numeric(value) || length(value) != 1L || !is.finite(value) ||
         value <= 0) stop(paste(name, "must be positive and finite"))
   }
-  if (args$conf.level >= 1) stop("conf.level must be in (0, 1)")
+  if (args$conf_level >= 1) stop("conf_level must be in (0, 1)")
   .asymcheck_flag(args$correct, "correct")
   orientation <- resolve_ci_side(args$side, args$alternative)
   methods <- args$method
@@ -354,7 +354,7 @@ asymcheck <- function(object, ..., method = NULL) {
   }))
   .asymcheck_new("one-sample Poisson rate interval", methods,
     any(approximate), checks,
-    list(x = x, exposure = exposure, conf.level = args$conf.level,
+    list(x = x, exposure = exposure, conf.level = args$conf_level,
       side = orientation$side, correct = args$correct,
       approximate = approximate, exact.fallback = fallback),
     c("Book Ch. 21: observed-count guidance, not a coverage guarantee.",
@@ -376,3 +376,4 @@ print.ibist_asymcheck <- function(x, digits = 4L, ...) {
   cat(paste(x$notes, collapse = "\n"), "\n")
   invisible(x)
 }
+

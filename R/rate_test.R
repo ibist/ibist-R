@@ -13,7 +13,7 @@
 #'   \eqn{\lambda_0}, for a one-sample test. Default to 1.0. Ignored for two-sample tests.
 #' @param alternative a character string specifying the alternative hypothesis,
 #'   one of \code{"two.sided"}, \code{"less"}, or \code{"greater"}.
-#' @param conf.level confidence level for the confidence interval. For
+#' @param conf_level confidence level for the confidence interval. For
 #'   one-sample tests, the interval is the score confidence interval for the
 #'   rate. For two-sample tests, the interval is the log-Wald confidence
 #'   interval for the rate ratio.
@@ -66,7 +66,7 @@
 #'
 #' Confidence intervals:
 #' For one-sample tests, the confidence interval is the score interval for
-#' \eqn{\lambda}, as computed by \code{\link{rate.1s.ci}} with
+#' \eqn{\lambda}, as computed by \code{\link{rate_1s_ci}} with
 #' \code{method = "score"}.
 #' For two-sample tests, the confidence interval is for the rate ratio
 #' \eqn{\lambda_1/\lambda_2}. The log-Wald interval requires both event counts
@@ -75,7 +75,7 @@
 #' with upper endpoint \code{Inf}; with \code{"less"}, an upper confidence
 #' bound is returned with lower endpoint zero. The finite bound uses
 #' \eqn{z_{1-\alpha}} rather than \eqn{z_{1-\alpha/2}}, where
-#' \eqn{\alpha} is one minus \code{conf.level}. The two-sample log-Wald interval is
+#' \eqn{\alpha} is one minus \code{conf_level}. The two-sample log-Wald interval is
 #' not an inversion of the conditional binomial test, so CI and test decisions
 #' need not agree exactly.
 #'
@@ -101,26 +101,26 @@
 #' \item{data.name}{a character string describing the data.}
 #'
 #' @seealso
-#' \code{\link{rate.2s.ci}}, \code{\link[stats]{prop.test}},
+#' \code{\link{rate_2s_ci}}, \code{\link[stats]{prop.test}},
 #' \code{\link[stats]{poisson.test}}
 #'
 #' @examples
 #' ## One-sample test: compare observed rate to a reference unit rate
-#' rate.test(x = 411, exposure = 25800, r = 0.0119)
-#' rate.test(x = 411, exposure = 25800, r = 0.0119, correct = FALSE)
+#' rate_test(x = 411, exposure = 25800, r = 0.0119)
+#' rate_test(x = 411, exposure = 25800, r = 0.0119, correct = FALSE)
 #'
 #' ## Two-sample test: compare two Poisson rates
-#' rate.test(x = c(12, 5), exposure = c(100, 80))
-#' rate.test(x = c(12, 5), exposure = c(100, 80), correct = FALSE)
+#' rate_test(x = c(12, 5), exposure = c(100, 80))
+#' rate_test(x = c(12, 5), exposure = c(100, 80), correct = FALSE)
 #'
 #' ## One-sided alternative
-#' rate.test(x = 411, exposure = 25800, r = 0.0119,
+#' rate_test(x = 411, exposure = 25800, r = 0.0119,
 #'           alternative = "greater")
 #'
 #' @export
-rate.test <- function(x, exposure = 1.0, r = 1.0,
+rate_test <- function(x, exposure = 1.0, r = 1.0,
                       alternative = c("two.sided", "less", "greater"),
-                      conf.level = 0.95,
+                      conf_level = 0.95,
                       correct = TRUE, asymcheck = FALSE)
 {
   .asymcheck_flag(asymcheck, "asymcheck")
@@ -135,9 +135,9 @@ rate.test <- function(x, exposure = 1.0, r = 1.0,
   }
   if (any(x < 0) || any(abs(x - round(x)) > 0)) stop("'x' must be nonnegative integers")
   if (any(exposure <= 0)) stop("'exposure' must be positive")
-  if (!is.numeric(conf.level) || length(conf.level) != 1L ||
-      conf.level <= 0 || conf.level >= 1) {
-    stop("'conf.level' must be a single number in (0, 1)")
+  if (!is.numeric(conf_level) || length(conf_level) != 1L ||
+      conf_level <= 0 || conf_level >= 1) {
+    stop("'conf_level' must be a single number in (0, 1)")
   }
 
   if (length(x) == 1L) {
@@ -167,7 +167,7 @@ rate.test <- function(x, exposure = 1.0, r = 1.0,
                         "greater"   = pnorm(z, lower.tail = FALSE)
                         )
       
-      conf.int <- ci_score(x, exposure, conf.level, correct,
+      conf.int <- ci_score(x, exposure, conf_level, correct,
                            alternative = alternative)
       
       estimate <- c(rate = x / exposure)
@@ -189,17 +189,17 @@ rate.test <- function(x, exposure = 1.0, r = 1.0,
           stop("at least one event is required for the 2-sample test")
       }
 
-      ci <- rate.2s.ci(x, exposure, conf.level = conf.level, method = "log")
+      ci <- rate_2s_ci(x, exposure, conf_level = conf_level, method = "log")
       
       ## Conditional binomial test under H0 via prop.test()
       n  <- x1 + x2
       p0 <- exposure1 / (exposure1 + exposure2)
       
       pt <- stats::prop.test(x = x1, n = n,p = p0, alternative = alternative,
-                              conf.level = conf.level, correct = correct)
+                              conf.level = conf_level, correct = correct)
       
       ## Estimation target: rate ratio
-      conf.int <- ci_rate_ratio_log(x, exposure, conf.level,
+      conf.int <- ci_rate_ratio_log(x, exposure, conf_level,
                                     alternative = alternative)
       
       estimate <- ci$estimate
@@ -226,7 +226,7 @@ rate.test <- function(x, exposure = 1.0, r = 1.0,
       parameter   = parameter,
       p.value     = as.numeric(p.value),
       conf.int    = structure(stats::setNames(conf.int, c("lower", "upper")),
-                              conf.level = conf.level),
+                              conf.level = conf_level),
       estimate    = estimate,
       null.value  = null.value,
       alternative = alternative,
@@ -235,7 +235,7 @@ rate.test <- function(x, exposure = 1.0, r = 1.0,
   )
   class(rval) <- "htest"
   context <- list(family = "rate-test", x = x, exposure = exposure, r = r,
-    conf.level = conf.level, correct = correct, alternative = alternative)
+    conf_level = conf_level, correct = correct, alternative = alternative)
   attr(rval, "asymcheck.context") <- context
   if (asymcheck) rval$diagnostics <- .asymcheck_rate_test(context)
   rval

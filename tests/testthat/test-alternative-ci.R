@@ -3,13 +3,13 @@ test_that("kappa interval directions use the estimation variance", {
   for (level in c(0.4, 0.8, 0.95, 0.99)) {
     for (variance in c("fce", "delta")) {
       for (weights in c("unweighted", "linear", "quadratic")) {
-        two <- cohen.kappa.test(tab, weights = weights, conf.level = level,
-                                test.variance = variance)
-        greater <- cohen.kappa.test(tab, weights = weights, conf.level = level,
+        two <- cohen_kappa_test(tab, weights = weights, conf_level = level,
+                                test_variance = variance)
+        greater <- cohen_kappa_test(tab, weights = weights, conf_level = level,
                                     alternative = "greater",
-                                    test.variance = variance)
-        less <- cohen.kappa.test(tab, weights = weights, conf.level = level,
-                                 alternative = "less", test.variance = variance)
+                                    test_variance = variance)
+        less <- cohen_kappa_test(tab, weights = weights, conf_level = level,
+                                 alternative = "less", test_variance = variance)
         estimate <- unname(two$estimate)
         half <- qnorm(level) * two$std.error
         expect_equal(as.numeric(greater$conf.int),
@@ -29,9 +29,9 @@ test_that("kappa interval directions use the estimation variance", {
 test_that("all ordinal measures have direction-sensitive intervals", {
   tab <- matrix(c(12, 3, 1, 4, 9, 2, 1, 5, 13), nrow = 3, byrow = TRUE)
   for (level in c(0.4, 0.8, 0.95, 0.99)) {
-    two <- ordinal.assoc(tab, conf.level = level)
-    greater <- ordinal.assoc(tab, conf.level = level, alternative = "greater")
-    less <- ordinal.assoc(tab, conf.level = level, alternative = "less")
+    two <- ordinal_assoc(tab, conf_level = level)
+    greater <- ordinal_assoc(tab, conf_level = level, alternative = "greater")
+    less <- ordinal_assoc(tab, conf_level = level, alternative = "less")
     half <- qnorm(level) * two$std.error
     expect_equal(unname(greater$conf.int[, "lower"]),
                  pmax(-1, pmin(1, unname(two$estimate - half))))
@@ -49,10 +49,10 @@ test_that("one-sided rate score limits invert the directional score test", {
   for (count in c(0, 1, 5, 411)) {
     for (correct in c(FALSE, TRUE)) {
       for (level in c(0.4, 0.8, 0.95, 0.99)) {
-        greater <- rate.test(count, exposure = 10, alternative = "greater",
-                              conf.level = level, correct = correct)
-        less <- rate.test(count, exposure = 10, alternative = "less",
-                           conf.level = level, correct = correct)
+        greater <- rate_test(count, exposure = 10, alternative = "greater",
+                              conf_level = level, correct = correct)
+        less <- rate_test(count, exposure = 10, alternative = "less",
+                           conf_level = level, correct = correct)
         z <- qnorm(level)
         lower.count <- max(0, count - if (correct) 0.5 else 0)
         upper.count <- count + if (correct) 0.5 else 0
@@ -74,10 +74,10 @@ test_that("two-sample rate bounds use directional log-Wald limits", {
   estimate <- (counts[1] / exposure[1]) / (counts[2] / exposure[2])
   se <- sqrt(sum(1 / counts))
   for (level in c(0.4, 0.8, 0.95, 0.99)) {
-    greater <- rate.test(counts, exposure, alternative = "greater",
-                          conf.level = level, correct = FALSE)
-    less <- rate.test(counts, exposure, alternative = "less",
-                       conf.level = level, correct = FALSE)
+    greater <- rate_test(counts, exposure, alternative = "greater",
+                          conf_level = level, correct = FALSE)
+    less <- rate_test(counts, exposure, alternative = "less",
+                       conf_level = level, correct = FALSE)
     expect_equal(as.numeric(greater$conf.int),
                  c(exp(log(estimate) - qnorm(level) * se), Inf))
     expect_equal(as.numeric(less$conf.int),

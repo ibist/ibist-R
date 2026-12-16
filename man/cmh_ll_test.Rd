@@ -1,14 +1,14 @@
 % Generated from R/cmh_ll_test.R: do not edit by hand
-\name{cmh.ll.test}
-\alias{cmh.ll.test}
+\name{cmh_ll_test}
+\alias{cmh_ll_test}
 \title{CMH Linear-by-Linear Association Test}
 \usage{
-cmh.ll.test(
+cmh_ll_test(
   x,
   measure = c("pearson", "spearman"),
   alternative = c("two.sided", "greater", "less"),
-  row.scores = NULL,
-  col.scores = NULL
+  row_scores = NULL,
+  col_scores = NULL
 )
 }
 \arguments{
@@ -24,7 +24,7 @@ numbers. Spearman correlation uses marginal midrank scores.}
 \code{"greater"}, or \code{"less"}. A positive association means that
 larger row scores tend to occur with larger column scores.}
 
-\item{row.scores, col.scores}{Optional numeric scores for row and column
+\item{row_scores, col_scores}{Optional numeric scores for row and column
 categories when \code{measure = "pearson"}. These must be specified
 together. They are not used for Spearman correlation.}
 }
@@ -45,19 +45,19 @@ test statistic is \eqn{Z = r\sqrt{n-1}}, and the CMH statistic is
 \eqn{X^2 = Z^2}, which has an asymptotic chi-squared distribution with one
 degree of freedom under the null hypothesis. One-sided tests use the signed
 normal statistic. This function tests zero association only; it does not
-return a confidence interval. Use \code{ordinal.assoc()} for the
+return a confidence interval. Use \code{ordinal_assoc()} for the
 multinomial-based Wald confidence interval for Pearson or Spearman
 correlation. Those intervals are not obtained by inverting this test. The
-Pearson and Spearman tests in \code{ordinal.assoc()} use their own
+Pearson and Spearman tests in \code{ordinal_assoc()} use their own
 multinomial null variances and are distinct from this CMH test; their
 p-values can differ.
 }
 \examples{
 tab <- matrix(c(109, 68, 14, 72, 79, 37, 9, 42, 139), nrow = 3,
               byrow = TRUE)
-cmh.ll.test(tab, measure = "pearson")
-cmh.ll.test(tab, measure = "spearman", alternative = "greater")
-ordinal.assoc(tab, measure = "spearman")
+cmh_ll_test(tab, measure = "pearson")
+cmh_ll_test(tab, measure = "spearman", alternative = "greater")
+ordinal_assoc(tab, measure = "spearman")
 }
 \references{
 Mantel, N. (1963). Chi-square tests with one degree of freedom: extensions

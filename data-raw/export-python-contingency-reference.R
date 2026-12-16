@@ -34,7 +34,7 @@ suppressWarnings({
     for (method in c("pearson", "lr")) {
       for (correct in c(FALSE, if (method == "pearson" && nrow(tab) == 2 &&
                                    ncol(tab) == 2) TRUE)) {
-        result <- indep.test(tab, method = method, correct = correct)
+        result <- indep_test(tab, method = method, correct = correct)
         add(list(kind = "independence", name = name, table = rows(tab),
                  method = method, options = list(correct = correct),
                  statistic = unname(result$statistic), p_value = result$p.value,
@@ -43,7 +43,7 @@ suppressWarnings({
                  stdres = rows(result$stdres)))
       }
     }
-    result <- nominal.assoc(tab)
+    result <- nominal_assoc(tab)
     add(list(kind = "nominal", name = name, table = rows(tab),
              estimate = unname(result$estimate)))
   }
@@ -51,7 +51,7 @@ suppressWarnings({
                     matrix(c(0, 10, 3, 7), 2, byrow = TRUE),
                     matrix(c(12, 8, 5, 15), 2, byrow = TRUE))) {
     for (alternative in c("two.sided", "less", "greater")) {
-      result <- indep.test(tab, method = "fisher", alternative = alternative)
+      result <- indep_test(tab, method = "fisher", alternative = alternative)
       add(list(kind = "independence", table = rows(tab), method = "fisher",
                options = list(alternative = alternative),
                p_value = result$p.value,
@@ -61,7 +61,7 @@ suppressWarnings({
   }
   for (tab in list(matrix(c(2, 1, 0, 0, 1, 2), 2, byrow = TRUE),
                     diag(2, 3), matrix(c(1, 2, 1, 0, 1, 2, 2, 1, 1), 3))) {
-    result <- indep.test(tab, method = "fisher")
+    result <- indep_test(tab, method = "fisher")
     add(list(kind = "independence", table = rows(tab), method = "fisher",
              p_value = result$p.value))
   }
@@ -70,7 +70,7 @@ suppressWarnings({
       tab <- matrix(sample(0:2, 9, TRUE), 3)
       if (all(rowSums(tab) > 0) && all(colSums(tab) > 0)) break
     }
-    result <- indep.test(tab, method = "fisher")
+    result <- indep_test(tab, method = "fisher")
     add(list(kind = "independence", table = rows(tab), method = "fisher",
              p_value = result$p.value))
   }
@@ -88,7 +88,7 @@ suppressWarnings({
     x <- strata[[name]]
     for (method in c("breslow-day", "woolf")) {
       for (correct in c(FALSE, if (method == "breslow-day") TRUE)) {
-        result <- or.homogeneity.test(x, method = method, correct = correct)
+        result <- or_homogeneity_test(x, method = method, correct = correct)
         add(list(kind = "homogeneity", name = name,
                  tables = lapply(seq_len(dim(x)[3]),
                                   function(i) rows(x[, , i])),
@@ -101,7 +101,7 @@ suppressWarnings({
   for (tabs in list(list(matrix(c(2, 3, 1, 4), 2, byrow = TRUE),
                          matrix(c(1, 2, 3, 2), 2, byrow = TRUE)),
                     list(matrix(c(0, 2, 1, 1), 2, byrow = TRUE)))) {
-    result <- or.homogeneity.test(tabs)
+    result <- or_homogeneity_test(tabs)
     add(list(kind = "homogeneity", tables = lapply(tabs, rows),
              method = "zelen",
              statistic = unname(result$statistic), p_value = result$p.value))

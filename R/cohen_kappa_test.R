@@ -12,12 +12,12 @@
 #'   are Fleiss--Cohen weights. A supplied matrix must have the same dimensions
 #'   as \code{x}, be symmetric, have ones on the diagonal, and contain values
 #'   between zero and one.
-#' @param conf.level Confidence level for the Wald confidence
+#' @param conf_level Confidence level for the Wald confidence
 #'   interval.
 #' @param alternative Alternative hypothesis: \code{"two.sided"},
 #'   \code{"greater"}, or \code{"less"}. Also determines whether the
 #'   confidence interval is two-sided, a lower bound, or an upper bound.
-#' @param test.variance Variance used for the test: \code{"fce"} for the
+#' @param test_variance Variance used for the test: \code{"fce"} for the
 #'   Fleiss--Cohen--Everitt null variance, or \code{"delta"} for the
 #'   multinomial delta-method variance evaluated at the observed proportions.
 #'
@@ -27,14 +27,14 @@
 #' to the multinomial delta-method variance used by
 #' \code{psych::cohen.kappa()}. By default, the test uses the distinct FCE
 #' variance under the null hypothesis \eqn{\kappa = 0}. Setting
-#' \code{test.variance = "delta"} instead uses the delta-method variance
+#' \code{test_variance = "delta"} instead uses the delta-method variance
 #' evaluated at the observed cell proportions. Evaluating the delta-method
 #' variance under the null gives the FCE null variance, so it is not a separate
 #' test option. For \code{alternative = "two.sided"}, the interval is an
 #' untruncated Wald interval using \eqn{z_{1-\alpha/2}}. For \code{"greater"}
 #' or \code{"less"}, the finite bound uses \eqn{z_{1-\alpha}}, with the other
 #' endpoint at 1 or -1, respectively; the finite bound is restricted to
-#' \eqn{[-1,1]}. Here \eqn{\alpha} is one minus \code{conf.level}.
+#' \eqn{[-1,1]}. Here \eqn{\alpha} is one minus \code{conf_level}.
 #' All intervals use the estimation variance, not the null variance, so they
 #' need not agree exactly with decisions from the default FCE test.
 #'
@@ -68,26 +68,26 @@
 #'   nrow = 6,
 #'   byrow = TRUE
 #' )
-#' cohen.kappa.test(peff)
-#' cohen.kappa.test(peff, weights = "quadratic")
-#' cohen.kappa.test(peff, weights = "quadratic", test.variance = "delta")
-#' cohen.kappa.test(peff, alternative = "greater")
+#' cohen_kappa_test(peff)
+#' cohen_kappa_test(peff, weights = "quadratic")
+#' cohen_kappa_test(peff, weights = "quadratic", test_variance = "delta")
+#' cohen_kappa_test(peff, alternative = "greater")
 #'
 #' @export
-cohen.kappa.test <- function(
+cohen_kappa_test <- function(
   x,
   weights = "unweighted",
-  conf.level = 0.95,
+  conf_level = 0.95,
   alternative = c("two.sided", "greater", "less"),
-  test.variance = c("fce", "delta")
+  test_variance = c("fce", "delta")
 ) {
   alternative <- match.arg(alternative)
-  test.variance <- match.arg(test.variance)
+  test_variance <- match.arg(test_variance)
 
-  if (!is.numeric(conf.level) || length(conf.level) != 1L ||
-      is.na(conf.level) || !is.finite(conf.level) || conf.level <= 0 ||
-      conf.level >= 1) {
-    stop("'conf.level' must be a single number between 0 and 1.")
+  if (!is.numeric(conf_level) || length(conf_level) != 1L ||
+      is.na(conf_level) || !is.finite(conf_level) || conf_level <= 0 ||
+      conf_level >= 1) {
+    stop("'conf_level' must be a single number between 0 and 1.")
   }
 
   tab <- as.matrix(x)
@@ -170,7 +170,7 @@ cohen.kappa.test <- function(
     stop("A valid kappa variance could not be computed for 'x'.")
   }
 
-  test.variance.value <- if (test.variance == "fce") {
+  test.variance.value <- if (test_variance == "fce") {
     null.variance
   } else {
     variance
@@ -188,14 +188,14 @@ cohen.kappa.test <- function(
     less = stats::pnorm(z)
   )
   z.critical <- stats::qnorm(if (alternative == "two.sided") {
-    1 - (1 - conf.level) / 2
-  } else conf.level)
+    1 - (1 - conf_level) / 2
+  } else conf_level)
   limits <- estimate + c(-1, 1) * z.critical * std.error
   conf.int <- switch(alternative,
                      two.sided = limits,
                      greater = c(max(-1, min(1, limits[1])), 1),
                      less = c(-1, min(1, max(-1, limits[2]))))
-  attr(conf.int, "conf.level") <- conf.level
+  attr(conf.int, "conf.level") <- conf_level
 
   estimate.name <- if (weight.method == "unweighted") {
     "kappa"
@@ -218,7 +218,7 @@ cohen.kappa.test <- function(
       data.name = deparse(substitute(x)),
       std.error = std.error,
       null.std.error = null.std.error,
-      test.variance = test.variance,
+      test.variance = test_variance,
       weights = weight.matrix,
       weight.method = weight.method,
       n = n

@@ -1,6 +1,6 @@
 # Common confidence interval interface
 
-R defines the interface first; Python translates dotted names to snake_case.
+R defines the interface first. Public function and argument names use snake case.
 This contract applies to CI functions. Hypothesis tests keep `alternative`.
 
 ## Arguments and defaults
@@ -21,7 +21,7 @@ Both packages retain CI `alternative`: `"greater"` maps to `"lower"`,
 `"less"` to `"upper"`, and `"two.sided"` maps to itself. Conflicting values
 raise an error, including explicit `side="two.sided"` with a one-sided alias.
 
-Confidence level defaults to 0.95 (`conf.level` / `conf_level`). One-sided
+Confidence level defaults to 0.95 (`conf_level`). One-sided
 bounds use the full error probability `1 - confidence level`; central
 intervals allocate half to each tail. This also applies below 50% confidence.
 They are computed directly, without rescaling a two-sided confidence level.
@@ -34,15 +34,15 @@ positional arguments retain their positions; use `side` by name.
 
 | R | Python | Default method |
 | --- | --- | --- |
-| `prop.1s.ci` | `prop_1s_ci` | `wilson` |
-| `prop.2s.ci` | `prop_2s_ci` | `newcombe` |
-| `rr.2x2.ci` | `rr_2x2_ci` | `koopman` |
-| `or.2x2.ci` | `or_2x2_ci` | `wald` |
-| `rate.1s.ci` | `rate_1s_ci` | `exact` |
-| `rate.2s.ci` | `rate_2s_ci` | `log` |
-| `or.paired.ci` | `or_paired_ci` | `wald` |
-| `prop.paired.ci` | `prop_paired_ci` | `score` |
-| `or.common.ci` | `or_common_ci` | `exact` |
+| `prop_1s_ci` | `prop_1s_ci` | `wilson` |
+| `prop_2s_ci` | `prop_2s_ci` | `newcombe` |
+| `rr_2x2_ci` | `rr_2x2_ci` | `koopman` |
+| `or_2x2_ci` | `or_2x2_ci` | `wald` |
+| `rate_1s_ci` | `rate_1s_ci` | `exact` |
+| `rate_2s_ci` | `rate_2s_ci` | `log` |
+| `or_paired_ci` | `or_paired_ci` | `wald` |
+| `prop_paired_ci` | `prop_paired_ci` | `score` |
+| `or_common_ci` | `or_common_ci` | `exact` |
 
 All implemented counterparts use the same method names and default
 correction flags. Chan--Zhang exact intervals are implemented in both
@@ -84,7 +84,7 @@ hashes identify the implementation used for each export. No R runtime is
 needed in Python.
 
 ```r
-rate.1s.ci(5, exposure = 10, side = "lower")
+rate_1s_ci(5, exposure = 10, side = "lower")
 ```
 
 ```python

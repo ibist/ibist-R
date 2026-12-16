@@ -11,14 +11,14 @@
 #' @param alternative Compatibility alias: \code{"two.sided"},
 #'   \code{"greater"} (lower bound), or \code{"less"} (upper bound).
 #'   Conflicting \code{side} and \code{alternative} values are errors.
-#' @param conf.level Confidence level, between 0 and 1.
+#' @param conf_level Confidence level, between 0 and 1.
 #' @param method One or more of \code{"newcombe"} (default), \code{"wald"},
 #'   \code{"miettinen-nurminen"}, \code{"mee"}, \code{"agresti-caffo"},
 #'   \code{"brown-li"}, or \code{"chan-zhang"}.
 #' @param correct Logical. Apply continuity correction to Newcombe and Wald
 #'   intervals. Other requested methods are unchanged.
 #' @param tol Positive numerical tolerance for interval endpoints.
-#' @param nuisance.tol Positive absolute probability tolerance for the
+#' @param nuisance_tol Positive absolute probability tolerance for the
 #'   Chan--Zhang nuisance maximization. Unresolved probabilities within this
 #'   tolerance are treated as acceptance, giving conservative endpoints.
 #' @param asymcheck Logical. Attach the book's approximation checks under
@@ -68,7 +68,7 @@
 #' the constrained scores enclose all tail orderings within a search interval.
 #' Nuisance maximization uses derivative-based bounds on the tail probability,
 #' including all local maxima, rather than a fixed grid alone. Unresolved
-#' probability differences within \code{nuisance.tol} are retained, and the
+#' probability differences within \code{nuisance_tol} are retained, and the
 #' returned endpoint is rounded outward within the search tolerance
 #' \code{tol}. Numerical tolerances can therefore widen the exact interval.
 #' These are floating-point calculations, not symbolic probability bounds.
@@ -81,7 +81,7 @@
 #' approximate method for large samples. The Newcombe default is unchanged.
 #'
 #' @return An \code{ibist_ci} object with the observed named \code{estimate},
-#'   a \code{conf.int} matrix with one row per method, \code{conf.level},
+#'   a \code{conf.int} matrix with one row per method, \code{conf_level},
 #'   \code{method}, \code{side}, and the two \code{sample.proportions}.
 #'   Original counts and settings are retained for \code{asymcheck(result)}.
 #'   Diagnostics do not change intervals or select a different method.
@@ -112,34 +112,34 @@
 #' independent proportions: comparison of eleven methods.
 #' \emph{Statistics in Medicine}, 17, 873--890.
 #' @examples
-#' prop.2s.ci(c(1366, 383), c(15571, 5366))
-#' prop.2s.ci(c(12, 4), c(40, 40), method = c("newcombe", "wald"))
-#' prop.2s.ci(c(12, 4), c(40, 30),
+#' prop_2s_ci(c(1366, 383), c(15571, 5366))
+#' prop_2s_ci(c(12, 4), c(40, 40), method = c("newcombe", "wald"))
+#' prop_2s_ci(c(12, 4), c(40, 30),
 #'             method = c("miettinen-nurminen", "mee"))
-#' prop.2s.ci(c(9, 3), c(10, 10), method = c("newcombe", "brown-li"))
-#' prop.2s.ci(c(9, 3), c(10, 10), method = "chan-zhang")
-#' prop.2s.ci(c(12, 4), c(40, 40), side = "lower")
+#' prop_2s_ci(c(9, 3), c(10, 10), method = c("newcombe", "brown-li"))
+#' prop_2s_ci(c(9, 3), c(10, 10), method = "chan-zhang")
+#' prop_2s_ci(c(12, 4), c(40, 40), side = "lower")
 #' tab <- matrix(c(38, 62, 267, 717), nrow = 2, byrow = TRUE)
-#' prop.2s.ci(tab)
+#' prop_2s_ci(tab)
 #' @export
-prop.2s.ci <- function(
-  x, n = NULL, conf.level = 0.95,
+prop_2s_ci <- function(
+  x, n = NULL, conf_level = 0.95,
   method = c("newcombe", "wald", "miettinen-nurminen", "mee",
              "agresti-caffo", "brown-li", "chan-zhang"),
   correct = FALSE, alternative = NULL,
-  tol = 1e-8, nuisance.tol = 1e-10, side = NULL, asymcheck = FALSE
+  tol = 1e-8, nuisance_tol = 1e-10, side = NULL, asymcheck = FALSE
 ) {
   validate_ci_flag(asymcheck, "asymcheck")
   counts <- independent_binomial_counts(x, n)
   orientation <- resolve_ci_side(side, alternative)
   alternative <- orientation$alternative
-  settings <- validate_binomial_ci_settings(conf.level, alternative, tol)
+  settings <- validate_binomial_ci_settings(conf_level, alternative, tol)
   methods <- if (missing(method)) method[1L] else {
     match.arg(method, several.ok = TRUE)
   }
-  if (!is.numeric(nuisance.tol) || length(nuisance.tol) != 1L ||
-        !is.finite(nuisance.tol) || nuisance.tol <= 0 || nuisance.tol >= 1) {
-    stop("'nuisance.tol' must be a number between 0 and 1.")
+  if (!is.numeric(nuisance_tol) || length(nuisance_tol) != 1L ||
+        !is.finite(nuisance_tol) || nuisance_tol <= 0 || nuisance_tol >= 1) {
+    stop("'nuisance_tol' must be a number between 0 and 1.")
   }
   validate_ci_flag(correct, "correct")
   if (correct && !any(methods %in% c("wald", "newcombe"))) {
@@ -164,7 +164,7 @@ prop.2s.ci <- function(
     } else if (method == "chan-zhang") {
       limits <- independent_exact_limits(counts$x, counts$n, settings$tail,
                                          settings$alternative, tol,
-                                         nuisance.tol)
+                                         nuisance_tol)
     } else if (method == "brown-li") {
       adjusted <- (counts$x + 0.5) / (counts$n + 1)
       margin <- z * sqrt(sum(adjusted * (1 - adjusted) / counts$n))
@@ -188,7 +188,7 @@ prop.2s.ci <- function(
   labels[corrected] <- paste0(labels[corrected], "-cc")
   result <- new_ibist_ci(
     method = labels, estimate = c("proportion difference" = p[1L] - p[2L]),
-    intervals = intervals, conf.level = conf.level,
+    intervals = intervals, conf_level = conf_level,
     parameter = "difference of independent proportions",
     data.name = paste0("x = (", paste(counts$x, collapse = ", "),
                        "), n = (", paste(counts$n, collapse = ", "), ")"),
@@ -199,8 +199,8 @@ prop.2s.ci <- function(
   result$correct <- correct
   result$sample.proportions <- stats::setNames(p, c("prop 1", "prop 2"))
   context <- list(family = "p2", x = counts$x, n = counts$n, method = methods,
-    conf.level = conf.level, correct = correct, tol = tol,
-    nuisance.tol = nuisance.tol, side = orientation$side, alternative = NULL)
+    conf_level = conf_level, correct = correct, tol = tol,
+    nuisance_tol = nuisance_tol, side = orientation$side, alternative = NULL)
   attr(result, "asymcheck.context") <- context
   if (asymcheck) result$diagnostics <- .asymcheck_book_ci(context)
   result

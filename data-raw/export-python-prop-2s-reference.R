@@ -14,7 +14,7 @@ methods <- c("newcombe", "wald", "miettinen-nurminen", "mee",
 cases <- list()
 add <- function(x, n, level = 0.95, alternative = "two.sided",
                 correct = FALSE, selected = methods) {
-  result <- prop.2s.ci(x, n, conf.level = level, method = selected,
+  result <- prop_2s_ci(x, n, conf_level = level, method = selected,
                         alternative = alternative, correct = correct)
   cases[[length(cases) + 1L]] <<- list(
     x = x, n = n,

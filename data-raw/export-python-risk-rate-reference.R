@@ -43,7 +43,7 @@ for (values in examples) {
   methods <- if (all(tab[, 1] > 0)) c("koopman", "katz") else "koopman"
   for (level in c(0.2, 0.8, 0.95, 0.99)) {
     for (alternative in c("two.sided", "less", "greater")) {
-      result <- rr.2x2.ci(tab, conf.level = level, method = methods,
+      result <- rr_2x2_ci(tab, conf_level = level, method = methods,
                           alternative = alternative)
       risk[[length(risk) + 1L]] <- list(
         x = lapply(1:2, function(i) unname(tab[i, ])),
@@ -63,7 +63,7 @@ for (x in c(0, 1, 5, 411)) {
     for (level in c(0.8, 0.95, 0.99)) {
       for (correct in c(FALSE, TRUE)) {
         methods <- c("exact", "score", "wh", "wald", "log")
-        result <- rate.1s.ci(x, exposure, conf.level = level,
+        result <- rate_1s_ci(x, exposure, conf_level = level,
                              method = methods, correct = correct)
         rates[[length(rates) + 1L]] <- list(
           function_name = "rate_1s_ci", x = x, exposure = exposure,
@@ -86,7 +86,7 @@ for (case in examples) {
     c("score", "exact")
   }
   for (level in c(0.8, 0.95, 0.99)) {
-    result <- rate.2s.ci(case$x, case$exposure, conf.level = level,
+    result <- rate_2s_ci(case$x, case$exposure, conf_level = level,
                          method = methods)
     rates[[length(rates) + 1L]] <- list(
       function_name = "rate_2s_ci", x = case$x, exposure = case$exposure,
@@ -104,7 +104,7 @@ for (case in tests) {
   for (correct in c(FALSE, TRUE)) {
     for (alternative in c("two.sided", "less", "greater")) {
       r <- if (is.null(case$r)) 1 else case$r
-      result <- suppressWarnings(rate.test(case$x, case$exposure, r = r,
+      result <- suppressWarnings(rate_test(case$x, case$exposure, r = r,
                                             correct = correct,
                                             alternative = alternative))
       estimate <- if (length(case$x) == 1L) result$estimate else {

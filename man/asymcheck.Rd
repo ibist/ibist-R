@@ -14,7 +14,7 @@ asymcheck(object, ..., method = NULL)
 counts with an explicit \code{method}.}
 
 \item{...}{Arguments of the inference function for a pre-check. Raw
-one-rate counts accept the arguments of \code{rate.1s.ci()}.}
+one-rate counts accept the arguments of \code{rate_1s_ci()}.}
 
 \item{method}{Raw-data procedure: \code{"pearson"}, \code{"lr"},
 \code{"fisher"}, or \code{"mantel-haenszel"}. Rate CI methods
@@ -38,20 +38,20 @@ Inspects inputs before inference or retained inputs after inference.
 Criteria are method-specific heuristics, not guarantees of accuracy.
 }
 \details{
-Function pre-checks support \code{indep.test()}, \code{rate.1s.ci()},
+Function pre-checks support \code{indep_test()}, \code{rate_1s_ci()},
 and \code{stats::mantelhaen.test()} for 2 x 2 x K tables. They do not
-run the test or interval. Results from \code{indep.test()} and newly
-computed \code{rate.1s.ci()} objects support post-checks. Arbitrary
+run the test or interval. Results from \code{indep_test()} and newly
+computed \code{rate_1s_ci()} objects support post-checks. Arbitrary
 htest objects without the required inputs are not reconstructed by
 evaluating their printed data names.
-GLM GOF pre-checks accept \code{asymcheck(glm.gof, fit = fit, ...)}.
+GLM GOF pre-checks accept \code{asymcheck(glm_gof, fit = fit, ...)}.
 Their results support post-checks, including multiple-method collections.
 Grouped binomial GOF checks use the Chapter 11 binomial guideline within
 Chapter 16's covariate-pattern/risk groups; HL also checks actual H >= 6.
 Poisson GOF reports the Chapter 23 expected-count screen and small counts.
 Osius-Rojek/Stukel adequacy remains unassessed. Positive GOF df and usable
 standardization are separate computability information; inference rejects
-uncomputable tests. See \code{\link{glm.gof}} for sources and interpretation.
+uncomputable tests. See \code{\link{glm_gof}} for sources and interpretation.
 Convergence, model rank, and distance from fitted-value boundaries are
 retained. All supported GLM GOF methods use asymptotic reference laws.
 
@@ -68,8 +68,8 @@ Binomial test pre-checks accept \code{stats::prop.test()} and
 \eqn{n\pi_0(1-\pi_0)\ge5}; two-sample equality tests check the four pooled
 expected counts >= 5. Base R results lack retained counts: use pre-checks.
 
-CI pre-checks support \code{prop.1s.ci()}, \code{prop.2s.ci()},
-\code{rr.2x2.ci()}, and \code{or.2x2.ci()}. New results retain inputs for
+CI pre-checks support \code{prop_1s_ci()}, \code{prop_2s_ci()},
+\code{rr_2x2_ci()}, and \code{or_2x2_ci()}. New results retain inputs for
 attached/post checks. Approximate methods use the book's original-sample
 binomial-normal guideline \eqn{n_i\hat\pi_i(1-\hat\pi_i)\ge5} in each
 sample. One-sample vector inputs are checked separately. Continuity
@@ -80,13 +80,13 @@ Conditional exact and mid-p methods need no asymptotic check; mid-p does
 not guarantee nominal coverage. Odds-ratio pre-checks accept named
 \code{tol} through \code{...}; no conditional inversion is run.
 
-Rate test pre-checks accept \code{rate.test()}. A one-rate test checks
+Rate test pre-checks accept \code{rate_test()}. A one-rate test checks
 null expected events \eqn{\lambda_0T\ge10}. A two-rate equality test checks
 \eqn{n\pi_0(1-\pi_0)\ge5}, where \eqn{n=x_1+x_2} and
 \eqn{\pi_0=T_1/(T_1+T_2)}. These checks apply to the test approximation,
 not its accompanying interval, which can use a different construction.
 
-For \code{rate.2s.ci()}, log-Wald checks both observed counts > 10;
+For \code{rate_2s_ci()}, log-Wald checks both observed counts > 10;
 conditional score uses the one-proportion CI guideline after conditioning
 on the total. Exact intervals need no asymptotic check. Pre/attached/post
 checks retain counts, exposures, method order, repetitions, and CI side.
@@ -103,14 +103,14 @@ decision enters a diagnostic, and no inference method is changed.
 }
 \examples{
 tab <- matrix(c(12, 8, 5, 15), 2)
-asymcheck(indep.test, x = tab)
-fit <- indep.test(tab, asymcheck = TRUE)
+asymcheck(indep_test, x = tab)
+fit <- indep_test(tab, asymcheck = TRUE)
 fit$diagnostics
 asymcheck(fit)
-asymcheck(rate.1s.ci, x = 12, exposure = 100, method = "wald")
+asymcheck(rate_1s_ci, x = 12, exposure = 100, method = "wald")
 vf <- matrix(c(38, 62, 267, 717), 2, byrow = TRUE)
-asymcheck(rr.2x2.ci, x = vf)
-fit <- or.2x2.ci(vf, method = "gart", asymcheck = TRUE)
+asymcheck(rr_2x2_ci, x = vf)
+fit <- or_2x2_ci(vf, method = "gart", asymcheck = TRUE)
 asymcheck(fit)
 }
 \references{
@@ -127,9 +127,9 @@ R Core Team. Fisher's Exact Test for Count Data,
   follow the inferential summaries and practical notes in those chapters.
 }
 \seealso{
-\code{\link{indep.test}}, \code{\link{rate.1s.ci}},
-  \code{\link{mantelhaen.asymcheck}}, \code{\link{prop.1s.ci}},
-  \code{\link{prop.2s.ci}}, \code{\link{rr.2x2.ci}},
-  \code{\link{or.2x2.ci}}, \code{\link{rate.test}},
-  \code{\link{rate.2s.ci}}
+\code{\link{indep_test}}, \code{\link{rate_1s_ci}},
+  \code{\link{mantelhaen_asymcheck}}, \code{\link{prop_1s_ci}},
+  \code{\link{prop_2s_ci}}, \code{\link{rr_2x2_ci}},
+  \code{\link{or_2x2_ci}}, \code{\link{rate_test}},
+  \code{\link{rate_2s_ci}}
 }

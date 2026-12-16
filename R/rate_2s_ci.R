@@ -12,7 +12,7 @@
 #' @param alternative Compatibility alias: \code{"two.sided"},
 #'   \code{"greater"} (lower bound), or \code{"less"} (upper bound).
 #'   Conflicting \code{side} and \code{alternative} values are errors.
-#' @param conf.level Confidence level. Default is 0.95.
+#' @param conf_level Confidence level. Default is 0.95.
 #' @param method Method or methods for confidence interval. One or more of:
 #'   \itemize{
 #'     \item \code{"log"}: Log-Wald interval
@@ -64,17 +64,17 @@
 #'   need no asymptotic check. Diagnostics do not change the intervals.
 #'
 #' @examples
-#' rate.2s.ci(c(151, 55), exposure = c(57518.1, 74573.5))
-#' rate.2s.ci(c(151, 55), exposure = c(57518.1, 74573.5), method = "score")
-#' rate.2s.ci(c(151, 55), exposure = c(57518.1, 74573.5),
+#' rate_2s_ci(c(151, 55), exposure = c(57518.1, 74573.5))
+#' rate_2s_ci(c(151, 55), exposure = c(57518.1, 74573.5), method = "score")
+#' rate_2s_ci(c(151, 55), exposure = c(57518.1, 74573.5),
 #'            method = c("log", "score"))
-#' rate.2s.ci(c(9, 12), exposure = c(1817.6, 7496.3), method = "exact")
+#' rate_2s_ci(c(9, 12), exposure = c(1817.6, 7496.3), method = "exact")
 #'
 #' @export
-rate.2s.ci <- function(
+rate_2s_ci <- function(
   x,
   exposure = c(1.0, 1.0),
-  conf.level = 0.95,
+  conf_level = 0.95,
   method = c("log", "score", "exact"),
   side = NULL, alternative = NULL, ..., asymcheck = FALSE
 ) {
@@ -91,9 +91,9 @@ rate.2s.ci <- function(
     stop("exposure must be a length-2 vector of positive values.")
   }
 
-  if (!is.numeric(conf.level) || length(conf.level) != 1L ||
-      conf.level <= 0 || conf.level >= 1) {
-    stop("conf.level must be a single number in (0, 1).")
+  if (!is.numeric(conf_level) || length(conf_level) != 1L ||
+      conf_level <= 0 || conf_level >= 1) {
+    stop("conf_level must be a single number in (0, 1).")
   }
 
   if (sum(x) == 0) {
@@ -115,7 +115,7 @@ rate.2s.ci <- function(
   intervals <- lapply(
     methods,
     function(method) ci_methods[[method]](
-      x, exposure, conf.level, alternative = orientation$alternative, ...)
+      x, exposure, conf_level, alternative = orientation$alternative, ...)
   )
 
   result <- new_ibist_ci(
@@ -123,7 +123,7 @@ rate.2s.ci <- function(
     estimate = c("rate 1" = rate1, "rate 2" = rate2,
                  "rate ratio" = rate_ratio),
     intervals = intervals,
-    conf.level = conf.level,
+    conf_level = conf_level,
     side = side,
     parameter = "Poisson rate ratio",
     data.name = paste0(
@@ -132,20 +132,20 @@ rate.2s.ci <- function(
     )
   )
   context <- list(family = "rate2", x = x, exposure = exposure,
-    method = methods, conf.level = conf.level, side = side, alternative = NULL)
+    method = methods, conf_level = conf_level, side = side, alternative = NULL)
   attr(result, "asymcheck.context") <- context
   if (asymcheck) result$diagnostics <- .asymcheck_book_ci(context)
   result
 }
 
-ci_rate_ratio_log <- function(x, exposure, conf.level,
+ci_rate_ratio_log <- function(x, exposure, conf_level,
                               alternative = "two.sided", ...) {
   if (x[1] == 0 || x[2] == 0) {
     stop("log-Wald confidence interval for the rate ratio requires positive event counts")
   }
 
-  alpha <- 1 - conf.level
-  z <- qnorm(if (alternative == "two.sided") 1 - alpha / 2 else conf.level)
+  alpha <- 1 - conf_level
+  z <- qnorm(if (alternative == "two.sided") 1 - alpha / 2 else conf_level)
   rate_ratio <- (x[1] / exposure[1]) / (x[2] / exposure[2])
   se_log_ratio <- sqrt(1 / x[1] + 1 / x[2])
 
@@ -156,23 +156,23 @@ ci_rate_ratio_log <- function(x, exposure, conf.level,
          less = c(0, limits[2]))
 }
 
-ci_rate_ratio_score <- function(x, exposure, conf.level,
+ci_rate_ratio_score <- function(x, exposure, conf_level,
                                 alternative = "two.sided", ...) {
-  pi_ci <- prop.1s.ci(x[1], sum(x), conf.level = conf.level,
+  pi_ci <- prop_1s_ci(x[1], sum(x), conf_level = conf_level,
                       method = "wilson", alternative = alternative)$conf.int
   transform_pi_to_rate_ratio(as.numeric(pi_ci), exposure)
 }
 
-ci_rate_ratio_exact <- function(x, exposure, conf.level,
+ci_rate_ratio_exact <- function(x, exposure, conf_level,
                                 alternative = "two.sided", ...) {
-  pi_ci <- prop.1s.ci(x[1], sum(x), conf.level = conf.level,
+  pi_ci <- prop_1s_ci(x[1], sum(x), conf_level = conf_level,
                       method = "clopper-pearson",
                       alternative = alternative)$conf.int
   transform_pi_to_rate_ratio(as.numeric(pi_ci), exposure)
 }
 
-binom_wilson_ci <- function(x, n, conf.level) {
-  alpha <- 1 - conf.level
+binom_wilson_ci <- function(x, n, conf_level) {
+  alpha <- 1 - conf_level
   z <- qnorm(1 - alpha / 2)
   p <- x / n
   denominator <- 1 + z^2 / n

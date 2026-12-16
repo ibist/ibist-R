@@ -21,7 +21,7 @@ add <- function(example, theta) {
   tabs <- lapply(example, matrix, nrow = 2, byrow = TRUE)
   rows <- function(tab) lapply(1:2, function(i) unname(tab[i, ]))
   for (alternative in c("two.sided", "greater", "less")) {
-    result <- or.common.test(tabs, theta = theta, alternative = alternative)
+    result <- or_common_test(tabs, theta = theta, alternative = alternative)
     cases[[length(cases) + 1L]] <<- list(
       x = lapply(tabs, rows), theta = theta, alternative = alternative,
       statistic = unname(result$statistic), p_value = result$p.value,

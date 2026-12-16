@@ -9,24 +9,28 @@ by Elizabeth D. Schifano and Jun Yan
 The package **ibist** provides functions, datasets, and demos
 used in the book.
 
-`indep.test(x, method = "pearson")` wraps `stats::chisq.test()` for
+Public function and argument names use snake case. Existing dotted function
+names still accept their original arguments. For new code, use names such
+as `or_2x2_ci(x, conf_level = 0.95)`.
+
+`indep_test(x, method = "pearson")` wraps `stats::chisq.test()` for
 contingency-table independence, with continuity correction off by default.
 Use `method = "lr"` for the likelihood-ratio G-squared test. Both return
 observed and expected cell counts alongside the test results. Set
 `correct = TRUE` for Yates' correction in Pearson's test of a 2 x 2 table.
 Use `method = "fisher"` to wrap `stats::fisher.test()` for 2 x 2 or larger
-tables. Named Fisher options include `alternative`, `conf.int`, `conf.level`,
-`workspace`, `simulate.p.value`, and `B`. The 2 x 2 estimate and confidence
+tables. Named Fisher options include `alternative`, `conf_int`, `conf_level`,
+`workspace`, `simulate_p_value`, and `B`. The 2 x 2 estimate and confidence
 interval describe the conditional odds ratio. All methods return observed
 and expected counts; Fisher returns no chi-squared statistic or degrees
 of freedom.
 
-`nominal.assoc(x)` returns Phi, Pearson's contingency coefficient, and
+`nominal_assoc(x)` returns Phi, Pearson's contingency coefficient, and
 Cramer's V as descriptive point estimates. Use `measure = "cramer-v"` to
 select one measure. Phi is non-negative for all table sizes and can exceed
 one for larger tables; Cramer's V is normalized between zero and one.
 
-`or.homogeneity.test(x)` retains Zelen's exact test as its default.
+`or_homogeneity_test(x)` retains Zelen's exact test as its default.
 Use `method = "breslow-day"` or `method = "woolf"` for asymptotic tests
 of equal stratum-specific odds ratios. Breslow--Day supports Tarone's
 adjustment through `correct = TRUE`. Woolf automatically adds 0.5 to all

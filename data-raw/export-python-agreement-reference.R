@@ -58,8 +58,8 @@ for (j in seq_along(examples)) {
           conf_level = 0.9, alternative = alternative,
           test_variance = variance)
         result <- tryCatch(
-          agreement.test(tab, weights = weights, conf.level = 0.9,
-                         alternative = alternative, test.variance = variance),
+          agreement_test(tab, weights = weights, conf_level = 0.9,
+                         alternative = alternative, test_variance = variance),
           error = function(error) error)
         if (inherits(result, "error")) {
           cases[[length(cases) + 1L]] <- c(input, list(error = TRUE))

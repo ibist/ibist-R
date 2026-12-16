@@ -1,15 +1,15 @@
 test_that("independence pre, attached, and post checks agree", {
   tab <- matrix(c(12, 8, 5, 15), 2, byrow = TRUE)
-  pre <- asymcheck(indep.test, x = tab)
-  fit <- indep.test(tab, asymcheck = TRUE)
+  pre <- asymcheck(indep_test, x = tab)
+  fit <- indep_test(tab, asymcheck = TRUE)
   expect_equal(pre, fit$diagnostics)
   expect_equal(pre, asymcheck(fit))
   expect_equal(pre, asymcheck(tab, method = "pearson"))
   expect_equal(pre$details$expected, outer(c(20, 20), c(17, 23)) / 40)
   expect_true(pre$condition.met)
-  expect_identical(indep.test(tab), stats::chisq.test(tab, correct = FALSE))
-  expect_null(indep.test(tab)$diagnostics)
-  expect_false(asymcheck(indep.test, x = tab, method = "fisher")$applicable)
+  expect_identical(indep_test(tab), stats::chisq.test(tab, correct = FALSE))
+  expect_null(indep_test(tab)$diagnostics)
+  expect_false(asymcheck(indep_test, x = tab, method = "fisher")$applicable)
 })
 
 test_that("screening criteria include their exact boundaries", {
@@ -24,7 +24,7 @@ test_that("screening criteria include their exact boundaries", {
 test_that("MH matches the legacy example and direct hypergeometric variance", {
   tab <- array(c(88, 469, 48, 653, 27, 480, 34, 1324), c(2, 2, 2))
   pre <- asymcheck(tab, method = "mantel-haenszel")
-  legacy <- mantelhaen.asymcheck(tab)
+  legacy <- mantelhaen_asymcheck(tab)
   expect_equal(pre$details$variance, legacy$variance)
   expect_equal(pre$details$variance.sum, 41.6369241, tolerance = 1e-8)
   simple <- matrix(1, 2, 2)
@@ -39,9 +39,9 @@ test_that("MH matches the legacy example and direct hypergeometric variance", {
 
 test_that("rate checks preserve settings and use the book's count guidance", {
   methods <- c("wald", "exact", "wald", "log")
-  pre <- asymcheck(rate.1s.ci, x = 12, exposure = 100, method = methods,
+  pre <- asymcheck(rate_1s_ci, x = 12, exposure = 100, method = methods,
                    side = "lower", correct = FALSE)
-  fit <- rate.1s.ci(12, 100, method = methods, side = "lower",
+  fit <- rate_1s_ci(12, 100, method = methods, side = "lower",
                      correct = FALSE, asymcheck = TRUE)
   expect_equal(pre, fit$diagnostics)
   expect_equal(pre, asymcheck(fit))
@@ -49,22 +49,22 @@ test_that("rate checks preserve settings and use the book's count guidance", {
   expect_equal(pre$checks$value[c(2, 6, 8)], rep(1 / sqrt(12), 3))
   expect_false(pre$condition.met)
   expect_equal(pre$checks$threshold[c(1, 5, 7)], c(50, 50, 10))
-  expect_false(asymcheck(rate.1s.ci, x = 0, method = "log")$applicable)
-  expect_false(asymcheck(rate.1s.ci, x = 0, method = "wald",
+  expect_false(asymcheck(rate_1s_ci, x = 0, method = "log")$applicable)
+  expect_false(asymcheck(rate_1s_ci, x = 0, method = "wald",
                          correct = FALSE)$applicable)
-  expect_true(asymcheck(rate.1s.ci, x = 0, method = "wald")$applicable)
+  expect_true(asymcheck(rate_1s_ci, x = 0, method = "wald")$applicable)
   local_mocked_bindings(ci_wald = function(...) stop("inference ran"))
-  expect_s3_class(asymcheck(rate.1s.ci, x = 12, method = "wald"),
+  expect_s3_class(asymcheck(rate_1s_ci, x = 12, method = "wald"),
                    "ibist_asymcheck")
 })
 
 test_that("unsupported inputs and overrides fail clearly", {
   expect_error(asymcheck(mean, x = 1), "unsupported")
   expect_error(asymcheck(matrix(1, 2, 2)), "explicit method")
-  expect_error(asymcheck(indep.test, x = matrix(0, 2, 2)), "margins")
-  expect_error(asymcheck(rate.1s.ci, x = 2, exposure = -1), "positive")
+  expect_error(asymcheck(indep_test, x = matrix(0, 2, 2)), "margins")
+  expect_error(asymcheck(rate_1s_ci, x = 2, exposure = -1), "positive")
   expect_error(asymcheck(stats::mantelhaen.test,
                          x = list(matrix(1, 2, 2))), "count array")
-  expect_error(asymcheck(rate.1s.ci(2), method = "wald"), "post-checks")
-  expect_error(indep.test(matrix(1, 2, 2), asymcheck = 1), "TRUE or FALSE")
+  expect_error(asymcheck(rate_1s_ci(2), method = "wald"), "post-checks")
+  expect_error(indep_test(matrix(1, 2, 2), asymcheck = 1), "TRUE or FALSE")
 })

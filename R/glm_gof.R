@@ -16,7 +16,7 @@
 #'   SAS grouping identifies ties at 14 significant digits for stability.
 #' @param asymcheck Logical; attach approximation diagnostics under
 #'   \code{diagnostics}. Default \code{FALSE}. Standalone checks are also
-#'   available through \code{asymcheck(glm.gof, fit = fit, ...)} and
+#'   available through \code{asymcheck(glm_gof, fit = fit, ...)} and
 #'   \code{asymcheck(result)} without computing a test in the pre-check.
 #' @param grouping Hosmer-Lemeshow grouping rule, \code{"target"} (default)
 #'   or \code{"quantile"}. Quantile grouping uses type-7 sample quantiles,
@@ -90,7 +90,7 @@
 #' method fails, NA if none fails but any method is unassessed, and TRUE only
 #' if all methods pass their criteria. Per-method results remain available.
 #' Quasi, estimated-dispersion, constrained, and penalized fits are outside
-#' this interface. Existing logistic.gof() retains its separate pooling rules.
+#' The former logistic goodness-of-fit interface is included here.
 #'
 #' @return One method returns an htest with statistic, parameter (df), p.value,
 #'   test.method, family, link, and groups. Multiple methods return an ordered
@@ -115,14 +115,14 @@
 #'   Companion textbook, Chapter 11 (binomial approximation guideline),
 #'   Chapter 16, Calibration (grouped logistic and Hosmer-Lemeshow tests),
 #'   and Chapter 23, Goodness of Fit (Poisson expected-count guidance).
-#' @seealso \code{\link{logistic.gof}}, \code{\link{asymcheck}}
+#' @seealso \code{\link{asymcheck}}
 #' @examples
 #' d <- data.frame(age = seq(25, 75, 10), y = c(0, 0, 0, 7, 6, 17),
 #'                 n = c(14, 20, 19, 18, 12, 17))
 #' fit <- glm(cbind(y, n-y) ~ age, data = d, family = binomial())
-#' glm.gof(fit, method = c("pearson", "deviance"), asymcheck = TRUE)
+#' glm_gof(fit, method = c("pearson", "deviance"), asymcheck = TRUE)
 #' @export
-glm.gof <- function(fit, method = "pearson", g = 10, asymcheck = FALSE,
+glm_gof <- function(fit, method = "pearson", g = 10, asymcheck = FALSE,
                     grouping = "target") {
   .asymcheck_flag(asymcheck, "asymcheck")
   data <- .glm_gof_data(fit)
@@ -461,7 +461,7 @@ glm.gof <- function(fit, method = "pearson", g = 10, asymcheck = FALSE,
   result
 }
 
-#' @rdname glm.gof
+#' @rdname glm_gof
 #' @param x An ordered collection of GLM goodness-of-fit tests.
 #' @param ... Reserved for future extensions.
 #' @export
@@ -472,7 +472,7 @@ as.data.frame.ibist_glm_gof_tests <- function(x, ...) {
     p.value = vapply(x, `[[`, numeric(1), "p.value"), row.names = NULL)
 }
 
-#' @rdname glm.gof
+#' @rdname glm_gof
 #' @export
 print.ibist_glm_gof_tests <- function(x, ...) {
   print(as.data.frame(x), row.names = FALSE)

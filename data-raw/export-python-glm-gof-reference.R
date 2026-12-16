@@ -37,7 +37,7 @@ add <- function(label, x, y, n, family = "binomial", link = NULL,
   response <- if (family == "binomial") y/n else y
   fit <- stats::glm(response ~ x-1, family = fam, weights = n, offset = offset,
                     control = stats::glm.control(epsilon = 1e-12))
-  result <- suppressWarnings(glm.gof(fit, method, g))
+  result <- suppressWarnings(glm_gof(fit, method, g))
   tests <- if (inherits(result, "htest")) list(result) else result
   output <- lapply(unname(tests), function(z) list(
     statistic = unname(z$statistic),

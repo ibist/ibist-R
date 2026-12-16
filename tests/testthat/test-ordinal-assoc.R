@@ -1,4 +1,4 @@
-test_that("ordinal.assoc computes Pearson and Spearman inference", {
+test_that("ordinal_assoc computes Pearson and Spearman inference", {
   tab <- matrix(
     c(12, 3, 1, 4, 9, 2, 1, 5, 13),
     nrow = 3,
@@ -6,7 +6,7 @@ test_that("ordinal.assoc computes Pearson and Spearman inference", {
     dimnames = list(c("low", "medium", "high"), c("1", "2", "3"))
   )
 
-  result <- ordinal.assoc(
+  result <- ordinal_assoc(
     tab,
     measure = c("pearson", "spearman")
   )
@@ -33,9 +33,9 @@ test_that("ordinal.assoc computes Pearson and Spearman inference", {
   expect_equal(unname(result$estimate["pearson"]), expected.pearson)
 })
 
-test_that("ordinal.assoc reports shared tests for concordance measures", {
+test_that("ordinal_assoc reports shared tests for concordance measures", {
   tab <- matrix(c(12, 3, 1, 4, 9, 2, 1, 5, 13), nrow = 3, byrow = TRUE)
-  result <- ordinal.assoc(tab, measure = c("gamma", "tau-b", "pearson"))
+  result <- ordinal_assoc(tab, measure = c("gamma", "tau-b", "pearson"))
   output <- capture.output(print(result))
 
   expect_true(any(grepl("Concordance-based measures share the same test", output)))
@@ -43,7 +43,7 @@ test_that("ordinal.assoc reports shared tests for concordance measures", {
 
 test_that("the shared-test note wraps to the configured output width", {
   tab <- matrix(c(12, 3, 1, 4, 9, 2, 1, 5, 13), nrow = 3, byrow = TRUE)
-  result <- ordinal.assoc(tab, measure = c("gamma", "tau-b", "pearson"))
+  result <- ordinal_assoc(tab, measure = c("gamma", "tau-b", "pearson"))
   old <- options(width = 80)
   on.exit(options(old))
 
@@ -65,18 +65,18 @@ test_that("the shared-test note wraps to the configured output width", {
 
 test_that("Pearson category scores can be specified", {
   tab <- matrix(c(10, 1, 2, 8), nrow = 2, byrow = TRUE)
-  default <- ordinal.assoc(tab, measure = "pearson")
-  custom <- ordinal.assoc(
+  default <- ordinal_assoc(tab, measure = "pearson")
+  custom <- ordinal_assoc(
     tab,
     measure = "pearson",
-    row.scores = c(0, 10),
-    col.scores = c(1, 3)
+    row_scores = c(0, 10),
+    col_scores = c(1, 3)
   )
 
   expect_equal(custom$estimate, default$estimate)
   expect_equal(custom$std.error, default$std.error)
   expect_error(
-    ordinal.assoc(tab, measure = "pearson", row.scores = c(1, 1)),
+    ordinal_assoc(tab, measure = "pearson", row_scores = c(1, 1)),
     "at least two distinct values"
   )
 })
@@ -88,18 +88,18 @@ test_that("numeric category labels are used as the default Pearson scores", {
     byrow = TRUE,
     dimnames = list(c("1", "2"), c("1", "2", "10"))
   )
-  default <- ordinal.assoc(tab, measure = "pearson")
-  explicit <- ordinal.assoc(
+  default <- ordinal_assoc(tab, measure = "pearson")
+  explicit <- ordinal_assoc(
     tab,
     measure = "pearson",
-    row.scores = c(1, 2),
-    col.scores = c(1, 2, 10)
+    row_scores = c(1, 2),
+    col_scores = c(1, 2, 10)
   )
-  table.order <- ordinal.assoc(
+  table.order <- ordinal_assoc(
     tab,
     measure = "pearson",
-    row.scores = c(1, 2),
-    col.scores = 1:3
+    row_scores = c(1, 2),
+    col_scores = 1:3
   )
 
   expect_equal(default$estimate, explicit$estimate)
@@ -108,7 +108,7 @@ test_that("numeric category labels are used as the default Pearson scores", {
 
 test_that("Spearman correlation uses marginal midranks for tied categories", {
   tab <- matrix(c(4, 1, 2, 5), nrow = 2, byrow = TRUE)
-  result <- ordinal.assoc(tab, measure = "spearman")
+  result <- ordinal_assoc(tab, measure = "spearman")
   cell <- which(tab > 0, arr.ind = TRUE)
   row.values <- unlist(Map(rep, cell[, "row"], tab[cell]))
   col.values <- unlist(Map(rep, cell[, "col"], tab[cell]))
@@ -127,7 +127,7 @@ test_that("Pearson and Spearman inference matches the SAS PROC FREQ example", {
     dimnames = list(c("No", "Yes"), as.character(0:4))
   )
 
-  result <- ordinal.assoc(
+  result <- ordinal_assoc(
     pain,
     measure = c("pearson", "spearman")
   )

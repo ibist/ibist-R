@@ -26,11 +26,11 @@
 #' this function reports their absolute values to match DescTools.
 #'
 #' The Pearson statistic and expected counts are obtained from
-#' \code{\link{indep.test}} with no continuity correction. Empty margins
+#' \code{\link{indep_test}} with no continuity correction. Empty margins
 #' are rejected rather than dropped. Sparse tables do not produce the
 #' chi-squared approximation warning here because this function returns
 #' descriptive point estimates, not asymptotic p-values. Use
-#' \code{indep.test()} to test independence and assess that warning.
+#' \code{indep_test()} to test independence and assess that warning.
 #' Confidence intervals, bias corrections, and adjustments for table size
 #' beyond the defining normalization of Cramer's V are not implemented.
 #'
@@ -51,17 +51,17 @@
 #' and Cramer's V. Cary, NC: SAS Institute Inc.
 #' \url{https://support.sas.com/documentation/onlinedoc/stat/142/freq.pdf}
 #'
-#' @seealso \code{\link{ordinal.assoc}}, \code{\link{indep.test}}
+#' @seealso \code{\link{ordinal_assoc}}, \code{\link{indep_test}}
 #'
 #' @examples
 #' tumor <- matrix(c(109, 68, 14, 72, 79, 37, 9, 42, 139),
 #'                 nrow = 3, byrow = TRUE)
-#' nominal.assoc(tumor)
-#' nominal.assoc(tumor, measure = "cramer-v")
-#' nominal.assoc(tumor)$estimate
+#' nominal_assoc(tumor)
+#' nominal_assoc(tumor, measure = "cramer-v")
+#' nominal_assoc(tumor)$estimate
 #'
 #' @export
-nominal.assoc <- function(x, measure = c("phi", "contingency", "cramer-v")) {
+nominal_assoc <- function(x, measure = c("phi", "contingency", "cramer-v")) {
   all.measures <- c("phi", "contingency", "cramer-v")
   measures <- if (missing(measure)) {
     all.measures
@@ -70,7 +70,7 @@ nominal.assoc <- function(x, measure = c("phi", "contingency", "cramer-v")) {
   }
 
   # Only descriptive estimates are returned; no asymptotic inference is made.
-  pearson <- suppressWarnings(indep.test(x, method = "pearson",
+  pearson <- suppressWarnings(indep_test(x, method = "pearson",
                                          correct = FALSE))
   n <- sum(pearson$observed)
   chisq <- unname(pearson$statistic)
@@ -88,7 +88,7 @@ nominal.assoc <- function(x, measure = c("phi", "contingency", "cramer-v")) {
   )
 }
 
-#' @rdname nominal.assoc
+#' @rdname nominal_assoc
 #' @param digits Number of significant digits used for printing.
 #' @param ... Further arguments passed to \code{print.default()}.
 #' @export

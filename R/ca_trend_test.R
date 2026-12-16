@@ -44,13 +44,13 @@
 #'
 #' @examples
 #' tab <- matrix(c(106, 109, 128, 130, 99, 95, 76, 74), nrow = 4)
-#' ca.trend.test(tab)
-#' ca.trend.test(tab, scores = c(1, 2, 4, 8), alternative = "greater")
+#' ca_trend_test(tab)
+#' ca_trend_test(tab, scores = c(1, 2, 4, 8), alternative = "greater")
 #' small.tab <- matrix(c(2, 0, 1, 1, 0, 2), nrow = 3, byrow = TRUE)
-#' ca.trend.test(small.tab, exact = TRUE)
+#' ca_trend_test(small.tab, exact = TRUE)
 #'
 #' @export
-ca.trend.test <- function(
+ca_trend_test <- function(
   x,
   scores = NULL,
   alternative = c("two.sided", "greater", "less"),

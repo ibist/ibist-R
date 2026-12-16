@@ -25,7 +25,7 @@ for (name in names(cases)) {
   for (level in c(0.90, 0.95, 0.99)) {
     for (midp in c(FALSE, TRUE)) {
       methods <- c(if (all(tab > 0)) "wald", "gart", "cornfield", "bp")
-      result <- or.2x2.ci(tab, method = methods, conf.level = level,
+      result <- or_2x2_ci(tab, method = methods, conf_level = level,
                           midp = midp)
       # JSON strings preserve unbounded limits without nonstandard Infinity.
       number <- function(x) {

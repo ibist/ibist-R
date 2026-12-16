@@ -12,12 +12,12 @@ NULL
 #' @param t Number of concordant pairs, \eqn{n_{11} + n_{00}}.
 #' @param n01 Number of pairs with failure under treatment and success under
 #'   control.
-#' @param conf.level Confidence level.
+#' @param conf_level Confidence level.
 #' @param CItype Type of interval: \code{"Two.sided"}, \code{"Lower"}, or
 #'   \code{"Upper"}.
 #' @param precision Numerical precision for confidence limits.
-#' @param grid.one Number of grid points in the first nuisance-parameter search.
-#' @param grid.two Number of grid points in the second nuisance-parameter search.
+#' @param grid_one Number of grid points in the first nuisance-parameter search.
+#' @param grid_two Number of grid points in the second nuisance-parameter search.
 #'
 #' @return A list with elements \code{conf.level}, \code{CItype},
 #'   \code{estimate}, and \code{ExactCI}.
@@ -29,13 +29,13 @@ NULL
 #'
 #' @examples
 #' wang.paired.ci(3, 1, 0, CItype = "Lower")
-#' wang.paired.ci(3, 1, 0, conf.level = 0.9)
+#' wang.paired.ci(3, 1, 0, conf_level = 0.9)
 #'
 #' @noRd
-wang.paired.ci <- function(n10, t, n01, conf.level = 0.95,
+wang.paired.ci <- function(n10, t, n01, conf_level = 0.95,
                            CItype = c("Two.sided", "Lower", "Upper"),
                            precision = 0.00001,
-                           grid.one = 30, grid.two = 20) {
+                           grid_one = 30, grid_two = 20) {
   if (length(n10) != 1L || length(t) != 1L || length(n01) != 1L) {
     stop("'n10', 't', and 'n01' must be single counts", call. = FALSE)
   }
@@ -43,18 +43,18 @@ wang.paired.ci <- function(n10, t, n01, conf.level = 0.95,
       any(abs(c(n10, t, n01) - round(c(n10, t, n01))) > 0)) {
     stop("'n10', 't', and 'n01' must be nonnegative integers", call. = FALSE)
   }
-  if (!is.numeric(conf.level) || length(conf.level) != 1L ||
-      !is.finite(conf.level) || conf.level <= 0 || conf.level >= 1) {
-    stop("'conf.level' must be a single number in (0, 1)", call. = FALSE)
+  if (!is.numeric(conf_level) || length(conf_level) != 1L ||
+      !is.finite(conf_level) || conf_level <= 0 || conf_level >= 1) {
+    stop("'conf_level' must be a single number in (0, 1)", call. = FALSE)
   }
   if (!is.numeric(precision) || length(precision) != 1L ||
       !is.finite(precision) || precision <= 0) {
     stop("'precision' must be a positive number", call. = FALSE)
   }
-  if (any(!is.finite(c(grid.one, grid.two))) ||
-      any(c(grid.one, grid.two) < 2) ||
-      any(abs(c(grid.one, grid.two) - round(c(grid.one, grid.two))) > 0)) {
-    stop("'grid.one' and 'grid.two' must be integers at least 2", call. = FALSE)
+  if (any(!is.finite(c(grid_one, grid_two))) ||
+      any(c(grid_one, grid_two) < 2) ||
+      any(abs(c(grid_one, grid_two) - round(c(grid_one, grid_two))) > 0)) {
+    stop("'grid_one' and 'grid_two' must be integers at least 2", call. = FALSE)
   }
 
   CItype <- match.arg(CItype)
@@ -62,15 +62,15 @@ wang.paired.ci <- function(n10, t, n01, conf.level = 0.95,
     as.integer(n10),
     as.integer(t),
     as.integer(n01),
-    conf.level,
+    conf_level,
     CItype,
     precision,
-    as.integer(grid.one),
-    as.integer(grid.two)
+    as.integer(grid_one),
+    as.integer(grid_two)
   )
 
   list(
-    conf.level = conf.level,
+    conf.level = conf_level,
     CItype = CItype,
     estimate = unname(ci[["estimate"]]),
     ExactCI = unname(c(ci[["lower"]], ci[["upper"]]))
@@ -96,7 +96,7 @@ wang.paired.ci <- function(n10, t, n01, conf.level = 0.95,
 #'
 #' @noRd
 wang.paired.reject <- function(tabs, alpha = 0.05, precision = 0.00001,
-                               grid.one = 30, grid.two = 20) {
+                               grid_one = 30, grid_two = 20) {
   if (!is.data.frame(tabs) ||
       !all(c("n11", "n10", "n01", "n00") %in% names(tabs))) {
     stop("'tabs' must contain n11, n10, n01, and n00 columns", call. = FALSE)
@@ -124,8 +124,8 @@ wang.paired.reject <- function(tabs, alpha = 0.05, precision = 0.00001,
       as.integer(n),
       one_sided_level,
       precision,
-      as.integer(grid.one),
-      as.integer(grid.two)
+      as.integer(grid_one),
+      as.integer(grid_two)
     )
 
     t <- tabs$n11[rows] + tabs$n00[rows]

@@ -1,6 +1,6 @@
 # GLM goodness-of-fit specification and validation
 
-`glm.gof(fit, method="pearson", g=10, asymcheck=FALSE)` and Python's
+`glm_gof(fit, method="pearson", g=10, asymcheck=FALSE)` and Python's
 `glm_gof(fit, method="pearson", g=10, asymcheck=False)` take the fitted
 model first. One method returns htest/TestResult. Multiple methods return
 an ordered collection, preserving repetitions, with unadjusted p-values.
@@ -11,7 +11,7 @@ Pearson and deviance support binomial and Poisson GLMs with fixed
 dispersion one. Aggregate identical design rows and offsets, using
 integer trial/frequency weights. Retain expected totals and use J-rank df.
 Zero-weight observations are excluded. No automatic pooling is performed.
-The old `logistic.gof()` keeps its behavior and output without new warnings.
+Logistic regression goodness-of-fit tests are provided through `glm_gof()`.
 
 Hosmer-Lemeshow, Osius-Rojek, and Stukel require binomial logit models.
 Hosmer-Lemeshow defaults to SAS target-frequency grouping with probability

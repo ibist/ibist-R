@@ -4,8 +4,8 @@ for (file in c("or_common", "ca_trend_test", "trend_test", "power_p1s",
 rows <- function(tab) lapply(seq_len(nrow(tab)), function(i) unname(tab[i, ]))
 cases <- list()
 add <- function(kind, args) {
-  fun <- switch(kind, trend = trend.test, one = power.p1s.test,
-                two = power.p2s.test)
+  fun <- switch(kind, trend = trend_test, one = power_p1s_test,
+                two = power_p2s_test)
   result <- do.call(fun, args)
   if (kind == "trend") {
     args$x <- rows(args$x)
@@ -38,32 +38,32 @@ add("one", list(n = 40, p0 = 0.3, p1 = 0.5,
 add("one", list(p0 = 0.1, p1 = 0.25, power = 0.8))
 add("one", list(n = 50, p1 = 0.25, power = 0.8))
 add("one", list(n = 50, p0 = 0.25, power = 0.8, alternative = "less"))
-add("one", list(n = 50, p0 = 0.1, p1 = 0.25, sig.level = NULL, power = 0.8))
+add("one", list(n = 50, p0 = 0.1, p1 = 0.25, sig_level = NULL, power = 0.8))
 for (method in c("quantile", "cp", "midp", "midp-rand")) {
   add("one", list(n = 35, p0 = 0.1, p1 = 0.25, exact = TRUE,
-                   exact.method = method))
+                   exact_method = method))
 }
 add("one", list(n = 35, p0 = 0.9, p1 = 0.75, exact = TRUE,
-                 exact.method = "midp-rand", alternative = "less"))
+                 exact_method = "midp-rand", alternative = "less"))
 add("one", list(p0 = 0.01, p1 = 0.99, power = 0.8, exact = TRUE,
-                 alternative = "greater", size.rule = "minimal", max_n = 100))
+                 alternative = "greater", size_rule = "minimal", max_n = 100))
 add("one", list(p0 = 0.1, p1 = 0.25, power = 0.8, exact = TRUE, max_n = 500))
 add("one", list(n = 50, p0 = 0.1, power = 0.8, exact = TRUE,
-                 exact.method = "cp"))
+                 exact_method = "cp"))
 add("one", list(n = 50, p1 = 0.25, power = 0.8, exact = TRUE,
-                 exact.method = "cp"))
+                 exact_method = "cp"))
 add("one", list(n = 50, p0 = 0.1, p1 = 0.25, power = 0.8,
-                 sig.level = NULL, exact = TRUE, exact.method = "cp"))
-add("two", list(n = 100, p1 = 0.3, p2 = 0.5, group.rate = 2))
-add("two", list(n = 100, p1 = 0.3, p2 = 0.5, group.rate = 1.5,
+                 sig_level = NULL, exact = TRUE, exact_method = "cp"))
+add("two", list(n = 100, p1 = 0.3, p2 = 0.5, group_rate = 2))
+add("two", list(n = 100, p1 = 0.3, p2 = 0.5, group_rate = 1.5,
                  correct = TRUE, strict = TRUE, alternative = "one.sided"))
-add("two", list(n = 100, p1 = 0.3, p2 = 0.5, group.rate = 1.5,
+add("two", list(n = 100, p1 = 0.3, p2 = 0.5, group_rate = 1.5,
                  correct = TRUE, strict = TRUE))
-add("two", list(p1 = 0.3, p2 = 0.5, power = 0.8, group.rate = 1.5))
+add("two", list(p1 = 0.3, p2 = 0.5, power = 0.8, group_rate = 1.5))
 add("two", list(n = 100, p2 = 0.5, power = 0.8))
 add("two", list(n = 100, p1 = 0.3, power = 0.8))
-add("two", list(n = 100, p1 = 0.3, p2 = 0.5, group.rate = 2,
-                 sig.level = NULL, power = 0.8))
+add("two", list(n = 100, p1 = 0.3, p2 = 0.5, group_rate = 2,
+                 sig_level = NULL, power = 0.8))
 files <- paste0("R/", c("ca_trend_test", "trend_test", "power_p1s",
                         "power_p2s"), ".R")
 output <- "../ibist-py/tests/reference/trend_power_r.json"

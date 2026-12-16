@@ -5,7 +5,7 @@ cases <- list()
 rows <- function(x) lapply(seq_len(nrow(x)), function(i) unname(x[i, ]))
 add <- function(kind, args) {
   check <- if (kind == "mh") .asymcheck_mh(args$x) else {
-    fun <- if (kind == "indep") indep.test else rate.1s.ci
+    fun <- if (kind == "indep") indep_test else rate_1s_ci
     do.call(asymcheck, c(list(object = fun), args))
   }
   checks <- check$checks
@@ -38,7 +38,7 @@ add("mh", list(x = list(matrix(1, 2, 2))))
 add("mh", list(x = list(matrix(0, 2, 2))))
 add("rate", list(x = 12, exposure = 100, method = "wald"))
 add("rate", list(x = 12, exposure = 100, method = c("exact", "wald", "wald"),
-                  conf.level = 0.99, side = "lower", correct = FALSE))
+                  conf_level = 0.99, side = "lower", correct = FALSE))
 add("rate", list(x = 0, method = "exact"))
 add("rate", list(x = 0, method = "log"))
 add("rate", list(x = 0, method = "wald", correct = FALSE))

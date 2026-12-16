@@ -14,8 +14,8 @@
 #' @param asymcheck Logical; attach shared approximation diagnostics in
 #'   \code{diagnostics}, default \code{FALSE}. See \code{\link{asymcheck}}.
 #' @param ... Named options for Fisher's method, passed to
-#'   \code{\link[stats]{fisher.test}}: \code{alternative}, \code{conf.int},
-#'   \code{conf.level}, \code{workspace}, \code{simulate.p.value}, and
+#'   \code{\link[stats]{fisher.test}}: \code{alternative}, \code{conf_int},
+#'   \code{conf_level}, \code{workspace}, \code{simulate_p_value}, and
 #'   \code{B}. Other names, unnamed options, and options supplied to another
 #'   method are errors. Fisher's null odds ratio is fixed at one.
 #'
@@ -30,7 +30,7 @@
 #' \eqn{(R-1)(C-1)} degrees of freedom.
 #'
 #' The Pearson method wraps \code{\link[stats]{chisq.test}}. Unlike that
-#' function, \code{indep.test()} defaults to no continuity correction and
+#' function, \code{indep_test()} defaults to no continuity correction and
 #' accepts only contingency tables with integer counts and positive row
 #' and column totals. Empty margins are rejected rather than dropped.
 #' With \code{correct = TRUE}, the Pearson method uses the same capped
@@ -53,7 +53,7 @@
 #'
 #' For larger tables, only a two-sided test is available. The exact network
 #' algorithm may require a larger \code{workspace}; its errors are passed
-#' through. Alternatively, \code{simulate.p.value = TRUE} requests a Monte
+#' through. Alternatively, \code{simulate_p_value = TRUE} requests a Monte
 #' Carlo p-value with \code{B} replicates (default 2000). Set a random seed
 #' before the call for reproducibility. Simulation applies only to tables
 #' larger than 2 x 2; Fisher's 2 x 2 calculation remains exact.
@@ -76,7 +76,7 @@
 #'     residuals and are not returned by Fisher's method.}
 #'   \item{estimate, null.value, alternative, conf.int}{For 2 x 2 Fisher
 #'     tests, the odds-ratio inference fields from \code{fisher.test()}.
-#'     The confidence interval is omitted when \code{conf.int = FALSE}.}
+#'     The confidence interval is omitted when \code{conf_int = FALSE}.}
 #' }
 #'
 #' @references
@@ -112,17 +112,17 @@
 #'
 #' @examples
 #' screening <- matrix(c(1366, 14205, 383, 4983), nrow = 2, byrow = TRUE)
-#' indep.test(screening)
-#' indep.test(screening, method = "lr")
-#' indep.test(screening, correct = TRUE)
-#' indep.test(screening)$expected
+#' indep_test(screening)
+#' indep_test(screening, method = "lr")
+#' indep_test(screening, correct = TRUE)
+#' indep_test(screening)$expected
 #' small <- matrix(c(7, 77, 2, 90), nrow = 2, byrow = TRUE)
-#' indep.test(small, method = "fisher")
-#' indep.test(small, method = "fisher", alternative = "greater",
-#'            conf.int = FALSE)
+#' indep_test(small, method = "fisher")
+#' indep_test(small, method = "fisher", alternative = "greater",
+#'            conf_int = FALSE)
 #'
 #' @export
-indep.test <- function(x, method = c("pearson", "lr", "fisher"),
+indep_test <- function(x, method = c("pearson", "lr", "fisher"),
                       correct = FALSE, ..., asymcheck = FALSE) {
   .asymcheck_flag(asymcheck, "asymcheck")
   method <- match.arg(method)
@@ -149,8 +149,8 @@ indep.test <- function(x, method = c("pearson", "lr", "fisher"),
 
   fisher.args <- list(...)
   if (length(fisher.args)) {
-    allowed <- c("alternative", "conf.int", "conf.level", "workspace",
-                 "simulate.p.value", "B")
+    allowed <- c("alternative", "conf_int", "conf_level", "workspace",
+                 "simulate_p_value", "B")
     option.names <- names(fisher.args)
     if (method != "fisher" || is.null(option.names) ||
         anyNA(option.names) || any(!option.names %in% allowed) ||
@@ -161,6 +161,12 @@ indep.test <- function(x, method = c("pearson", "lr", "fisher"),
   }
   data.name <- paste(deparse(substitute(x)), collapse = "\n")
   if (method == "fisher") {
+    if (length(fisher.args)) {
+      keys <- names(fisher.args)
+      translated <- keys %in% c("conf_int", "conf_level", "simulate_p_value")
+      keys[translated] <- chartr("_", ".", keys[translated])
+      names(fisher.args) <- keys
+    }
     is.2x2 <- all(dim(tab) == 2L)
     if (!is.2x2 && !is.null(fisher.args$alternative) &&
         !identical(fisher.args$alternative, "two.sided")) {

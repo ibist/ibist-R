@@ -12,9 +12,9 @@ python.names <- function(x) {
   x
 }
 add <- function(kind, args) {
-  fun <- get(switch(kind, p1 = "prop.1s.ci", p2 = "prop.2s.ci",
-    rr = "rr.2x2.ci", or = "or.2x2.ci", rate1 = "rate.1s.ci",
-    rate2 = "rate.2s.ci", `rate-test` = "rate.test"))
+  fun <- get(switch(kind, p1 = "prop_1s_ci", p2 = "prop_2s_ci",
+    rr = "rr_2x2_ci", or = "or_2x2_ci", rate1 = "rate_1s_ci",
+    rate2 = "rate_2s_ci", `rate-test` = "rate_test"))
   check <- do.call(asymcheck, c(list(object = fun), args))
   for (name in intersect(c("input", "sample"), names(check$checks))) {
     check$checks[[name]] <- check$checks[[name]] - 1L

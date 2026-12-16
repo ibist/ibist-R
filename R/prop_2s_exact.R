@@ -2,7 +2,7 @@
 ## Search intervals are discarded only when their entire acceptance set
 ## is excluded, rather than assuming that the exact p-value is monotone.
 independent_exact_limits <- function(x, n, tail, alternative, tol,
-                                     nuisance.tol) {
+                                     nuisance_tol) {
   if (prod(n + 1) > 1e6) {
     stop("Chan-Zhang enumeration requires at most 1,000,000 possible tables.")
   }
@@ -119,14 +119,14 @@ independent_exact_limits <- function(x, n, tail, alternative, tol,
                         sum(n) * (sum(n) - 1) * h^2 +
                         256 * .Machine$double.eps)
         if (all(upper <= tail)) return(FALSE)
-        if (max(upper) - max(values[1L, ]) <= nuisance.tol) return(TRUE)
+        if (max(upper) - max(values[1L, ]) <= nuisance_tol) return(TRUE)
         keep <- upper > tail
         l <- c(l[keep], mid[keep])
         r <- c(mid[keep], r[keep])
         evaluations <- evaluations + length(mid)
         if (evaluations > 1e6) {
           stop("Nuisance maximization did not converge; ",
-               "increase 'nuisance.tol'.")
+               "increase 'nuisance_tol'.")
         }
       }
     }

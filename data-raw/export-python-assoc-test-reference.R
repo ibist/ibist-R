@@ -47,13 +47,13 @@ for (example in examples) {
           c(FALSE, TRUE)
         } else FALSE) {
           args <- list(measure = measures, method = method,
-                       alternative = alternative, conf.level = 0.9,
+                       alternative = alternative, conf_level = 0.9,
                        correct = correct)
           if (scored) {
-            args$row.scores <- seq_len(nrow(tab))^2
-            args$col.scores <- seq_len(ncol(tab))^2
+            args$row_scores <- seq_len(nrow(tab))^2
+            args$col_scores <- seq_len(ncol(tab))^2
           }
-          fits <- suppressWarnings(do.call(assoc.test, c(list(x = tab), args)))
+          fits <- suppressWarnings(do.call(assoc_test, c(list(x = tab), args)))
           results <- unname(lapply(fits, function(fit) {
             values <- lapply(fields, function(name) scalar(fit, name))
             names(values) <- gsub("\\.", "_", fields)

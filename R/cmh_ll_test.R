@@ -12,7 +12,7 @@
 #' @param alternative Alternative hypothesis: \code{"two.sided"},
 #'   \code{"greater"}, or \code{"less"}. A positive association means that
 #'   larger row scores tend to occur with larger column scores.
-#' @param row.scores,col.scores Optional numeric scores for row and column
+#' @param row_scores,col_scores Optional numeric scores for row and column
 #'   categories when \code{measure = "pearson"}. These must be specified
 #'   together. They are not used for Spearman correlation.
 #'
@@ -23,10 +23,10 @@
 #' \eqn{X^2 = Z^2}, which has an asymptotic chi-squared distribution with one
 #' degree of freedom under the null hypothesis. One-sided tests use the signed
 #' normal statistic. This function tests zero association only; it does not
-#' return a confidence interval. Use \code{ordinal.assoc()} for the
+#' return a confidence interval. Use \code{ordinal_assoc()} for the
 #' multinomial-based Wald confidence interval for Pearson or Spearman
 #' correlation. Those intervals are not obtained by inverting this test. The
-#' Pearson and Spearman tests in \code{ordinal.assoc()} use their own
+#' Pearson and Spearman tests in \code{ordinal_assoc()} use their own
 #' multinomial null variances and are distinct from this CMH test; their
 #' p-values can differ.
 #'
@@ -44,17 +44,17 @@
 #' @examples
 #' tab <- matrix(c(109, 68, 14, 72, 79, 37, 9, 42, 139), nrow = 3,
 #'               byrow = TRUE)
-#' cmh.ll.test(tab, measure = "pearson")
-#' cmh.ll.test(tab, measure = "spearman", alternative = "greater")
-#' ordinal.assoc(tab, measure = "spearman")
+#' cmh_ll_test(tab, measure = "pearson")
+#' cmh_ll_test(tab, measure = "spearman", alternative = "greater")
+#' ordinal_assoc(tab, measure = "spearman")
 #'
 #' @export
-cmh.ll.test <- function(
+cmh_ll_test <- function(
   x,
   measure = c("pearson", "spearman"),
   alternative = c("two.sided", "greater", "less"),
-  row.scores = NULL,
-  col.scores = NULL
+  row_scores = NULL,
+  col_scores = NULL
 ) {
   measure <- match.arg(measure)
   alternative <- match.arg(alternative)
@@ -66,26 +66,26 @@ cmh.ll.test <- function(
     stop("'x' must be a two-dimensional table of non-negative integer counts.")
   }
 
-  if (xor(is.null(row.scores), is.null(col.scores))) {
-    stop("'row.scores' and 'col.scores' must be supplied together.")
+  if (xor(is.null(row_scores), is.null(col_scores))) {
+    stop("'row_scores' and 'col_scores' must be supplied together.")
   }
   if (measure == "spearman" &&
-      (!is.null(row.scores) || !is.null(col.scores))) {
+      (!is.null(row_scores) || !is.null(col_scores))) {
     stop("Category scores cannot be supplied for Spearman correlation.")
   }
 
   keep.rows <- rowSums(tab) > 0
   keep.cols <- colSums(tab) > 0
-  if (!is.null(row.scores)) {
-    row.scores <- validate_ordinal_scores(
-      row.scores,
+  if (!is.null(row_scores)) {
+    row_scores <- validate_ordinal_scores(
+      row_scores,
       nrow(tab),
-      "row.scores"
+      "row_scores"
     )[keep.rows]
-    col.scores <- validate_ordinal_scores(
-      col.scores,
+    col_scores <- validate_ordinal_scores(
+      col_scores,
       ncol(tab),
-      "col.scores"
+      "col_scores"
     )[keep.cols]
   }
   tab <- tab[keep.rows, keep.cols, drop = FALSE]
@@ -94,14 +94,14 @@ cmh.ll.test <- function(
   }
 
   if (measure == "pearson") {
-    if (is.null(row.scores)) {
-      row.scores <- default_ordinal_scores(rownames(tab), nrow(tab))
-      col.scores <- default_ordinal_scores(colnames(tab), ncol(tab))
+    if (is.null(row_scores)) {
+      row_scores <- default_ordinal_scores(rownames(tab), nrow(tab))
+      col_scores <- default_ordinal_scores(colnames(tab), ncol(tab))
     }
     estimate <- ordinal_assoc_score_correlation(
       tab,
-      row.scores,
-      col.scores
+      row_scores,
+      col_scores
     )$estimate
   } else {
     estimate <- ordinal_assoc_spearman(tab)$estimate

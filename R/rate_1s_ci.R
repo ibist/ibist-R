@@ -11,7 +11,7 @@
 #' @param alternative Compatibility alias: \code{"two.sided"},
 #'   \code{"greater"} (lower bound), or \code{"less"} (upper bound).
 #'   Conflicting \code{side} and \code{alternative} values are errors.
-#' @param conf.level Confidence level. Default is 0.95.
+#' @param conf_level Confidence level. Default is 0.95.
 #' @param method Method or methods for confidence interval. One or more of:
 #'   \itemize{
 #'     \item \code{"exact"}: Exact (Garwood) interval
@@ -81,17 +81,17 @@
 #'   or corrected score. These guidelines are not coverage guarantees.
 #'
 #' @examples
-#' rate.1s.ci(5, 10)
-#' rate.1s.ci(5, 10, method = "score")
-#' rate.1s.ci(5, 10, method = c("exact", "score", "log"))
-#' rate.1s.ci(0, 10, method = "exact")
+#' rate_1s_ci(5, 10)
+#' rate_1s_ci(5, 10, method = "score")
+#' rate_1s_ci(5, 10, method = c("exact", "score", "log"))
+#' rate_1s_ci(0, 10, method = "exact")
 #'
 #' @importFrom stats qchisq
 
 #' @export
-rate.1s.ci <- function(
+rate_1s_ci <- function(
   x, exposure = 1.0,
-  conf.level = 0.95,
+  conf_level = 0.95,
   method = c("exact", "score", "wh", "wald", "log"),
   correct = TRUE,
   side = NULL, alternative = NULL, ..., asymcheck = FALSE
@@ -108,8 +108,8 @@ rate.1s.ci <- function(
     stop("exposure must be positive.")
   }
 
-  if (conf.level <= 0 || conf.level >= 1) {
-    stop("conf.level must be in (0, 1).")
+  if (conf_level <= 0 || conf_level >= 1) {
+    stop("conf_level must be in (0, 1).")
   }
 
   methods <- if (missing(method)) method[1L] else {
@@ -127,7 +127,7 @@ rate.1s.ci <- function(
   intervals <- lapply(
     methods,
     function(method) {
-      ci_methods[[method]](x, exposure, conf.level, correct,
+      ci_methods[[method]](x, exposure, conf_level, correct,
                            alternative = orientation$alternative, ...)
     }
   )
@@ -136,7 +136,7 @@ rate.1s.ci <- function(
     method = methods,
     estimate = c(rate = x / exposure),
     intervals = intervals,
-    conf.level = conf.level,
+    conf_level = conf_level,
     side = side,
     parameter = "Poisson rate",
     data.name = paste0("x = ", x, ", exposure = ", exposure)
@@ -144,25 +144,25 @@ rate.1s.ci <- function(
   result$inputs <- data.frame(x = x, exposure = exposure)
   result$correct <- correct
   if (asymcheck) result$diagnostics <- .asymcheck_rate(list(
-    x = x, exposure = exposure, method = methods, conf.level = conf.level,
+    x = x, exposure = exposure, method = methods, conf_level = conf_level,
     correct = correct, side = side, alternative = NULL))
   result
 }
 
-ci_exact <- function(x, exposure, conf.level, correct = TRUE,
+ci_exact <- function(x, exposure, conf_level, correct = TRUE,
                      alternative = "two.sided", ...) {
   side <- resolve_ci_side(alternative = alternative)$side
-  tail <- ci_tail(conf.level, side)
+  tail <- ci_tail(conf_level, side)
   lower <- if (x == 0) 0 else stats::qchisq(tail, 2 * x) /
     (2 * exposure)
   upper <- qchisq(1 - tail, 2 * (x + 1)) / (2 * exposure)
   ci_bounds(c(lower, upper), side)
 }
 
-ci_score <- function(x, exposure, conf.level, correct = TRUE,
+ci_score <- function(x, exposure, conf_level, correct = TRUE,
                      alternative = "two.sided", ...) {
-  alpha <- 1 - conf.level
-  z <- qnorm(if (alternative == "two.sided") 1 - alpha / 2 else conf.level)
+  alpha <- 1 - conf_level
+  z <- qnorm(if (alternative == "two.sided") 1 - alpha / 2 else conf_level)
 
   if (correct) {
     ## optional: adjust x → x ± 0.5
@@ -184,10 +184,10 @@ ci_score <- function(x, exposure, conf.level, correct = TRUE,
          less = c(0, upper))
 }
 
-ci_wh <- function(x, exposure, conf.level, correct = TRUE,
+ci_wh <- function(x, exposure, conf_level, correct = TRUE,
                    alternative = "two.sided", ...) {
   side <- resolve_ci_side(alternative = alternative)$side
-  tail <- ci_tail(conf.level, side)
+  tail <- ci_tail(conf_level, side)
   zL <- qnorm(tail)
   zU <- qnorm(1 - tail)
 
@@ -209,10 +209,10 @@ ci_wh <- function(x, exposure, conf.level, correct = TRUE,
   ci_bounds(c(lower, upper) / exposure, side)
 }
 
-ci_wald <- function(x, exposure, conf.level, correct = TRUE,
+ci_wald <- function(x, exposure, conf_level, correct = TRUE,
                    alternative = "two.sided", ...) {
   side <- resolve_ci_side(alternative = alternative)$side
-  tail <- ci_tail(conf.level, side)
+  tail <- ci_tail(conf_level, side)
   z <- qnorm(1 - tail)
 
   if (x == 0 && !correct) {
@@ -231,10 +231,10 @@ ci_wald <- function(x, exposure, conf.level, correct = TRUE,
   ci_bounds(c(lower, upper), side)
 }
 
-ci_log <- function(x, exposure, conf.level, correct = TRUE,
+ci_log <- function(x, exposure, conf_level, correct = TRUE,
                    alternative = "two.sided", ...) {
   side <- resolve_ci_side(alternative = alternative)$side
-  tail <- ci_tail(conf.level, side)
+  tail <- ci_tail(conf_level, side)
   z <- qnorm(1 - tail)
 
   if (x == 0) return(ci_bounds(c(0, -log(tail) / exposure), side))

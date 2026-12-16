@@ -1,6 +1,6 @@
 # R, Python, and Julia development principles
 
-Agreed: 2026-11-06. Last updated: 2026-11-12.
+Agreed: 2026-11-06. Last updated: 2026-12-16.
 
 This document records the agreed approach to the Python and Julia sister
 packages for ibist. It is the authoritative policy for all three implementations.
@@ -34,7 +34,9 @@ The Python package should work without an R installation. Use snake_case for
 Python functions and arguments, for example `or_2x2_ci()`,
 `agreement_test()`, `conf_level`, and `test_variance`. These examples illustrate
 naming conventions; individual signatures still require design review.
-Preserve the current R interface until its separately planned naming migration.
+Public R functions and arguments also use snake case. The former dotted
+function names remain available as compatibility wrappers. Standard R
+result fields and S3 method names keep their established spelling.
 
 ### Julia sister package
 
@@ -78,9 +80,8 @@ Do not independently rewrite those algorithms in Julia. Tests cover Julia
 1.10 and current stable on Linux, macOS, and Windows; build executable
 documentation without automatic registration or publishing.
 
-On 2026-11-06, the authors agreed to use `prop.1s.ci()`, `prop.2s.ci()`,
-and `rr.2x2.ci()` in R, with `prop_1s_ci()`, `prop_2s_ci()`, and
-`rr_2x2_ci()` as their Python counterparts. The new R proportion interfaces
+The proportion and risk-ratio interval functions use `prop_1s_ci()`,
+`prop_2s_ci()`, and `rr_2x2_ci()` in both R and Python. The R proportion interfaces
 follow base R's `x` and `n` convention. Both implementations should use the
 same descriptive method names, including `newcombe`, `miettinen-nurminen`,
 `agresti-caffo`, `katz`, and `koopman`, with continuity correction and mid-p
@@ -121,7 +122,7 @@ interfaces. `CIResult` corresponds to R's `ibist_ci`, and `TestResult` to
 semantics and documented method-specific information.
 
 Translate dotted R field names to Python names, such as `conf.int` to
-`conf_int`, `conf.level` to `conf_level`, `p.value` to `p_value`, and
+`conf_int`, `conf_level` to `conf_level`, `p.value` to `p_value`, and
 `null.value` to `null_value`. Preserve the distinctions between parameter
 estimates, sample metadata, test statistics, null hypotheses, and intervals.
 State when an interval and a hypothesis test use different constructions.
@@ -143,7 +144,7 @@ event counts; Koopman permits zero events, with an undefined estimate and
 probabilities and failure counts to retain precision near complete success.
 
 The basic rate interfaces are `rate_1s_ci()`, `rate_2s_ci()`, and
-`rate_test()`, corresponding to R's dotted names. The one-rate default is
+`rate_test()`, using the same names as in R. The one-rate default is
 Garwood exact; other methods are score, Wilson--Hilferty (`wh`), Wald, and
 log. `correct=True` is the one-rate default, matching R, and affects score,
 WH, and Wald only. The two-rate default is log-Wald, with conditional Wilson
@@ -197,7 +198,7 @@ allow `3e-8` relative or `2e-8` absolute difference, and rate limits use
 
 ### Attributable measures
 
-The R addition `impact.2x2()` summarizes all four attributable measures
+The R addition `impact_2x2()` summarizes all four attributable measures
 by default for cohort data: `risk-exposed`, `risk-population`,
 `fraction-exposed`, and `fraction-population`. Rows are exposed/unexposed;
 columns are event/nonevent. Optional `measure` selects rows in the supplied
@@ -208,7 +209,7 @@ exports the summary; print methods round only for display. Retain side,
 alternative, confidence-level, and numerical-tolerance conventions.
 
 Exposed risk uses the existing uncorrected Wald risk difference. Cohort
-exposed fractions transform RR limits selected with `rr.method`: `katz`
+exposed fractions transform RR limits selected with `rr_method`: `katz`
 (default) or `koopman`. Other measures use Wald intervals on their stated
 scales. Negative estimates are retained, including protective fractions.
 Risk limits use [-1,1]; fraction limits use [-Inf,1]. Undefined log-Wald
@@ -262,7 +263,7 @@ Python translation follows R stabilization.
 
 ### Contingency-table independence tests
 
-On 2026-11-06, the authors chose `indep.test()` in R and `indep_test()` in
+On 2026-11-06, the authors chose `indep_test()` in R and `indep_test()` in
 Python to provide a common interface to independence tests. Both
 implementations support `pearson` (default), `lr`, and `fisher` methods.
 The asymptotic methods prepare replacements for the book's use of DescTools for the
@@ -308,7 +309,7 @@ an asymptotic small-count warning. The null hypothesis is independence
 (odds ratio one for 2 x 2 tables), with a two-sided exact test by default.
 
 - Named R options forwarded through `...` are `alternative`, `conf.int`,
-  `conf.level`, `workspace`, `simulate.p.value`, and `B`. Reject other names,
+  `conf_level`, `workspace`, `simulate.p.value`, and `B`. Reject other names,
   duplicates, unnamed options, and Fisher options on an asymptotic method.
   Reject continuity correction for Fisher. Hybrid approximations and a
   non-unit null odds ratio are outside the independence interface.
@@ -346,7 +347,7 @@ Direct development comparisons with DescTools 0.99.60 covered both book
 G-test examples, a zero-cell table, and 100 seeded random tables of sizes
 2 x 2 through 5 x 5. Statistics and expected counts agreed within `1e-10`.
 For the tumor table (rows `109,68,14; 72,79,37; 9,42,139`), DescTools returned
-a zero p-value; the upper-tail calculation in `indep.test()` retains the
+a zero p-value; the upper-tail calculation in `indep_test()` retains the
 probability of approximately `5.73e-53`. Compute survival probabilities
 directly, not by subtracting the lower-tail probability from one. DescTools
 is not a runtime or test dependency; retain independent formula and Poisson
@@ -365,7 +366,7 @@ use the same relative probability tie tolerance `1e-7` as the binary tests.
 
 ### Exact common odds-ratio tests
 
-`or.common.test(x, theta = 1, alternative = "two.sided")` has the Python
+`or_common_test(x, theta = 1, alternative = "two.sided")` has the Python
 counterpart `or_common_test()`, using the distribution engine shared with
 `or_common_ci()`. Input is a list of 2 x 2 tables or a 2 x 2 x K array.
 The null specifies the same positive finite OR in every stratum. Conditional
@@ -396,13 +397,13 @@ DOI `10.1002/bimj.201300048`.
 
 ### Nominal association measures
 
-The R interface is `nominal.assoc(x, measure = c("phi", "contingency",
+The R interface is `nominal_assoc(x, measure = c("phi", "contingency",
 "cramer-v"))`; the Python counterpart is `nominal_assoc()` with the
 same measure names. All three are selected by default; preserve requested
 order and remove duplicates. Both are implemented. Book changes
 remain deferred until after the final exam.
 
-Input requirements and expected counts match `indep.test()`, including
+Input requirements and expected counts match `indep_test()`, including
 rejection of empty margins. Let `X2` be the uncorrected Pearson statistic,
 `n` the total count, and `d = min(nrow, ncol)`. Return:
 
@@ -440,7 +441,7 @@ alongside independent formula checks.
 
 ### Unified association tests
 
-`assoc.test()` and `assoc_test()` accept one or more measures and one method
+`assoc_test()` and `assoc_test()` accept one or more measures and one method
 for the whole call. Defaults are Pearson score correlation, multinomial
 inference, two-sided alternatives, and confidence level 0.95. Existing
 functions and book examples retain their interfaces without deprecation.
@@ -482,16 +483,16 @@ tolerances follow the ordinal specification below. Book edits remain deferred.
 
 ### Two-rater agreement tests
 
-`agreement.test()` and `agreement_test()` initially provide Cohen's kappa
+`agreement_test()` and `agreement_test()` initially provide Cohen's kappa
 and weighted kappa. Their arguments mirror the existing R function:
 `x`, `weights="unweighted"`, confidence level 0.95, two-sided alternative,
-and `test.variance="fce"` / `test_variance="fce"`. One weighting scheme is
+and `test_variance="fce"` / `test_variance="fce"`. One weighting scheme is
 selected per call: unweighted, linear, quadratic, or a custom matrix.
 Named weights use category positions. Retain empty rating categories and
 require matching category order on both axes; do not sort or align labels.
 Counts and their total must not exceed 2^53-1 in the new entry points.
 
-R delegates to `cohen.kappa.test()` and retains its numerical results and
+R delegates to `cohen_kappa_test()` and retains its numerical results and
 positional arguments. Keep that legacy function fully working without
 deprecation warnings until after the final exam. Deprecation is a later,
 separate change; do not activate it automatically by calendar date. Book
@@ -523,8 +524,8 @@ allow `1e-8`, intervals `3e-8`, and serialized weight matrices `1e-15`.
 
 ### Trend and power
 
-`trend.test()` / `trend_test()` provide asymptotic and exact conditional
-Cochran--Armitage inference. Keep `ca.trend.test()` supported. Rows are
+`trend_test()` / `trend_test()` provide asymptotic and exact conditional
+Cochran--Armitage inference. Keep `ca_trend_test()` supported. Rows are
 ordered groups, column one contains events, scores default to original row
 positions, and empty rows drop after score assignment. Return signed Z,
 its square, the raw score statistic, p-value, alternative, and description.
@@ -557,16 +558,16 @@ designs, independently summed binomial rejection regions, and 30 R cases.
 Allow 2e-4 absolute tolerance for solved parameters because R's two-sample
 root tolerance is eps^0.25. Broader validation remains reserved for a push.
 
-`power.r1s.test()` / `power_r1s_test()` and `power.r2s.test()` /
+`power_r1s_test()` / `power_r1s_test()` and `power_r2s_test()` /
 `power_r2s_test()` add normal-approximation Poisson rate planning. Omit
 exactly one of n, relevant rates, power, or significance level. Exposure
 is fixed per-subject follow-up; total exposure is n times follow-up.
-Two-sample group.rate/group_rate is n2/n1, independently of follow-up;
+Two-sample group_rate/group_rate is n2/n1, independently of follow-up;
 exposure accepts a shared scalar or separate group values. Both supplied
 and solved n remain continuous. Results retain rates, exposure, allocation,
 level, power, alternative, method, and note in power.htest/PowerResult.
 
-Use rate.test() score boundaries and the alternative Poisson variance.
+Use rate_test() score boundaries and the alternative Poisson variance.
 Two-sample null variance uses the exposure-weighted expected pooled rate;
 this replaces the test's random pooled rate for planning. Help pages give
 the full derivation. Defaults match proportion power: correction and strict
@@ -594,7 +595,7 @@ The CLT helper name remains open for discussion; do not translate it yet.
 
 ### GLM goodness of fit
 
-The agreed names are glm.gof() and glm_gof(), with the fitted model first.
+The agreed names are glm_gof() and glm_gof(), with the fitted model first.
 Pearson and deviance support binomial and Poisson GLMs; Hosmer-Lemeshow,
 Osius-Rojek, and Stukel require binomial logit models. One method returns
 htest/TestResult, multiple methods return ordered ibist_glm_gof_tests /
@@ -605,7 +606,7 @@ Use integer counts/trial/frequency weights, grouped by identical design
 rows AND offsets. Exclude zero-weight rows, including their boundary
 predictions. Reject unsupported families, estimated dispersion, missing
 retained inputs, and active boundary means. No automatic pooling or method
-switching occurs. R's logistic.gof() retains its original implementation
+switching occurs. R uses glm_gof() as the general GLM goodness-of-fit interface
 and output; pooling rules are not transferred into the new interface.
 
 All five methods are asymptotic. Use actual groups and estimable rank;
@@ -623,7 +624,7 @@ efficient score test, not an augmented likelihood-ratio fit, and accounts
 for a rank-one increment when necessary. Column-scaled SVD uses 1e-10
 relative tolerance; standardizing variances <=1e-12 are numerically zero.
 
-Support asymcheck(glm.gof/glm_gof, fit, ...) without computing test
+Support asymcheck(glm_gof/glm_gof, fit, ...) without computing test
 statistics and asymcheck(result) after inference. Optional asymcheck=TRUE
 attaches the same diagnostics. Retain diagnostic inputs independently of
 the visible flag and never retain the full fit. Pre-checks retain positive
@@ -655,7 +656,7 @@ conditional-moment and scaled chi-square refinements that are not part of
 the current method. Computability must not turn unassessed adequacy into
 a pass. A collection is FALSE if any method fails, NA if none fails but any
 is unassessed, and TRUE only if all pass. Test statistics, p-values,
-grouping, validation, and the old logistic.gof() algorithms are unchanged.
+grouping, validation, and the former logistic goodness-of-fit implementation are unchanged.
 
 Python consumes statsmodels GLM results and requires statsmodels>=0.14.
 Its new TestResult fields are appended for positional compatibility.
@@ -670,7 +671,7 @@ preparation, numerical tolerances, and limits of the evidence.
 `asymcheck()` is the agreed R and Python name. A function plus its usual
 inputs gives a pre-check without inference; a supported result gives a
 post-check using retained inputs and settings. Initial function adapters
-cover indep.test/indep_test and rate.1s.ci/rate_1s_ci. R additionally
+cover indep_test/indep_test and rate_1s_ci/rate_1s_ci. R additionally
 supports stats::mantelhaen.test pre-checks on 2 x 2 x K count arrays.
 Raw counts plus method="mantel-haenszel" work in both languages. Do not
 evaluate data.name to recover missing inputs from arbitrary results.
@@ -702,7 +703,7 @@ not a pass/fail approximation criterion. Exact intervals and
 zero-event log/uncorrected Wald exact fallbacks are not applicable. Preserve
 method order, repeated methods, correction, confidence level, and CI side.
 Sampling independence and common-effect homogeneity are not assessed.
-Keep mantelhaen.asymcheck working as a wrapper with its original output;
+Keep mantelhaen_asymcheck working as a wrapper with its original output;
 deprecation warnings and book edits remain deferred until after the exam.
 Focused checks use direct formulas, pre/attached/post equivalence, pre-checks
 without inference, and 14 R reference cases (1e-12 relative tolerance).
@@ -732,8 +733,8 @@ For the two-rate equality test, n=x1+x2 and pi0=T1/(T1+T2). A test result's
 check applies to its test, not its accompanying CI. Function pre-checks
 support stats::prop.test and stats::binom.test (one/two-sample equality
 settings only); base R results lack retained counts and need pre-checks.
-Package prop.1s.ci, prop.2s.ci, rr.2x2.ci, or.2x2.ci, rate.2s.ci, and
-rate.test and their Python counterparts append asymcheck=FALSE/False and
+Package prop_1s_ci, prop_2s_ci, rr_2x2_ci, or_2x2_ci, rate_2s_ci, and
+rate_test and their Python counterparts append asymcheck=FALSE/False and
 retain original inputs and settings
 for optional attached diagnostics and post-checks. Preserve method order,
 repetitions, correction/mid-p settings, and CI side. OR pre-checks permit
@@ -753,7 +754,7 @@ quantities and pre/attached/post checks supplement cross-language agreement.
 
 ### Ordinal association
 
-`ordinal.assoc()` has the Python counterpart `ordinal_assoc()`, with all
+`ordinal_assoc()` has the Python counterpart `ordinal_assoc()`, with all
 seven measures selected by default: `gamma`, `tau-b`, `tau-c`, `somers-c|r`,
 `somers-r|c`, `pearson`, and `spearman`. Preserve requested order and
 repetitions. Return `OrdinalAssociationResult`, corresponding to R's
@@ -773,7 +774,7 @@ including their estimated-margin contribution to sampling variances.
 The five concordance measures share `S/sqrt(var.S)`. Pearson and Spearman
 use their own multinomial null variances; do not substitute continuous-normal
 correlation inference or the separate CMH linear-by-linear test. Match R's
-`alternative` and `conf.level` defaults. Intervals use estimation variances:
+`alternative` and `conf_level` defaults. Intervals use estimation variances:
 two-sided Wald intervals are untruncated; one-sided finite bounds are clipped
 to [-1, 1], with the other endpoint at 1 or -1. Zero null variance produces
 missing tests. These combined estimation/test functions retain `alternative`
@@ -795,7 +796,7 @@ and the primary SAS example were checked while implementing the translation.
 
 ### Odds-ratio homogeneity tests
 
-`or.homogeneity.test(x, method = c("zelen", "breslow-day", "woolf"),
+`or_homogeneity_test(x, method = c("zelen", "breslow-day", "woolf"),
 correct = FALSE)` selects one method per call and preserves Zelen's exact
 test as the default. The Python counterpart is `or_homogeneity_test()`,
 with the same method names and correction policy. Both are implemented;

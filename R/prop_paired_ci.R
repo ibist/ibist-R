@@ -11,20 +11,20 @@
 #' @param alternative Compatibility alias: \code{"two.sided"},
 #'   \code{"greater"} (lower bound), or \code{"less"} (upper bound).
 #'   Conflicting \code{side} and \code{alternative} values are errors.
-#' @param conf.level Confidence level for the interval.
+#' @param conf_level Confidence level for the interval.
 #' @param method Method or methods for confidence interval. One or more of
 #'   \code{"score"}, \code{"wald"}, \code{"waldcc"}, \code{"agresti-min"},
 #'   or \code{"wang"}.
 #' @param ... Additional arguments for the selected method. For
 #'   \code{"score"}, these include \code{tol}; for \code{"wang"}, they
-#'   include \code{precision}, \code{grid.one}, and \code{grid.two}.
+#'   include \code{precision}, \code{grid_one}, and \code{grid_two}.
 #'
 #' @section Method-specific arguments:
 #' For \code{method = "score"}, \code{tol} is the numerical tolerance used
 #' when solving for the confidence limits; its default is \code{1e-8}. For
 #' \code{method = "wang"}, \code{precision} controls the numerical precision
-#' of the confidence limits (default \code{1e-5}), while \code{grid.one} and
-#' \code{grid.two} control the sizes of the two nuisance-parameter search
+#' of the confidence limits (default \code{1e-5}), while \code{grid_one} and
+#' \code{grid_two} control the sizes of the two nuisance-parameter search
 #' grids (defaults \code{30} and \code{20}, respectively). Increasing these
 #' values can improve numerical accuracy at the cost of longer computation.
 #'
@@ -46,10 +46,10 @@
 #'   and a confidence-limit matrix with one row per method.
 #'
 #' @examples
-#' prop.paired.ci(b = 8, c = 25, n = 180)
-#' prop.paired.ci(b = 8, c = 25, n = 180, method = "waldcc")
-#' prop.paired.ci(b = 8, c = 25, n = 180, method = "agresti-min")
-#' prop.paired.ci(b = 3, c = 0, n = 4, method = "wang",
+#' prop_paired_ci(b = 8, c = 25, n = 180)
+#' prop_paired_ci(b = 8, c = 25, n = 180, method = "waldcc")
+#' prop_paired_ci(b = 8, c = 25, n = 180, method = "agresti-min")
+#' prop_paired_ci(b = 3, c = 0, n = 4, method = "wang",
 #'                 precision = 0.0001)
 #'
 #' @references
@@ -66,11 +66,11 @@
 #'
 #' @importFrom stats optimize qnorm uniroot
 #' @export
-prop.paired.ci <- function(
+prop_paired_ci <- function(
   b,
   c,
   n,
-  conf.level = 0.95,
+  conf_level = 0.95,
   method = c("score", "wald", "waldcc", "agresti-min", "wang"),
   side = NULL, alternative = NULL, ...
 ) {
@@ -80,9 +80,9 @@ prop.paired.ci <- function(
   c <- counts[["c"]]
   n <- counts[["n"]]
 
-  if (!is.numeric(conf.level) || length(conf.level) != 1L ||
-        !is.finite(conf.level) || conf.level <= 0 || conf.level >= 1) {
-    stop("'conf.level' must be a single number between 0 and 1.")
+  if (!is.numeric(conf_level) || length(conf_level) != 1L ||
+        !is.finite(conf_level) || conf_level <= 0 || conf_level >= 1) {
+    stop("'conf_level' must be a single number between 0 and 1.")
   }
 
   methods <- if (missing(method)) method[1L] else {
@@ -93,11 +93,11 @@ prop.paired.ci <- function(
     methods,
     function(method) switch(
       method,
-      score = paired_ci_score(b, c, n, conf.level, side = side, ...),
-      wald = paired_ci_wald(b, c, n, conf.level, correct = FALSE, side = side),
-      waldcc = paired_ci_wald(b, c, n, conf.level, correct = TRUE, side = side),
-      "agresti-min" = paired_ci_agresti_min(b, c, n, conf.level, side = side),
-      wang = paired_ci_wang(b, c, n, conf.level, side = side, ...)
+      score = paired_ci_score(b, c, n, conf_level, side = side, ...),
+      wald = paired_ci_wald(b, c, n, conf_level, correct = FALSE, side = side),
+      waldcc = paired_ci_wald(b, c, n, conf_level, correct = TRUE, side = side),
+      "agresti-min" = paired_ci_agresti_min(b, c, n, conf_level, side = side),
+      wang = paired_ci_wang(b, c, n, conf_level, side = side, ...)
     )
   )
 
@@ -105,7 +105,7 @@ prop.paired.ci <- function(
     method = methods,
     estimate = c("proportion difference" = estimate),
     intervals = intervals,
-    conf.level = conf.level,
+    conf_level = conf_level,
     parameter = "paired proportion difference",
     side = side,
     data.name = paste0("b = ", b, ", c = ", c, ", n = ", n),
@@ -113,19 +113,19 @@ prop.paired.ci <- function(
   )
 }
 
-paired_ci_wang <- function(b, c, n, conf.level, precision = 0.00001,
-                           grid.one = 30, grid.two = 20,
+paired_ci_wang <- function(b, c, n, conf_level, precision = 0.00001,
+                           grid_one = 30, grid_two = 20,
                            side = "two.sided") {
   result <- wang.paired.ci(
     n10 = b,
     t = n - b - c,
     n01 = c,
-    conf.level = conf.level,
+    conf_level = conf_level,
     CItype = switch(side, two.sided = "Two.sided",
                     lower = "Lower", upper = "Upper"),
     precision = precision,
-    grid.one = grid.one,
-    grid.two = grid.two
+    grid_one = grid_one,
+    grid_two = grid_two
   )
   result$ExactCI
 }
@@ -144,10 +144,10 @@ validate_paired_counts <- function(b, c, n) {
   vals
 }
 
-paired_ci_wald <- function(b, c, n, conf.level, correct,
+paired_ci_wald <- function(b, c, n, conf_level, correct,
                            side = "two.sided") {
-  alpha <- 1 - conf.level
-  z <- stats::qnorm(ci_tail(conf.level, side), lower.tail = FALSE)
+  alpha <- 1 - conf_level
+  z <- stats::qnorm(ci_tail(conf_level, side), lower.tail = FALSE)
   estimate <- (b - c) / n
   se <- sqrt((b + c) - (b - c)^2 / n) / n
   correction <- if (correct) 1 / n else 0
@@ -156,10 +156,10 @@ paired_ci_wald <- function(b, c, n, conf.level, correct,
             side, c(-1, 1))
 }
 
-paired_ci_agresti_min <- function(b, c, n, conf.level,
+paired_ci_agresti_min <- function(b, c, n, conf_level,
                                   side = "two.sided") {
-  alpha <- 1 - conf.level
-  z <- stats::qnorm(ci_tail(conf.level, side), lower.tail = FALSE)
+  alpha <- 1 - conf_level
+  z <- stats::qnorm(ci_tail(conf_level, side), lower.tail = FALSE)
   b_star <- b + 0.5
   c_star <- c + 0.5
   n_star <- n + 2
@@ -170,11 +170,11 @@ paired_ci_agresti_min <- function(b, c, n, conf.level,
   ci_bounds(truncate_unit(estimate + c(-1, 1) * z * se), side, c(-1, 1))
 }
 
-paired_ci_score <- function(b, c, n, conf.level, tol = 1e-8,
+paired_ci_score <- function(b, c, n, conf_level, tol = 1e-8,
                             side = "two.sided", ...) {
   if (side != "two.sided") {
     estimate <- (b - c) / n
-    z <- stats::qnorm(conf.level)
+    z <- stats::qnorm(conf_level)
     signed <- function(delta) {
       sign(estimate - delta) * paired_score_stat(b, c, n, delta)
     }
@@ -188,8 +188,8 @@ paired_ci_score <- function(b, c, n, conf.level, tol = 1e-8,
     return(if (side == "lower") c(bound, 1) else c(-1, bound))
   }
   estimate <- (b - c) / n
-  alpha <- 1 - conf.level
-  z <- stats::qnorm(ci_tail(conf.level, side), lower.tail = FALSE)
+  alpha <- 1 - conf_level
+  z <- stats::qnorm(ci_tail(conf_level, side), lower.tail = FALSE)
   statistic <- function(delta) paired_score_stat(b, c, n, delta)
 
   lower <- if (estimate <= -1) {

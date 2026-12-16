@@ -12,7 +12,7 @@
 #' @param alternative Compatibility alias: \code{"two.sided"},
 #'   \code{"greater"} (lower bound), or \code{"less"} (upper bound).
 #'   Conflicting \code{side} and \code{alternative} values are errors.
-#' @param conf.level Confidence level, between 0 and 1.
+#' @param conf_level Confidence level, between 0 and 1.
 #' @param method One or more of \code{"wilson"} (default), \code{"wald"},
 #'   \code{"agresti-coull"}, \code{"clopper-pearson"}, or \code{"blaker"}.
 #' @param correct Logical. Apply continuity correction to Wilson and Wald
@@ -49,7 +49,7 @@
 #'
 #' @return An \code{ibist_ci} object with named \code{estimate}, a
 #'   \code{conf.int} matrix with columns \code{lower} and \code{upper},
-#'   \code{conf.level}, \code{method}, and \code{side}. For vector
+#'   \code{conf_level}, \code{method}, and \code{side}. For vector
 #'   inputs, rows are ordered by input and then method; \code{inputs} records
 #'   the input index, count, and sample size corresponding to each row.
 #'   Original counts and settings are retained for \code{asymcheck(result)}.
@@ -68,14 +68,14 @@
 #' a binomial proportion. \emph{Statistical Science}, 16, 101--133.
 #'
 #' @examples
-#' prop.1s.ci(5, 40)
-#' prop.1s.ci(5, 40, method = c("wilson", "clopper-pearson", "blaker"))
-#' prop.1s.ci(5, 40, method = "clopper-pearson", midp = TRUE)
-#' prop.1s.ci(5, 40, side = "lower")
-#' prop.1s.ci(0:5, 40)
+#' prop_1s_ci(5, 40)
+#' prop_1s_ci(5, 40, method = c("wilson", "clopper-pearson", "blaker"))
+#' prop_1s_ci(5, 40, method = "clopper-pearson", midp = TRUE)
+#' prop_1s_ci(5, 40, side = "lower")
+#' prop_1s_ci(0:5, 40)
 #' @export
-prop.1s.ci <- function(
-  x, n, conf.level = 0.95,
+prop_1s_ci <- function(
+  x, n, conf_level = 0.95,
   method = c("wilson", "wald", "agresti-coull", "clopper-pearson", "blaker"),
   correct = FALSE, midp = FALSE,
   alternative = NULL, tol = 1e-8, side = NULL, asymcheck = FALSE
@@ -84,7 +84,7 @@ prop.1s.ci <- function(
   counts <- validate_binomial_counts(x, n)
   orientation <- resolve_ci_side(side, alternative)
   alternative <- orientation$alternative
-  settings <- validate_binomial_ci_settings(conf.level, alternative, tol)
+  settings <- validate_binomial_ci_settings(conf_level, alternative, tol)
   alternative <- settings$alternative
   methods <- if (missing(method)) method[1L] else {
     match.arg(method, several.ok = TRUE)
@@ -118,7 +118,7 @@ prop.1s.ci <- function(
   }
   result <- new_ibist_ci(
     method = labels, estimate = estimate, intervals = intervals,
-    conf.level = conf.level, parameter = "binomial proportion",
+    conf_level = conf_level, parameter = "binomial proportion",
     data.name = if (length(counts$x) == 1L) {
       paste0("x = ", counts$x, ", n = ", counts$n)
     } else paste(length(counts$x), "binomial samples")
@@ -130,7 +130,7 @@ prop.1s.ci <- function(
   result$inputs <- data.frame(input = rows$input, x = counts$x[rows$input],
                               n = counts$n[rows$input])
   context <- list(family = "p1", x = counts$x, n = counts$n, method = methods,
-    conf.level = conf.level, correct = correct, midp = midp, tol = tol,
+    conf_level = conf_level, correct = correct, midp = midp, tol = tol,
     side = orientation$side, alternative = NULL)
   attr(result, "asymcheck.context") <- context
   if (asymcheck) result$diagnostics <- .asymcheck_book_ci(context)
@@ -160,10 +160,10 @@ validate_ci_flag <- function(value, name) {
   }
 }
 
-validate_binomial_ci_settings <- function(conf.level, alternative, tol) {
-  if (!is.numeric(conf.level) || length(conf.level) != 1L ||
-        !is.finite(conf.level) || conf.level <= 0 || conf.level >= 1) {
-    stop("'conf.level' must be a single number between 0 and 1.")
+validate_binomial_ci_settings <- function(conf_level, alternative, tol) {
+  if (!is.numeric(conf_level) || length(conf_level) != 1L ||
+        !is.finite(conf_level) || conf_level <= 0 || conf_level >= 1) {
+    stop("'conf_level' must be a single number between 0 and 1.")
   }
   if (!is.numeric(tol) || length(tol) != 1L || !is.finite(tol) ||
         tol <= 0 || tol >= 1) {
@@ -171,7 +171,7 @@ validate_binomial_ci_settings <- function(conf.level, alternative, tol) {
   }
   alternative <- match.arg(alternative, c("two.sided", "less", "greater"))
   list(alternative = alternative,
-       tail = (1 - conf.level) / if (alternative == "two.sided") 2 else 1)
+       tail = (1 - conf_level) / if (alternative == "two.sided") 2 else 1)
 }
 
 binomial_ci_limits <- function(x, n, method, tail, correct, midp, tol,

@@ -15,7 +15,7 @@
 #' @param alternative Compatibility alias: \code{"two.sided"},
 #'   \code{"greater"} (lower bound), or \code{"less"} (upper bound).
 #'   Conflicting \code{side} and \code{alternative} values are errors.
-#' @param conf.level Confidence level for the intervals.
+#' @param conf_level Confidence level for the intervals.
 #' @param method One or more of \code{"wald"} (the default), \code{"wilson"},
 #'   \code{"clopper-pearson"}, \code{"midp"}, or \code{"blaker"}.
 #'
@@ -53,7 +53,7 @@
 #'
 #' This function estimates a conditional matched-pair odds ratio, not a
 #' marginal odds ratio or a difference of paired proportions. For the latter,
-#' use \code{prop.paired.ci()}.
+#' use \code{prop_paired_ci()}.
 #'
 #' One-sided Blaker bounds use the exact binomial tail.
 #'
@@ -72,21 +72,21 @@
 #'
 #' @examples
 #' twins <- matrix(c(51, 30, 10, 41), nrow = 2, byrow = TRUE)
-#' or.paired.ci(twins)
-#' or.paired.ci(twins,
+#' or_paired_ci(twins)
+#' or_paired_ci(twins,
 #'              method = c("wilson", "clopper-pearson", "midp", "blaker"))
-#' or.paired.ci(matrix(c(8, 4, 0, 6), 2, byrow = TRUE), method = "wilson")
+#' or_paired_ci(matrix(c(8, 4, 0, 6), 2, byrow = TRUE), method = "wilson")
 #'
 #' @export
-or.paired.ci <- function(x, conf.level = 0.95,
+or_paired_ci <- function(x, conf_level = 0.95,
                          method = c("wald", "wilson", "clopper-pearson",
                                     "midp", "blaker"),
                          side = NULL, alternative = NULL) {
   side <- resolve_ci_side(side, alternative)$side
   tab <- validate_2x2_table(x)
-  if (!is.numeric(conf.level) || length(conf.level) != 1L ||
-        !is.finite(conf.level) || conf.level <= 0 || conf.level >= 1) {
-    stop("'conf.level' must be a single number between 0 and 1.")
+  if (!is.numeric(conf_level) || length(conf_level) != 1L ||
+        !is.finite(conf_level) || conf_level <= 0 || conf_level >= 1) {
+    stop("'conf_level' must be a single number between 0 and 1.")
   }
   methods <- if (missing(method)) method[1L] else {
     match.arg(method, several.ok = TRUE)
@@ -103,32 +103,32 @@ or.paired.ci <- function(x, conf.level = 0.95,
   intervals <- lapply(methods, function(method) {
     if (b + c == 0) return(c(0, Inf))
     if (method == "wald") {
-      z <- stats::qnorm(ci_tail(conf.level, side), lower.tail = FALSE)
+      z <- stats::qnorm(ci_tail(conf_level, side), lower.tail = FALSE)
       return(ci_bounds(exp(log(b / c) +
         c(-1, 1) * z * sqrt(1 / b + 1 / c)), side))
     }
     if (side != "two.sided") {
       binomial <- if (method == "midp") "clopper-pearson" else method
-      probability <- as.numeric(prop.1s.ci(
-        b, b + c, conf.level = conf.level, method = binomial,
+      probability <- as.numeric(prop_1s_ci(
+        b, b + c, conf_level = conf_level, method = binomial,
         midp = method == "midp", side = side)$conf.int)
       return(probability / (1 - probability))
     }
-    probability <- paired_or_binomial_ci(b, c, conf.level, method)
+    probability <- paired_or_binomial_ci(b, c, conf_level, method)
     probability / (1 - probability)
   })
   new_ibist_ci(method = methods,
                estimate = c("matched-pair odds ratio" = estimate),
-               intervals = intervals, conf.level = conf.level,
+               intervals = intervals, conf_level = conf_level,
                parameter = "matched-pair odds ratio",
                data.name = deparse(substitute(x)),
                side = side,
                null.value = c("matched-pair odds ratio" = 1))
 }
 
-paired_or_binomial_ci <- function(b, c, conf.level, method) {
+paired_or_binomial_ci <- function(b, c, conf_level, method) {
   n <- b + c
-  alpha <- 1 - conf.level
+  alpha <- 1 - conf_level
   if (method == "wilson") {
     z <- stats::qnorm(1 - alpha / 2)
     center <- (b + z ^ 2 / 2) / (n + z ^ 2)
@@ -137,7 +137,7 @@ paired_or_binomial_ci <- function(b, c, conf.level, method) {
              if (c == 0) 1 else center + half))
   }
   if (method == "clopper-pearson") {
-    interval <- stats::binom.test(b, n, conf.level = conf.level)$conf.int
+    interval <- stats::binom.test(b, n, conf.level = conf_level)$conf.int
     return(as.numeric(interval))
   }
   lower <- function(x) {

@@ -10,9 +10,9 @@ implemented in Python, with the same global nuisance and outer searches.
 
 | Estimand | R | Python | Default method |
 | --- | --- | --- | --- |
-| One probability | `prop.1s.ci(x, n, ...)` | `prop_1s_ci(x, n, ...)` | `wilson` |
-| Difference of independent probabilities | `prop.2s.ci(x, n, ...)` | `prop_2s_ci(x, n, ...)` | `newcombe` |
-| Risk ratio | `rr.2x2.ci(x, ...)` | `rr_2x2_ci(x, ...)` | `koopman` |
+| One probability | `prop_1s_ci(x, n, ...)` | `prop_1s_ci(x, n, ...)` | `wilson` |
+| Difference of independent probabilities | `prop_2s_ci(x, n, ...)` | `prop_2s_ci(x, n, ...)` | `newcombe` |
+| Risk ratio | `rr_2x2_ci(x, ...)` | `rr_2x2_ci(x, ...)` | `koopman` |
 
 All default to 95% two-sided intervals. Explicit method vectors request
 several methods. `side="lower"` and `side="upper"` request one-sided

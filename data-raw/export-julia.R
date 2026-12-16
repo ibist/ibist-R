@@ -25,7 +25,7 @@ for (side in c("lower", "upper")) {
   for (level in c(0.2, 0.95)) {
     for (midp in c(FALSE, TRUE)) {
       methods <- c("wald", "gart", "cornfield", "bp", "cornfield")
-      result <- or.2x2.ci(tab, method = methods, conf.level = level,
+      result <- or_2x2_ci(tab, method = methods, conf_level = level,
                           midp = midp, side = side)
       cases[[length(cases) + 1L]] <- list(
         table = lapply(1:2, function(i) unname(tab[i, ])),

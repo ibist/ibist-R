@@ -1,15 +1,15 @@
 ci_side_calls <- function() {
   tab <- matrix(c(7, 27, 1, 33), 2, byrow = TRUE)
   list(
-    function(...) prop.1s.ci(5, 40, ...),
-    function(...) prop.2s.ci(c(12, 4), c(40, 40), ...),
-    function(...) rr.2x2.ci(tab, ...),
-    function(...) rate.1s.ci(5, 10, ...),
-    function(...) rate.2s.ci(c(12, 5), c(100, 80), ...),
-    function(...) or.2x2.ci(tab, ...),
-    function(...) or.paired.ci(tab, ...),
-    function(...) prop.paired.ci(7, 3, 20, ...),
-    function(...) or.common.ci(list(tab, tab), ...)
+    function(...) prop_1s_ci(5, 40, ...),
+    function(...) prop_2s_ci(c(12, 4), c(40, 40), ...),
+    function(...) rr_2x2_ci(tab, ...),
+    function(...) rate_1s_ci(5, 10, ...),
+    function(...) rate_2s_ci(c(12, 5), c(100, 80), ...),
+    function(...) or_2x2_ci(tab, ...),
+    function(...) or_paired_ci(tab, ...),
+    function(...) prop_paired_ci(7, 3, 20, ...),
+    function(...) or_common_ci(list(tab, tab), ...)
   )
 }
 
@@ -38,8 +38,8 @@ test_that("every public CI entry point uses side and checks aliases", {
 test_that("one-sided Poisson limits invert the full Poisson tail", {
   for (level in c(0.2, 0.8, 0.95, 0.99)) {
     for (x in c(0, 1, 5)) {
-      lower <- rate.1s.ci(x, 10, conf.level = level, side = "lower")
-      upper <- rate.1s.ci(x, 10, conf.level = level, side = "upper")
+      lower <- rate_1s_ci(x, 10, conf_level = level, side = "lower")
+      upper <- rate_1s_ci(x, 10, conf_level = level, side = "upper")
       if (x > 0) {
         expect_equal(ppois(x - 1, lower$conf.int[1] * 10,
                            lower.tail = FALSE), 1 - level)
@@ -56,8 +56,8 @@ test_that("rate ratio exact bounds match conditional Poisson inference", {
     for (side in c("two.sided", "lower", "upper")) {
       alternative <- switch(side, two.sided = "two.sided",
                             lower = "greater", upper = "less")
-      result <- rate.2s.ci(c(9, 12), c(2, 7), method = "exact",
-                           conf.level = level, side = side)
+      result <- rate_2s_ci(c(9, 12), c(2, 7), method = "exact",
+                           conf_level = level, side = side)
       reference <- poisson.test(c(9, 12), c(2, 7), conf.level = level,
                                  alternative = alternative)
       expect_equal(as.numeric(result$conf.int),
@@ -69,20 +69,20 @@ test_that("rate ratio exact bounds match conditional Poisson inference", {
 test_that("new one-sided methods use one tail rather than two-sided limits", {
   tab <- matrix(c(7, 27, 1, 33), 2, byrow = TRUE)
   calls <- list(
-    function(...) rate.1s.ci(5, 10, method =
+    function(...) rate_1s_ci(5, 10, method =
                               c("exact", "score", "wh", "wald", "log"), ...),
-    function(...) rate.2s.ci(c(12, 5), c(100, 80),
+    function(...) rate_2s_ci(c(12, 5), c(100, 80),
                               method = c("log", "score", "exact"), ...),
-    function(...) or.2x2.ci(tab, method = c("wald", "gart", "cornfield"), ...),
-    function(...) or.paired.ci(tab, method =
+    function(...) or_2x2_ci(tab, method = c("wald", "gart", "cornfield"), ...),
+    function(...) or_paired_ci(tab, method =
                                 c("wald", "wilson", "clopper-pearson",
                                   "midp"), ...),
-    function(...) prop.paired.ci(7, 3, 20, method =
+    function(...) prop_paired_ci(7, 3, 20, method =
                                   c("wald", "waldcc", "agresti-min"), ...),
-    function(...) or.common.ci(list(tab, tab), ...)
+    function(...) or_common_ci(list(tab, tab), ...)
   )
   for (call in calls) {
-    two <- call(conf.level = 0.9)$conf.int
+    two <- call(conf_level = 0.9)$conf.int
     lower <- call(side = "lower")$conf.int
     upper <- call(side = "upper")$conf.int
     expect_equal(unname(lower[, 1]), unname(two[, 1]), tolerance = 1e-7)
@@ -90,14 +90,14 @@ test_that("new one-sided methods use one tail rather than two-sided limits", {
   }
   for (level in c(0.2, 0.8, 0.95)) {
     for (side in c("lower", "upper")) {
-      bp <- or.2x2.ci(tab, method = "bp", side = side, conf.level = level)
-      cf <- or.2x2.ci(tab, method = "cornfield", side = side,
-                       conf.level = level)
+      bp <- or_2x2_ci(tab, method = "bp", side = side, conf_level = level)
+      cf <- or_2x2_ci(tab, method = "cornfield", side = side,
+                       conf_level = level)
       expect_equal(as.numeric(bp$conf.int), as.numeric(cf$conf.int))
-      blaker <- or.paired.ci(tab, method = "blaker", side = side,
-                             conf.level = level)
-      cp <- or.paired.ci(tab, method = "clopper-pearson", side = side,
-                         conf.level = level)
+      blaker <- or_paired_ci(tab, method = "blaker", side = side,
+                             conf_level = level)
+      cp <- or_paired_ci(tab, method = "clopper-pearson", side = side,
+                         conf_level = level)
       expect_equal(as.numeric(blaker$conf.int), as.numeric(cp$conf.int))
     }
   }
@@ -107,7 +107,7 @@ test_that("paired score one-sided limits invert the signed score", {
   estimate <- (7 - 3) / 20
   for (level in c(0.2, 0.8, 0.95)) {
     for (side in c("lower", "upper")) {
-      result <- prop.paired.ci(7, 3, 20, side = side, conf.level = level)
+      result <- prop_paired_ci(7, 3, 20, side = side, conf_level = level)
       bound <- result$conf.int[if (side == "lower") 1 else 2]
       signed <- sign(estimate - bound) *
         ibist:::paired_score_stat(7, 3, 20, bound)
@@ -118,7 +118,7 @@ test_that("paired score one-sided limits invert the signed score", {
 })
 
 test_that("low-confidence upper Wald rate bounds stay in the rate domain", {
-  result <- rate.1s.ci(0, 10, method = "wald", conf.level = 0.2,
+  result <- rate_1s_ci(0, 10, method = "wald", conf_level = 0.2,
                        side = "upper")
   expect_equal(as.numeric(result$conf.int), c(0, 0))
 })

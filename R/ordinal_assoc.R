@@ -10,14 +10,14 @@
 #'   \code{"tau-c"}, \code{"somers-c|r"}, \code{"somers-r|c"},
 #'   \code{"pearson"}, and \code{"spearman"}.
 #'   By default, all seven are computed.
-#' @param conf.level Confidence level for the asymptotic confidence
+#' @param conf_level Confidence level for the asymptotic confidence
 #'   intervals.
 #' @param alternative Alternative hypothesis for the tests:
 #'   \code{"two.sided"}, \code{"greater"}, or \code{"less"}. Positive
 #'   association means that higher row categories tend to occur with higher
 #'   column categories. Also determines the direction of the confidence
 #'   intervals.
-#' @param row.scores,col.scores Optional numeric scores for row and column
+#' @param row_scores,col_scores Optional numeric scores for row and column
 #'   categories when computing Pearson correlation. By default, numeric
 #'   category labels are used; otherwise, category order numbers are used.
 #'   Spearman correlation always uses marginal midrank scores.
@@ -37,7 +37,7 @@
 #' intervals using \eqn{z_{1-\alpha/2}}. For \code{"greater"} or \code{"less"},
 #' the finite bound uses \eqn{z_{1-\alpha}}, with the other endpoint at 1 or
 #' -1, respectively; the finite bound is restricted to \eqn{[-1,1]}.
-#' Here \eqn{\alpha} is one minus \code{conf.level}. Intervals use estimation
+#' Here \eqn{\alpha} is one minus \code{conf_level}. Intervals use estimation
 #' variances rather than null variances, so they need not agree exactly with
 #' decisions from the corresponding tests.
 #' Rows and columns with zero marginal totals are dropped before computation.
@@ -84,23 +84,23 @@
 #'
 #' @examples
 #' tab <- matrix(c(12, 3, 1, 4, 9, 2, 1, 5, 13), nrow = 3, byrow = TRUE)
-#' ordinal.assoc(tab)
-#' ordinal.assoc(
+#' ordinal_assoc(tab)
+#' ordinal_assoc(
 #'   tab,
 #'   measure = c("tau-b", "somers-c|r", "pearson", "spearman")
 #' )
 #'
 #' @export
-ordinal.assoc <- function(
+ordinal_assoc <- function(
   x,
   measure = c(
     "gamma", "tau-b", "tau-c", "somers-c|r", "somers-r|c",
     "pearson", "spearman"
   ),
-  conf.level = 0.95,
+  conf_level = 0.95,
   alternative = c("two.sided", "greater", "less"),
-  row.scores = NULL,
-  col.scores = NULL
+  row_scores = NULL,
+  col_scores = NULL
 ) {
   all.measures <- c(
     "gamma", "tau-b", "tau-c", "somers-c|r", "somers-r|c",
@@ -117,9 +117,9 @@ ordinal.assoc <- function(
   }
   alternative <- match.arg(alternative)
 
-  if (!is.numeric(conf.level) || length(conf.level) != 1L ||
-      is.na(conf.level) || conf.level <= 0 || conf.level >= 1) {
-    stop("'conf.level' must be a single number between 0 and 1.")
+  if (!is.numeric(conf_level) || length(conf_level) != 1L ||
+      is.na(conf_level) || conf_level <= 0 || conf_level >= 1) {
+    stop("'conf_level' must be a single number between 0 and 1.")
   }
 
   tab <- as.matrix(x)
@@ -131,24 +131,24 @@ ordinal.assoc <- function(
 
   keep.rows <- rowSums(tab) > 0
   keep.cols <- colSums(tab) > 0
-  if (!is.null(row.scores)) {
-    row.scores <- validate_ordinal_scores(row.scores, nrow(tab), "row.scores")
-    row.scores <- row.scores[keep.rows]
+  if (!is.null(row_scores)) {
+    row_scores <- validate_ordinal_scores(row_scores, nrow(tab), "row_scores")
+    row_scores <- row_scores[keep.rows]
   }
-  if (!is.null(col.scores)) {
-    col.scores <- validate_ordinal_scores(col.scores, ncol(tab), "col.scores")
-    col.scores <- col.scores[keep.cols]
+  if (!is.null(col_scores)) {
+    col_scores <- validate_ordinal_scores(col_scores, ncol(tab), "col_scores")
+    col_scores <- col_scores[keep.cols]
   }
   tab <- tab[keep.rows, keep.cols, drop = FALSE]
   if (any(dim(tab) < 2L)) {
     stop("'x' must have at least two non-empty rows and columns.")
   }
 
-  if (is.null(row.scores)) {
-    row.scores <- default_ordinal_scores(rownames(tab), nrow(tab))
+  if (is.null(row_scores)) {
+    row_scores <- default_ordinal_scores(rownames(tab), nrow(tab))
   }
-  if (is.null(col.scores)) {
-    col.scores <- default_ordinal_scores(colnames(tab), ncol(tab))
+  if (is.null(col_scores)) {
+    col_scores <- default_ordinal_scores(colnames(tab), ncol(tab))
   }
 
   components <- ordinal_assoc_components(tab)
@@ -205,7 +205,7 @@ ordinal.assoc <- function(
     spearman = NA_real_
   )
 
-  pearson <- ordinal_assoc_score_correlation(tab, row.scores, col.scores)
+  pearson <- ordinal_assoc_score_correlation(tab, row_scores, col_scores)
   spearman <- ordinal_assoc_spearman(tab)
   all.estimates[c("pearson", "spearman")] <- c(
     pearson$estimate, spearman$estimate
@@ -223,8 +223,8 @@ ordinal.assoc <- function(
   }
   std.error <- sqrt(variances)
   z_critical <- stats::qnorm(if (alternative == "two.sided") {
-    1 - (1 - conf.level) / 2
-  } else conf.level)
+    1 - (1 - conf_level) / 2
+  } else conf_level)
   conf.int <- cbind(
     lower = estimates - z_critical * std.error,
     upper = estimates + z_critical * std.error
@@ -260,7 +260,7 @@ ordinal.assoc <- function(
       estimate = estimates,
       std.error = std.error,
       conf.int = conf.int,
-      conf.level = conf.level,
+      conf.level = conf_level,
       statistic = statistic,
       p.value = p.value,
       alternative = alternative,
@@ -341,14 +341,14 @@ default_ordinal_scores <- function(labels, n) {
   if (all(!is.na(scores)) && all(is.finite(scores))) scores else seq_len(n)
 }
 
-ordinal_assoc_score_correlation <- function(tab, row.scores, col.scores) {
+ordinal_assoc_score_correlation <- function(tab, row_scores, col_scores) {
   n <- sum(tab)
   row.margin <- rowSums(tab)
   col.margin <- colSums(tab)
-  row.mean <- sum(row.margin * row.scores) / n
-  col.mean <- sum(col.margin * col.scores) / n
-  row.centered <- row.scores - row.mean
-  col.centered <- col.scores - col.mean
+  row.mean <- sum(row.margin * row_scores) / n
+  col.mean <- sum(col.margin * col_scores) / n
+  row.centered <- row_scores - row.mean
+  col.centered <- col_scores - col.mean
   row.ss <- sum(row.margin * row.centered^2)
   col.ss <- sum(col.margin * col.centered^2)
   cross.ss <- sum(tab * outer(row.centered, col.centered))

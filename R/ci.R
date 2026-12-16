@@ -30,7 +30,7 @@ print.ibist_ci <- function(x, digits = max(3L, getOption("digits") - 3L), ...) {
   invisible(x)
 }
 
-new_ibist_ci <- function(method, estimate, intervals, conf.level, parameter,
+new_ibist_ci <- function(method, estimate, intervals, conf_level, parameter,
                          data.name = NULL, null.value = NULL,
                          side = "two.sided") {
   conf.int <- cbind(
@@ -38,13 +38,13 @@ new_ibist_ci <- function(method, estimate, intervals, conf.level, parameter,
     upper = vapply(intervals, `[`, numeric(1), 2L)
   )
   rownames(conf.int) <- method
-  attr(conf.int, "conf.level") <- conf.level
+  attr(conf.int, "conf.level") <- conf_level
 
   structure(
     list(
       conf.int = conf.int,
       estimate = estimate,
-      conf.level = conf.level,
+      conf.level = conf_level,
       side = side,
       method = method,
       parameter = parameter,
@@ -79,8 +79,8 @@ resolve_ci_side <- function(side = NULL, alternative = NULL) {
     match(side, choices)])
 }
 
-ci_tail <- function(conf.level, side) {
-  (1 - conf.level) / if (side == "two.sided") 2 else 1
+ci_tail <- function(conf_level, side) {
+  (1 - conf_level) / if (side == "two.sided") 2 else 1
 }
 
 ci_bounds <- function(limits, side, domain = c(0, Inf)) {

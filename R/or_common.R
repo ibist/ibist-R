@@ -11,12 +11,12 @@
 #' @param side Interval form: \code{"two.sided"} (default),
 #'   \code{"lower"}, or \code{"upper"}. An omitted (\code{NULL}) value
 #'   selects two-sided limits. One-sided bounds use the full error probability.
-#' @param alternative For \code{or.common.test()}, the alternative hypothesis:
+#' @param alternative For \code{or_common_test()}, the alternative hypothesis:
 #'   \code{"two.sided"}, \code{"greater"}, or \code{"less"}.
-#'   For \code{or.common.ci()}, a compatibility alias: \code{"greater"}
+#'   For \code{or_common_ci()}, a compatibility alias: \code{"greater"}
 #'   selects a lower bound and \code{"less"} an upper bound. Conflicting
 #'   \code{side} and \code{alternative} values are errors.
-#' @param conf.level Confidence level for the interval.
+#' @param conf_level Confidence level for the interval.
 #' @param algorithm Computational algorithm for the exact confidence interval.
 #'   The default, \code{"network"}, uses dynamic programming. The
 #'   \code{"convolution"} option is retained as an independent check.
@@ -36,7 +36,7 @@
 #' truncated at one. The confidence interval is obtained by inverting these
 #' one-sided exact tests.
 #'
-#' \code{or.homogeneity.test()} tests
+#' \code{or_homogeneity_test()} tests
 #' \eqn{H_0: \theta_1 = \cdots = \theta_K}. Its default, Zelen's exact test,
 #' conditions on the observed sum
 #' of the upper-left cells, which removes the unspecified common odds ratio
@@ -70,9 +70,9 @@
 #' procedures. The homogeneity tests assess equality of stratum-specific
 #' odds ratios without specifying their common value.
 #'
-#' @return \code{or.common.test()} returns an object of class \code{"htest"}.
-#'   \code{or.common.ci()} returns an object of class \code{"ibist_ci"}.
-#'   \code{or.homogeneity.test()} returns an object of class \code{"htest"}.
+#' @return \code{or_common_test()} returns an object of class \code{"htest"}.
+#'   \code{or_common_ci()} returns an object of class \code{"ibist_ci"}.
+#'   \code{or_homogeneity_test()} returns an object of class \code{"htest"}.
 #'   For the homogeneity test, \code{statistic} is the total upper-left count
 #'   and \code{parameter} is the number of strata for Zelen's method; for
 #'   asymptotic methods they are the chi-squared statistic and degrees of
@@ -115,19 +115,19 @@
 #'   matrix(c(7, 3, 2, 8), nrow = 2, byrow = TRUE),
 #'   matrix(c(4, 6, 1, 9), nrow = 2, byrow = TRUE)
 #' )
-#' or.common.test(tabs)
-#' or.common.ci(tabs)
-#' or.homogeneity.test(tabs)
-#' or.homogeneity.test(tabs, method = "breslow-day")
-#' or.homogeneity.test(tabs, method = "breslow-day", correct = TRUE)
-#' or.homogeneity.test(tabs, method = "woolf")
+#' or_common_test(tabs)
+#' or_common_ci(tabs)
+#' or_homogeneity_test(tabs)
+#' or_homogeneity_test(tabs, method = "breslow-day")
+#' or_homogeneity_test(tabs, method = "breslow-day", correct = TRUE)
+#' or_homogeneity_test(tabs, method = "woolf")
 #'
-#' @name or.common
+#' @name or_common
 NULL
 
-#' @rdname or.common
+#' @rdname or_common
 #' @export
-or.common.test <- function(
+or_common_test <- function(
   x,
   theta = 1,
   alternative = c("two.sided", "greater", "less"),
@@ -167,27 +167,27 @@ or.common.test <- function(
   )
 }
 
-#' @rdname or.common
+#' @rdname or_common
 #' @export
-or.common.ci <- function(
+or_common_ci <- function(
   x,
-  conf.level = 0.95,
+  conf_level = 0.95,
   algorithm = c("network", "convolution"),
   side = NULL, alternative = NULL, ...
 ) {
   side <- resolve_ci_side(side, alternative)$side
   tables <- validate_stratified_tables(x)
   algorithm <- match.arg(algorithm)
-  if (!is.numeric(conf.level) || length(conf.level) != 1L ||
-      !is.finite(conf.level) || conf.level <= 0 || conf.level >= 1) {
-    stop("'conf.level' must be a single number between 0 and 1.")
+  if (!is.numeric(conf_level) || length(conf_level) != 1L ||
+      !is.finite(conf_level) || conf_level <= 0 || conf_level >= 1) {
+    stop("'conf_level' must be a single number between 0 and 1.")
   }
 
   observed <- sum(vapply(
     tables, function(tab) tab[1L, 1L], numeric(1)
   ))
   support <- common_or_support(tables)
-  alpha <- ci_tail(conf.level, side)
+  alpha <- ci_tail(conf_level, side)
   lower <- if (side == "upper") 0 else common_or_ci_limit(
     tables, observed, support, alpha, lower = TRUE, algorithm = algorithm
   )
@@ -201,7 +201,7 @@ or.common.ci <- function(
       "common odds ratio" = conditional_or_mle(tables, observed)
     ),
     intervals = list(c(lower, upper)),
-    conf.level = conf.level,
+    conf_level = conf_level,
     parameter = "common odds ratio",
     side = side,
     data.name = deparse(substitute(x)),
@@ -209,9 +209,9 @@ or.common.ci <- function(
   )
 }
 
-#' @rdname or.common
+#' @rdname or_common
 #' @export
-or.homogeneity.test <- function(
+or_homogeneity_test <- function(
   x,
   method = c("zelen", "breslow-day", "woolf"),
   correct = FALSE,

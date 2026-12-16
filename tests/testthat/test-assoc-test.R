@@ -1,6 +1,6 @@
 test_that("single and multiple measures preserve native result structures", {
   tab <- matrix(c(12, 3, 1, 4, 9, 2, 1, 5, 13), 3, byrow = TRUE)
-  single <- assoc.test(tab)
+  single <- assoc_test(tab)
   expect_s3_class(single, "htest")
   expect_identical(single$measure, "pearson")
   expect_identical(single$test.method, "multinomial")
@@ -8,7 +8,7 @@ test_that("single and multiple measures preserve native result structures", {
   expect_equal(unname(single$null.value), 0)
   expect_identical(single$data.name, "tab")
   names <- c("tau-b", "gamma", "tau-b", "spearman")
-  multiple <- assoc.test(tab, measure = names)
+  multiple <- assoc_test(tab, measure = names)
   expect_s3_class(multiple, "ibist_assoc_tests")
   expect_identical(names(multiple), names)
   expect_true(all(vapply(multiple, inherits, logical(1), "htest")))
@@ -30,9 +30,9 @@ test_that("multinomial results preserve existing ordinal estimates and tails", {
   measures <- c("gamma", "tau-b", "tau-c", "somers-c|r", "somers-r|c",
                 "pearson", "spearman")
   for (alternative in c("two.sided", "greater", "less")) {
-    old <- ordinal.assoc(tab, alternative = alternative, conf.level = 0.9)
-    new <- assoc.test(tab, measures, alternative = alternative,
-                      conf.level = 0.9)
+    old <- ordinal_assoc(tab, alternative = alternative, conf_level = 0.9)
+    new <- assoc_test(tab, measures, alternative = alternative,
+                      conf_level = 0.9)
     for (i in seq_along(measures)) {
       expect_equal(unname(new[[i]]$estimate), unname(old$estimate[i]))
       expect_equal(unname(new[[i]]$statistic), unname(old$statistic[i]))
@@ -49,7 +49,7 @@ test_that("nominal coefficients share the actual independence test", {
   tab <- matrix(c(40, 10, 15, 35), 2, byrow = TRUE)
   expected <- outer(rowSums(tab), colSums(tab)) / sum(tab)
   for (correct in c(FALSE, TRUE)) {
-    result <- assoc.test(tab, c("phi", "contingency", "cramer-v"),
+    result <- assoc_test(tab, c("phi", "contingency", "cramer-v"),
                          method = "pearson", correct = correct)
     difference <- abs(tab - expected)
     if (correct) difference <- pmax(0, difference - 0.5)
@@ -70,8 +70,8 @@ test_that("CMH inference uses score correlation and has no invented interval", {
   tab <- matrix(c(12, 3, 1, 4, 9, 2, 1, 5, 13), 3, byrow = TRUE)
   for (alternative in c("two.sided", "greater", "less")) {
     for (name in c("pearson", "spearman")) {
-      fit <- assoc.test(tab, name, method = "cmh", alternative = alternative)
-      rho <- ordinal.assoc(tab, measure = name)$estimate
+      fit <- assoc_test(tab, name, method = "cmh", alternative = alternative)
+      rho <- ordinal_assoc(tab, measure = name)$estimate
       z <- unname(rho) * sqrt(sum(tab) - 1)
       expect_equal(unname(fit$statistic), z)
       expect_equal(unname(fit$chisq), z^2)
@@ -84,13 +84,13 @@ test_that("CMH inference uses score correlation and has no invented interval", {
       expect_null(fit$parameter)
     }
   }
-  scored <- assoc.test(tab, c("pearson", "spearman"), method = "cmh",
-                       row.scores = c(1, 2, 10), col.scores = c(2, 3, 9))
-  old <- cmh.ll.test(tab, row.scores = c(1, 2, 10),
-                     col.scores = c(2, 3, 9))
+  scored <- assoc_test(tab, c("pearson", "spearman"), method = "cmh",
+                       row_scores = c(1, 2, 10), col_scores = c(2, 3, 9))
+  old <- cmh_ll_test(tab, row_scores = c(1, 2, 10),
+                     col_scores = c(2, 3, 9))
   expect_equal(scored[[1]]$statistic, old$statistic)
   expect_equal(scored[[2]]$statistic,
-               cmh.ll.test(tab, measure = "spearman")$statistic)
+               cmh_ll_test(tab, measure = "spearman")$statistic)
   expect_length(attr(scored, "shared.tests"), 0)
 })
 
@@ -104,20 +104,20 @@ test_that("invalid combinations and inapplicable options fail clearly", {
     list(measure = "spearman", method = "pearson"),
     list(method = "invalid"), list(method = NULL),
     list(alternative = "lower"), list(alternative = NULL),
-    list(conf.level = TRUE), list(conf.level = 1), list(correct = NA),
+    list(conf_level = TRUE), list(conf_level = 1), list(correct = NA),
     list(correct = TRUE),
     list(measure = "phi", method = "pearson", alternative = "greater"),
-    list(measure = "phi", method = "pearson", row.scores = 1:3),
-    list(method = "cmh", row.scores = 1:3),
+    list(measure = "phi", method = "pearson", row_scores = 1:3),
+    list(method = "cmh", row_scores = 1:3),
     list(measure = "spearman", method = "cmh",
-         row.scores = 1:3, col.scores = 1:3),
+         row_scores = 1:3, col_scores = 1:3),
     list(measure = "phi", method = "pearson", correct = TRUE)
   )
   for (args in invalid) {
-    expect_error(do.call(assoc.test, c(list(x = tab), args)))
+    expect_error(do.call(assoc_test, c(list(x = tab), args)))
   }
   empty <- rbind(c(10, 0, 2), c(0, 0, 0), c(2, 0, 10))
-  expect_error(assoc.test(empty, "phi", method = "pearson"), "marginal|total")
-  expect_s3_class(assoc.test(empty), "htest")
-  expect_s3_class(assoc.test(empty, method = "cmh"), "htest")
+  expect_error(assoc_test(empty, "phi", method = "pearson"), "marginal|total")
+  expect_s3_class(assoc_test(empty), "htest")
+  expect_s3_class(assoc_test(empty, method = "cmh"), "htest")
 })

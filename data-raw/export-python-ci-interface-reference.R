@@ -22,11 +22,11 @@ specs <- list(
 )
 cases <- list()
 for (spec in specs) {
-  fun <- get(gsub("_", ".", spec$name))
+  fun <- get(spec$name)
   for (level in c(0.2, 0.8, 0.95, 0.99)) {
     for (side in c("two.sided", "lower", "upper")) {
       for (method in spec$methods) {
-        options <- c(spec$args, list(conf.level = level, side = side,
+        options <- c(spec$args, list(conf_level = level, side = side,
                                      method = method))
         result <- do.call(fun, options)
         names(options) <- gsub("[.]", "_", names(options))
@@ -55,7 +55,7 @@ default.specs <- c(specs, list(
   list(name = "or_common_ci", args = list(x = list(tab, tab)))
 ))
 defaults <- lapply(default.specs, function(spec) {
-  result <- do.call(get(gsub("_", ".", spec$name)), spec$args)
+  result <- do.call(get(spec$name), spec$args)
   options <- spec$args
   rows <- function(tab) lapply(1:2, function(i) unname(tab[i, ]))
   if (is.matrix(options$x)) options$x <- rows(options$x)

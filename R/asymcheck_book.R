@@ -10,7 +10,7 @@
   methods <- match.arg(args$method, choices, several.ok = TRUE)
   orientation <- resolve_ci_side(args$side, args$alternative)
   tol <- if ("tol" %in% names(args)) args$tol else 1e-8
-  validate_binomial_ci_settings(args$conf.level, orientation$alternative,
+  validate_binomial_ci_settings(args$conf_level, orientation$alternative,
     if (family == "or") 1e-8 else tol)
   if (family %in% c("p1", "p2")) {
     validate_ci_flag(args$correct, "correct")
@@ -25,10 +25,10 @@
   if (family == "p1" && midp && !"clopper-pearson" %in% methods) {
     stop("midp applies only to Clopper-Pearson")
   }
-  if (family == "p2" && (!is.numeric(args$nuisance.tol) ||
-      length(args$nuisance.tol) != 1L || !is.finite(args$nuisance.tol) ||
-      args$nuisance.tol <= 0 || args$nuisance.tol >= 1)) {
-    stop("invalid nuisance.tol")
+  if (family == "p2" && (!is.numeric(args$nuisance_tol) ||
+      length(args$nuisance_tol) != 1L || !is.finite(args$nuisance_tol) ||
+      args$nuisance_tol <= 0 || args$nuisance_tol >= 1)) {
+    stop("invalid nuisance_tol")
   }
   exact <- methods %in% c("clopper-pearson", "blaker", "chan-zhang",
                            "cornfield", "bp", "exact")
@@ -72,10 +72,10 @@
     rate2 = "Poisson rate-ratio"), "interval"), methods, any(!exact), checks,
     list(counts = data.frame(x = counts$x, n = counts$n),
       sample.proportions = p, methods = data.frame(method = methods,
-        applicable = !exact), conf.level = args$conf.level,
+        applicable = !exact), conf.level = args$conf_level,
       side = orientation$side, alternative = orientation$alternative,
       correct = args$correct, midp = midp, tol = tol,
-      nuisance.tol = args$nuisance.tol, exposure = args$exposure,
+      nuisance.tol = args$nuisance_tol, exposure = args$exposure,
       original.events = if (family == "rate2") args$x else NULL,
       source = paste("Book chapter", chapter)),
     c("The book's approximation guidelines are not coverage guarantees.",
@@ -99,7 +99,7 @@
 
 .asymcheck_rate_test <- function(args) {
   .asymcheck_rate_inputs(args$x, args$exposure)
-  settings <- validate_binomial_ci_settings(args$conf.level,
+  settings <- validate_binomial_ci_settings(args$conf_level,
                                             args$alternative, 1e-8)
   .asymcheck_flag(args$correct, "correct")
   if (length(args$x) == 1L) {
@@ -145,7 +145,7 @@
   if (length(x) != length(n) || !length(x) %in% c(1L, 2L) ||
       (exact && length(x) != 1L)) stop("supply one or two matching samples")
   counts <- validate_binomial_counts(x, n)
-  validate_binomial_ci_settings(args$conf.level, args$alternative, 1e-8)
+  validate_binomial_ci_settings(args$conf_level, args$alternative, 1e-8)
   p0 <- args$p
   if (length(x) == 2L && !is.null(p0)) {
     stop("two-sample pre-checks support the equality null (p = NULL)")

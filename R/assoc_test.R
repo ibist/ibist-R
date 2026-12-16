@@ -15,10 +15,10 @@
 #' @param alternative Alternative hypothesis: \code{"two.sided"} (default),
 #'   \code{"greater"}, or \code{"less"}. Nominal Pearson independence tests
 #'   require \code{"two.sided"}; directional tests apply to ordinal measures.
-#' @param conf.level Confidence level, default \code{0.95}. Used for
+#' @param conf_level Confidence level, default \code{0.95}. Used for
 #'   multinomial intervals only; validated for every method.
-#' @param row.scores,col.scores Optional Pearson category scores. Multinomial
-#'   inference follows \code{ordinal.assoc()}. For CMH, supply both or neither;
+#' @param row_scores,col_scores Optional Pearson category scores. Multinomial
+#'   inference follows \code{ordinal_assoc()}. For CMH, supply both or neither;
 #'   scores apply to Pearson only in a mixed Pearson/Spearman request.
 #'   Scores are errors for nominal inference or a CMH Spearman-only request.
 #' @param correct Logical, default \code{FALSE}. Request capped Yates
@@ -27,20 +27,20 @@
 #'
 #' @details
 #' \code{method = "pearson"} supports only the three nominal measures.
-#' They share the independence test from \code{indep.test()}, while their
-#' descriptive estimates come from \code{nominal.assoc()}. No nominal
+#' They share the independence test from \code{indep_test()}, while their
+#' descriptive estimates come from \code{nominal_assoc()}. No nominal
 #' coefficient confidence interval is currently supplied. Empty margins are
 #' rejected. The null coefficient is zero, equivalently independence.
 #'
 #' \code{method = "multinomial"} supports all seven ordinal measures and
 #' delegates their estimates, standard errors, Wald intervals, and tests
-#' to \code{ordinal.assoc()}. The five concordance-based measures share one
+#' to \code{ordinal_assoc()}. The five concordance-based measures share one
 #' test statistic; Pearson and Spearman use their own null variances.
 #' Two-sided intervals are untruncated; one-sided finite bounds are restricted
 #' to [-1, 1]. Intervals use estimation variances and need not invert tests.
 #'
 #' \code{method = "cmh"} supports Pearson and Spearman only. It uses
-#' \code{cmh.ll.test()}, with signed statistic \eqn{Z=r\sqrt{n-1}} and
+#' \code{cmh_ll_test()}, with signed statistic \eqn{Z=r\sqrt{n-1}} and
 #' \code{chisq = Z^2}. This is different from multinomial inference for the
 #' same coefficient. No CMH confidence interval is supplied. Ordinal methods
 #' drop empty margins; see the underlying functions for score definitions.
@@ -75,20 +75,20 @@
 #' The FREQ Procedure, Chi-Square Tests and Statistics; Measures of Association.
 #' \url{https://support.sas.com/documentation/onlinedoc/stat/142/freq.pdf}
 #'
-#' @seealso \code{\link{nominal.assoc}}, \code{\link{ordinal.assoc}},
-#'   \code{\link{indep.test}}, \code{\link{cmh.ll.test}}
+#' @seealso \code{\link{nominal_assoc}}, \code{\link{ordinal_assoc}},
+#'   \code{\link{indep_test}}, \code{\link{cmh_ll_test}}
 #'
 #' @examples
 #' tab <- matrix(c(12, 3, 1, 4, 9, 2, 1, 5, 13), 3, byrow = TRUE)
-#' assoc.test(tab)
-#' assoc.test(tab, measure = c("gamma", "tau-b", "somers-c|r"))
-#' assoc.test(tab, measure = c("phi", "cramer-v"), method = "pearson")
-#' assoc.test(tab, measure = c("pearson", "spearman"), method = "cmh")
+#' assoc_test(tab)
+#' assoc_test(tab, measure = c("gamma", "tau-b", "somers-c|r"))
+#' assoc_test(tab, measure = c("phi", "cramer-v"), method = "pearson")
+#' assoc_test(tab, measure = c("pearson", "spearman"), method = "cmh")
 #'
 #' @export
-assoc.test <- function(x, measure = "pearson", method = "multinomial",
-                      alternative = "two.sided", conf.level = 0.95,
-                      row.scores = NULL, col.scores = NULL, correct = FALSE) {
+assoc_test <- function(x, measure = "pearson", method = "multinomial",
+                      alternative = "two.sided", conf_level = 0.95,
+                      row_scores = NULL, col_scores = NULL, correct = FALSE) {
   nominal <- c("phi", "contingency", "cramer-v")
   ordinal <- c("gamma", "tau-b", "tau-c", "somers-c|r", "somers-r|c",
                "pearson", "spearman")
@@ -108,9 +108,9 @@ assoc.test <- function(x, measure = "pearson", method = "multinomial",
   if (!all(measure %in% valid)) {
     stop("Selected measures are incompatible with method = '", method, "'.")
   }
-  if (!is.numeric(conf.level) || length(conf.level) != 1L ||
-      !is.finite(conf.level) || conf.level <= 0 || conf.level >= 1) {
-    stop("'conf.level' must be a single number between 0 and 1.")
+  if (!is.numeric(conf_level) || length(conf_level) != 1L ||
+      !is.finite(conf_level) || conf_level <= 0 || conf_level >= 1) {
+    stop("'conf_level' must be a single number between 0 and 1.")
   }
   if (!is.logical(correct) || length(correct) != 1L || is.na(correct)) {
     stop("'correct' must be TRUE or FALSE.")
@@ -118,22 +118,22 @@ assoc.test <- function(x, measure = "pearson", method = "multinomial",
   if (correct && method != "pearson") {
     stop("'correct = TRUE' is only available for nominal Pearson tests.")
   }
-  scores <- !is.null(row.scores) || !is.null(col.scores)
+  scores <- !is.null(row_scores) || !is.null(col_scores)
   if (method == "pearson" && (scores || alternative != "two.sided")) {
     stop("Nominal tests require 'two.sided' and do not accept category scores.")
   }
   if (method == "cmh" &&
-      (xor(is.null(row.scores), is.null(col.scores)) ||
+      (xor(is.null(row_scores), is.null(col_scores)) ||
        (scores && !"pearson" %in% measure))) {
     stop("CMH scores require both axes and a Pearson measure request.")
   }
   data.name <- paste(deparse(substitute(x)), collapse = "\n")
   if (method == "multinomial") {
-    fit <- ordinal.assoc(x, measure, conf.level, alternative,
-                         row.scores, col.scores)
+    fit <- ordinal_assoc(x, measure, conf_level, alternative,
+                         row_scores, col_scores)
     results <- lapply(seq_along(measure), function(i) {
       ci <- unname(fit$conf.int[i, ])
-      attr(ci, "conf.level") <- conf.level
+      attr(ci, "conf.level") <- conf_level
       structure(list(
         statistic = c(Z = unname(fit$statistic[i])),
         p.value = unname(fit$p.value[i]),
@@ -145,8 +145,8 @@ assoc.test <- function(x, measure = "pearson", method = "multinomial",
         std.error = unname(fit$std.error[i])), class = "htest")
     })
   } else if (method == "pearson") {
-    fit <- indep.test(x, method = "pearson", correct = correct)
-    estimates <- nominal.assoc(x, measure = unique(measure))$estimate
+    fit <- indep_test(x, method = "pearson", correct = correct)
+    estimates <- nominal_assoc(x, measure = unique(measure))$estimate
     results <- lapply(measure, function(name) {
       out <- fit
       out$estimate <- stats::setNames(unname(estimates[name]), name)
@@ -158,10 +158,10 @@ assoc.test <- function(x, measure = "pearson", method = "multinomial",
     })
   } else {
     results <- lapply(measure, function(name) {
-      fit <- cmh.ll.test(
+      fit <- cmh_ll_test(
         x, name, alternative,
-        row.scores = if (name == "pearson") row.scores else NULL,
-        col.scores = if (name == "pearson") col.scores else NULL)
+        row_scores = if (name == "pearson") row_scores else NULL,
+        col_scores = if (name == "pearson") col_scores else NULL)
       fit$data.name <- data.name
       names(fit$estimate) <- names(fit$null.value) <- name
       fit$method <- paste("CMH linear-by-linear test:", name)
@@ -183,8 +183,8 @@ assoc.test <- function(x, measure = "pearson", method = "multinomial",
             shared.tests = shared)
 }
 
-#' @rdname assoc.test
-#' @param object An ordered collection returned by \code{assoc.test()}.
+#' @rdname assoc_test
+#' @param object An ordered collection returned by \code{assoc_test()}.
 #' @param ... Reserved for future extensions.
 #' @export
 summary.ibist_assoc_tests <- function(object, ...) {
@@ -204,7 +204,7 @@ summary.ibist_assoc_tests <- function(object, ...) {
   out
 }
 
-#' @rdname assoc.test
+#' @rdname assoc_test
 #' @param row.names Optional row names for the combined data frame.
 #' @param optional Passed through for compatibility with \code{as.data.frame}.
 #' @usage \method{as.data.frame}{ibist_assoc_tests}(
@@ -218,7 +218,7 @@ as.data.frame.ibist_assoc_tests <- function(x, row.names = NULL,
   out
 }
 
-#' @rdname assoc.test
+#' @rdname assoc_test
 #' @param digits Significant digits used for printing.
 #' @export
 print.ibist_assoc_tests <- function(x, digits = 7L, ...) {

@@ -1,7 +1,7 @@
 #' Cochran--Armitage Tests for Trend in Proportions
 #'
 #' Tests increasing or decreasing event proportions across ordered groups.
-#' Preserves the defaults and calculations of \code{ca.trend.test()}.
+#' Preserves the defaults and calculations of \code{ca_trend_test()}.
 #'
 #' @param x An R-by-2 count table. Rows are ordered groups; the first column
 #'   contains events. Counts and their total must not exceed \code{2^53-1}.
@@ -18,7 +18,7 @@
 #' Both outcome columns and at least two rows must have positive totals.
 #' The reported signed statistic uses the Cochran--Armitage asymptotic
 #' variance, even when its p-value is computed conditionally. No estimate or
-#' confidence interval is manufactured. See \code{ca.trend.test()} for details.
+#' confidence interval is manufactured. See \code{ca_trend_test()} for details.
 #'
 #' @return An \code{htest} with signed \code{statistic}, its square
 #'   \code{chisq}, \code{score.statistic}, \code{p.value},
@@ -33,20 +33,20 @@
 #' frequencies. \emph{Biometrics}, 11(3), 375--386.
 #' \doi{10.2307/3001775}
 #'
-#' @seealso \code{\link{ca.trend.test}}, \code{\link{assoc.test}}
+#' @seealso \code{\link{ca_trend_test}}, \code{\link{assoc_test}}
 #' @examples
 #' tab <- matrix(c(8, 12, 12, 8, 16, 4), 3, byrow = TRUE)
-#' trend.test(tab, scores = c(1, 2, 4), alternative = "greater")
-#' trend.test(matrix(c(2, 0, 1, 1, 0, 2), 3, byrow = TRUE), exact = TRUE)
+#' trend_test(tab, scores = c(1, 2, 4), alternative = "greater")
+#' trend_test(matrix(c(2, 0, 1, 1, 0, 2), 3, byrow = TRUE), exact = TRUE)
 #' @export
-trend.test <- function(x, scores = NULL, alternative = "two.sided",
+trend_test <- function(x, scores = NULL, alternative = "two.sided",
                        exact = FALSE) {
   tab <- as.matrix(x)
   if (is.numeric(tab) && all(is.finite(tab)) &&
       (any(tab > 2^53 - 1) || sum(tab) > 2^53 - 1)) {
     stop("Counts and their total must not exceed 2^53 - 1.")
   }
-  out <- ca.trend.test(x, scores, alternative, exact)
+  out <- ca_trend_test(x, scores, alternative, exact)
   out$data.name <- paste(deparse(substitute(x)), collapse = "\n")
   out
 }

@@ -19,7 +19,7 @@
 #' \deqn{\sum_s V(N_{s11}) \ge 5.}
 #'
 #' This diagnostic applies to the asymptotic test. It is not required for an
-#' exact conditional test such as \code{\link{or.common.test}}.
+#' exact conditional test such as \code{\link{or_common_test}}.
 #' This entry point retains its original output and has no deprecation
 #' warning. New code can use \code{asymcheck(x, method = "mantel-haenszel")},
 #' which shares the same calculation and labels the rule as a heuristic.
@@ -36,13 +36,13 @@
 #'   c(88, 469, 48, 653, 27, 480, 34, 1324),
 #'   dim = c(2, 2, 2)
 #' )
-#' mantelhaen.asymcheck(strat)
+#' mantelhaen_asymcheck(strat)
 #'
 #' @seealso \code{\link[stats]{mantelhaen.test}},
-#'   \code{\link{or.common.test}}
+#'   \code{\link{or_common_test}}
 #'
 #' @export
-mantelhaen.asymcheck <- function(x) {
+mantelhaen_asymcheck <- function(x) {
   check <- .asymcheck_mh(x)
 
   structure(

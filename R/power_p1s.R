@@ -6,21 +6,21 @@
 #'
 #' Power can be computed using a normal approximation or exact binomial
 #' methods. When \code{exact = TRUE}, the exact test is determined by
-#' \code{exact.method}.
+#' \code{exact_method}.
 #'
-#' For \code{exact.method = "quantile"}, the one-sided critical boundary is
+#' For \code{exact_method = "quantile"}, the one-sided critical boundary is
 #' the most extreme binomial quantile whose null tail probability does not
-#' exceed \code{sig.level}. For a two-sided test, up to half of
-#' \code{sig.level} is allocated to each tail.
+#' exceed \code{sig_level}. For a two-sided test, up to half of
+#' \code{sig_level} is allocated to each tail.
 #'
-#' For \code{exact.method = "midp"}, the lower and upper mid-p tails at an
+#' For \code{exact_method = "midp"}, the lower and upper mid-p tails at an
 #' observed count \eqn{x} are, respectively,
 #' \deqn{P_0(X < x) + \tfrac{1}{2}P_0(X = x)}
 #' and
 #' \deqn{P_0(X > x) + \tfrac{1}{2}P_0(X = x).}
 #' A one-sided test rejects when the applicable mid-p tail is no greater than
-#' \code{sig.level}. The central two-sided test implemented here rejects when
-#' twice the smaller mid-p tail is no greater than \code{sig.level}. Other
+#' \code{sig_level}. The central two-sided test implemented here rejects when
+#' twice the smaller mid-p tail is no greater than \code{sig_level}. Other
 #' two-sided mid-p tests may use different orderings of the sample space. Power
 #' and
 #' \code{achieved.sig.level} are the full probabilities of this deterministic
@@ -28,28 +28,28 @@
 #' other deterministic exact methods, a mid-p test need not control its actual
 #' size at the nominal level for every \eqn{p_0}.
 #'
-#' For \code{exact.method = "midp-rand"}, the quantile method's critical
+#' For \code{exact_method = "midp-rand"}, the quantile method's critical
 #' boundaries are retained, but an observation on either boundary is assigned
 #' rejection probability one-half. Thus, each reported probability consists
 #' of the probability strictly beyond the boundaries plus one-half of the
 #' boundary mass. This randomized construction explains its connection to
 #' mid-p tail probabilities.
 #'
-#' For \code{exact.method = "cp"}, rejection is determined by the one-sided
+#' For \code{exact_method = "cp"}, rejection is determined by the one-sided
 #' exact binomial p-value or, for a two-sided test, twice the smaller exact
 #' tail probability. This is equivalent to inversion of the corresponding
 #' Clopper--Pearson acceptance region and controls size at
-#' \code{sig.level}.
+#' \code{sig_level}.
 #'
 #' Exactly one of \code{n}, \code{p0}, \code{p1}, \code{power}, or
-#' \code{sig.level} must be \code{NULL}; the missing quantity is solved
+#' \code{sig_level} must be \code{NULL}; the missing quantity is solved
 #' numerically.
 #'
 #' @param n Sample size for the single group.
 #' @param p0 Null hypothesis proportion.
 #' @param p1 Alternative hypothesis proportion.
 #' @param power Desired power.
-#' @param sig.level Significance level.
+#' @param sig_level Significance level.
 #' @param alternative Character string specifying the alternative
 #'   hypothesis; one of \code{"two.sided"}, \code{"less"}, or
 #'   \code{"greater"}.
@@ -57,14 +57,14 @@
 #'   normal approximation. The default is \code{FALSE}, matching the
 #'   uncorrected normal approximation in \code{stats::power.prop.test()}.
 #' @param exact Logical; if \code{TRUE}, use an exact binomial method.
-#' @param exact.method Method used for exact binomial power calculation.
+#' @param exact_method Method used for exact binomial power calculation.
 #'   \code{"quantile"} uses fixed binomial rejection regions for stable
 #'   power and sample-size inversion; \code{"midp"} uses a deterministic
 #'   rejection region defined by one-sided or central two-sided mid-p values;
 #'   \code{"midp-rand"} uses the
 #'   quantile rejection boundaries and assigns rejection probability one-half
 #'   at each boundary; \code{"cp"} inverts Clopper--Pearson acceptance regions
-#'   to guarantee size not exceeding \code{sig.level}.
+#'   to guarantee size not exceeding \code{sig_level}.
 #' @param strict Logical; if \code{TRUE} and \code{alternative = "two.sided"},
 #'   computes power accounting for both tails explicitly. Otherwise uses
 #'   the standard one-sided approximation. The default is \code{FALSE},
@@ -73,7 +73,7 @@
 #' @param max_n Maximum sample size for exact designs. For normal designs,
 #'   this is the initial upper root bracket, which may be extended, matching
 #'   the existing normal-solver behavior.
-#' @param size.rule Character string specifying the rule used to select
+#' @param size_rule Character string specifying the rule used to select
 #'   the sample size when \code{exact = TRUE}. Must be one of
 #'   \code{"close"} (default) or \code{"minimal"}.
 #'
@@ -82,7 +82,7 @@
 #'   \eqn{\alpha_{\mathrm{act}} \le \alpha}, the power meets the target,
 #'   and the achieved level is not too far below the nominal level:
 #'   \deqn{\alpha_{\mathrm{act}} \ge c \alpha,}
-#'   where \eqn{c =} \code{alpha.min.frac}. This rule avoids overly
+#'   where \eqn{c =} \code{alpha_min_frac}. This rule avoids overly
 #'   conservative designs and makes more efficient use of the type I
 #'   error budget.
 #'
@@ -91,13 +91,13 @@
 #'   \eqn{\alpha_{\mathrm{act}} \le \alpha} and the power is at least the
 #'   target value. This is the classical exact test design but may be
 #'   conservative, with \eqn{\alpha_{\mathrm{act}} \ll \alpha}.
-#' @param alpha.min.frac Numeric value in (0, 1) specifying the minimum
+#' @param alpha_min_frac Numeric value in (0, 1) specifying the minimum
 #'   fraction of the nominal significance level required for the achieved
-#'   level when \code{size.rule = "close"}.
+#'   level when \code{size_rule = "close"}.
 #'
 #'   The achieved significance level must satisfy
 #'   \deqn{\alpha_{\mathrm{act}} \ge
-#'   \text{alpha.min.frac} \times \alpha.}
+#'   \text{alpha_min_frac} \times \alpha.}
 #'
 #'   The default value \code{0.9} requires the achieved level to be at
 #'   least 90\% of the nominal level. Smaller values allow more
@@ -105,7 +105,7 @@
 #'   with the nominal level.
 #' 
 #'   See also \code{achieved.sig.level} in the returned value.
-#'   For \code{exact.method = "midp-rand"}, this component is the randomized
+#'   For \code{exact_method = "midp-rand"}, this component is the randomized
 #'   null rejection probability, including one-half of the mass at each
 #'   rejection boundary.
 #' 
@@ -113,32 +113,32 @@
 #' @return An object of class \code{"power.htest"} containing the computed
 #'   quantity and test specifications. For exact calculations,
 #'   \code{achieved.sig.level} is the null rejection probability. With
-#'   \code{exact.method = "midp-rand"}, it includes the one-half randomized
+#'   \code{exact_method = "midp-rand"}, it includes the one-half randomized
 #'   contribution at each boundary.
 #'
 #' @examples
 #' ## Normal approximation (default)
-#' power.p1s.test(n = 50, p0 = 0.1, p1 = 0.25)
+#' power_p1s_test(n = 50, p0 = 0.1, p1 = 0.25)
 #'
 #' ## Exact binomial power (quantile-based, default exact method)
-#' power.p1s.test(n = 50, p0 = 0.1, p1 = 0.25, exact = TRUE)
+#' power_p1s_test(n = 50, p0 = 0.1, p1 = 0.25, exact = TRUE)
 #'
 #' ## Exact power for the deterministic mid-p test
-#' power.p1s.test(
+#' power_p1s_test(
 #'   n = 50, p0 = 0.1, p1 = 0.25,
-#'   exact = TRUE, exact.method = "midp"
+#'   exact = TRUE, exact_method = "midp"
 #' )
 #'
 #' ## Randomized mid-p power at the quantile rejection boundaries
-#' power.p1s.test(
+#' power_p1s_test(
 #'   n = 50, p0 = 0.1, p1 = 0.25,
-#'   exact = TRUE, exact.method = "midp-rand"
+#'   exact = TRUE, exact_method = "midp-rand"
 #' )
 #'
 #' ## Exact Clopper--Pearson power (guaranteed size control)
-#' power.p1s.test(
+#' power_p1s_test(
 #'   n = 50, p0 = 0.1, p1 = 0.25,
-#'   exact = TRUE, exact.method = "cp"
+#'   exact = TRUE, exact_method = "cp"
 #' )
 #'
 #' @importFrom stats dbinom pbinom qbinom
@@ -146,31 +146,31 @@
 #' @importFrom stats uniroot density
 #
 #' @export
-power.p1s.test <- function(
+power_p1s_test <- function(
   n = NULL,
   p0 = NULL,
   p1 = NULL,
   power = NULL,
-  sig.level = 0.05,
+  sig_level = 0.05,
   alternative = c("two.sided", "less", "greater"),
   correct = FALSE,
   exact = FALSE,
-  exact.method = c("quantile", "midp", "midp-rand", "cp"),
+  exact_method = c("quantile", "midp", "midp-rand", "cp"),
   strict = FALSE,
   tol = .Machine$double.eps^0.5,
   max_n = 1e7,
-  size.rule = c("close", "minimal"),
-  alpha.min.frac = 0.9                
+  size_rule = c("close", "minimal"),
+  alpha_min_frac = 0.9
 ) {
   alternative <- match.arg(alternative)
-  exact.method <- match.arg(exact.method)
-  size.rule <- match.arg(size.rule)
+  exact_method <- match.arg(exact_method)
+  size_rule <- match.arg(size_rule)
 
   ## ---- argument geometry ----
   is_null <- c(is.null(n), is.null(p0), is.null(p1),
-               is.null(power), is.null(sig.level))
+               is.null(power), is.null(sig_level))
   if (sum(is_null) != 1L)
-    stop("Exactly one of 'n', 'p0', 'p1', 'power', 'sig.level' must be NULL",
+    stop("Exactly one of 'n', 'p0', 'p1', 'power', 'sig_level' must be NULL",
          call. = FALSE)
 
   ## ---- basic validation ----
@@ -185,10 +185,10 @@ power.p1s.test <- function(
   if (!is.null(p1) && (!is.numeric(p1) || length(p1) != 1L ||
       !is.finite(p1) || p1 <= 0 || p1 >= 1))
     stop("'p1' must be a single number in (0,1)", call. = FALSE)
-  if (!is.null(sig.level) && (!is.numeric(sig.level) ||
-      length(sig.level) != 1L || !is.finite(sig.level) ||
-      sig.level <= 0 || sig.level >= 1))
-    stop("'sig.level' must be a single number in (0,1)", call. = FALSE)
+  if (!is.null(sig_level) && (!is.numeric(sig_level) ||
+      length(sig_level) != 1L || !is.finite(sig_level) ||
+      sig_level <= 0 || sig_level >= 1))
+    stop("'sig_level' must be a single number in (0,1)", call. = FALSE)
   if (!is.null(power) && (!is.numeric(power) || length(power) != 1L ||
       !is.finite(power) || power <= 0 || power >= 1))
     stop("'power' must be a single number in (0,1)", call. = FALSE)
@@ -204,15 +204,15 @@ power.p1s.test <- function(
       !is.finite(max_n) || max_n < 1)
     stop("'max_n' must be at least 1", call. = FALSE)
   max_n <- as.integer(floor(max_n))
-  if (!is.numeric(alpha.min.frac) || length(alpha.min.frac) != 1L ||
-      !is.finite(alpha.min.frac) ||
-      alpha.min.frac <= 0 || alpha.min.frac >= 1) {
-    stop("'alpha.min.frac' must be in (0,1)", call. = FALSE)
+  if (!is.numeric(alpha_min_frac) || length(alpha_min_frac) != 1L ||
+      !is.finite(alpha_min_frac) ||
+      alpha_min_frac <= 0 || alpha_min_frac >= 1) {
+    stop("'alpha_min_frac' must be in (0,1)", call. = FALSE)
   }
 
-  if (!exact && exact.method != "quantile") {
+  if (!exact && exact_method != "quantile") {
     warning(
-      "'exact.method' ignored when exact = FALSE",
+      "'exact_method' ignored when exact = FALSE",
       call. = FALSE
     )
   }
@@ -220,22 +220,22 @@ power.p1s.test <- function(
   ## ---- exact quantile rejection region cache ----
   rr_cache <- new.env(parent = emptyenv())
 
-  get_rr <- function(n, p0, sig.level) {
-    key <- paste(n, p0, sig.level, alternative, sep = "|")
+  get_rr <- function(n, p0, sig_level) {
+    key <- paste(n, p0, sig_level, alternative, sep = "|")
     if (exists(key, envir = rr_cache, inherits = FALSE))
       return(get(key, envir = rr_cache, inherits = FALSE))
 
     if (alternative == "greater") {
       rr <- list(type = "greater",
-                 k = qbinom(1 - sig.level, n, p0) + 1L)
+                 k = qbinom(1 - sig_level, n, p0) + 1L)
     } else if (alternative == "less") {
       rr <- list(type = "less",
-                 k = qbinom(sig.level, n, p0) - 1L)
+                 k = qbinom(sig_level, n, p0) - 1L)
     } else {
       rr <- list(
         type = "two.sided",
-        k_lo = qbinom(sig.level / 2, n, p0) - 1L,
-        k_hi = qbinom(1 - sig.level / 2, n, p0) + 1L
+        k_lo = qbinom(sig_level / 2, n, p0) - 1L,
+        k_hi = qbinom(1 - sig_level / 2, n, p0) + 1L
       )
     }
 
@@ -251,13 +251,13 @@ power.p1s.test <- function(
     delta <- if (correct) 0.5 / n else 0
 
     if (alternative == "greater") {
-      z <- qnorm(1 - sig.level)
+      z <- qnorm(1 - sig_level)
       1 - pnorm((p0 + z * se0 + delta - p1) / se1)
     } else if (alternative == "less") {
-      z <- qnorm(1 - sig.level)
+      z <- qnorm(1 - sig_level)
       pnorm((p0 - z * se0 - delta - p1) / se1)
     } else {
-      z <- qnorm(1 - sig.level / 2)
+      z <- qnorm(1 - sig_level / 2)
       lower_tail <- pnorm((p0 - z * se0 - delta - p1) / se1)
       upper_tail <- 1 - pnorm((p0 + z * se0 + delta - p1) / se1)
       if (strict) {
@@ -270,25 +270,25 @@ power.p1s.test <- function(
   })
 
   exact_quantile_power_body <- quote({
-    rr <- get_rr(n, p0, sig.level)
+    rr <- get_rr(n, p0, sig_level)
 
     if (rr$type == "greater") {
       k <- rr$k
-      if (exact.method == "midp-rand")
+      if (exact_method == "midp-rand")
         pbinom(k, n, p1, lower.tail = FALSE) +
           0.5 * dbinom(k, n, p1)
       else
         pbinom(k - 1, n, p1, lower.tail = FALSE)
     } else if (rr$type == "less") {
       k <- rr$k
-      if (exact.method == "midp-rand")
+      if (exact_method == "midp-rand")
         pbinom(k - 1, n, p1) + 0.5 * dbinom(k, n, p1)
       else
         pbinom(k, n, p1)
     } else {
       k_lo <- rr$k_lo
       k_hi <- rr$k_hi
-      if (exact.method == "midp-rand") {
+      if (exact_method == "midp-rand") {
         pbinom(k_lo - 1, n, p1) +
           0.5 * dbinom(k_lo, n, p1) +
           pbinom(k_hi, n, p1, lower.tail = FALSE) +
@@ -312,20 +312,20 @@ power.p1s.test <- function(
     } else {
       pmin(1, 2 * pmin(lower_midp, upper_midp))
     }
-    sum(dbinom(x[midp_value <= sig.level], n, p1))
+    sum(dbinom(x[midp_value <= sig_level], n, p1))
   })
 
   cp_power_body <- quote({
     x <- 0:n
     reject <- if (alternative == "greater") {
-      pbinom(x - 1, n, p0, lower.tail = FALSE) <= sig.level
+      pbinom(x - 1, n, p0, lower.tail = FALSE) <= sig_level
     } else if (alternative == "less") {
-      pbinom(x, n, p0) <= sig.level
+      pbinom(x, n, p0) <= sig_level
     } else {
       2 * pmin(
         pbinom(x, n, p0),
         pbinom(x - 1, n, p0, lower.tail = FALSE)
-      ) <= sig.level
+      ) <= sig_level
     }
     sum(dbinom(x[reject], n, p1))
   })
@@ -333,9 +333,9 @@ power.p1s.test <- function(
   ## ---- dispatch ----
   if (!exact) {
     power_body <- approx_power_body
-  } else if (exact.method == "cp") {
+  } else if (exact_method == "cp") {
     power_body <- cp_power_body
-  } else if (exact.method == "midp") {
+  } else if (exact_method == "midp") {
     power_body <- midp_power_body
   } else {
     power_body <- exact_quantile_power_body
@@ -384,11 +384,11 @@ power.p1s.test <- function(
           feasible <- function(nn) {
               a <- alpha_at_n(nn)
               pw <- power_at_n(nn)
-              if (size.rule == "minimal") {
-                  (a <= sig.level) && (pw >= power)
+              if (size_rule == "minimal") {
+                  (a <= sig_level) && (pw >= power)
               } else {
-                  (a <= sig.level) &&
-                      (a >= alpha.min.frac * sig.level) &&
+                  (a <= sig_level) &&
+                      (a >= alpha_min_frac * sig_level) &&
                       (pw >= power)
               }
           }
@@ -398,7 +398,7 @@ power.p1s.test <- function(
           impossible <- p1 == p0 ||
               (alternative == "greater" && p1 < p0) ||
               (alternative == "less" && p1 > p0)
-          if (impossible && power > sig.level) {
+          if (impossible && power > sig_level) {
               stop("Target power is unattainable in the specified direction",
                    call. = FALSE)
           }
@@ -412,8 +412,8 @@ power.p1s.test <- function(
               }
           }
           if (!found) {
-              stop("No feasible n up to 'max_n'; consider size.rule = ",
-                   "'minimal' or a smaller alpha.min.frac", call. = FALSE)
+              stop("No feasible n up to 'max_n'; consider size_rule = ",
+                   "'minimal' or a smaller alpha_min_frac", call. = FALSE)
           }
       }
   }
@@ -441,9 +441,9 @@ power.p1s.test <- function(
                       intervals, "p0")
   }
   
-  if (is.null(sig.level)) {
-      sig.level <- find_root(function(sig.level) eval(power_body) - power,
-                             c(tol, 1 - tol), "sig.level")
+  if (is.null(sig_level)) {
+      sig_level <- find_root(function(sig_level) eval(power_body) - power,
+                             c(tol, 1 - tol), "sig_level")
   }
 
   achieved.sig.level <- if (exact) {
@@ -453,16 +453,16 @@ power.p1s.test <- function(
                             p1 <- p1_save
                             out
                         } else {
-                            sig.level
+                            sig_level
                         }
   ## ---- return object ----
   method <- if (!exact)
     "One-sample proportion power calculation (normal approximation)"
-  else if (exact.method == "cp")
+  else if (exact_method == "cp")
     "One-sample proportion power calculation (exact Clopper--Pearson)"
-  else if (exact.method == "midp")
+  else if (exact_method == "midp")
     "One-sample proportion power calculation (deterministic mid-p test)"
-  else if (exact.method == "midp-rand")
+  else if (exact_method == "midp-rand")
     paste("One-sample proportion power calculation",
           "(randomized mid-p boundaries)")
   else
@@ -472,7 +472,7 @@ power.p1s.test <- function(
       n = n,
       p0 = p0,
       p1 = p1,
-      sig.level = sig.level,
+      sig.level = sig_level,
       power = power,
       alternative = alternative,
       method = method
@@ -493,8 +493,8 @@ power.p1s.test <- function(
 ## sample size in a modest range satisfies both the power target and the
 ## closeness requirement. In that case, you should either keep searching or
 ## fall back to "minimal" with a warning.
-## Second, for exact.method = "midp", your current use of
-## alpha_at_n(nn) <= sig.level treats the mid-plevel as if it were a
+## Second, for exact_method = "midp", your current use of
+## alpha_at_n(nn) <= sig_level treats the mid-plevel as if it were a
 ## strict size bound. That is a design choice, but mid-p p is usually
 ## motivated precisely because it relaxes conservativeness. So you should
 ## decide explicitly whether you want "midp" to be planned under nominal

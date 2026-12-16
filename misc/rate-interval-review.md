@@ -11,7 +11,7 @@ From the R package root:
 ```r
 source("R/ci.R")
 source("R/rate_1s_ci.R")
-rate.1s.ci(0, exposure = 10, conf.level = 0.95,
+rate_1s_ci(0, exposure = 10, conf_level = 0.95,
            method = "wh", correct = TRUE)$conf.int
 ```
 

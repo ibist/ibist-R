@@ -12,7 +12,7 @@ methods <- c("wilson", "wald", "agresti-coull", "clopper-pearson", "blaker")
 cases <- list()
 add <- function(x, n, level = 0.95, alternative = "two.sided",
                 selected = methods, correct = FALSE, midp = FALSE) {
-  result <- prop.1s.ci(x, n, conf.level = level, method = selected,
+  result <- prop_1s_ci(x, n, conf_level = level, method = selected,
                         alternative = alternative, correct = correct,
                         midp = midp)
   inputs <- result$inputs

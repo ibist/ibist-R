@@ -1,9 +1,9 @@
 test_that("wang.paired.ci matches published ExactCIdiff examples", {
-  ci1 <- ibist:::wang.paired.ci(3, 1, 0, conf.level = 0.95,
+  ci1 <- ibist:::wang.paired.ci(3, 1, 0, conf_level = 0.95,
                                 precision = 0.0001)
-  ci2 <- ibist:::wang.paired.ci(2, 0, 2, conf.level = 0.95,
+  ci2 <- ibist:::wang.paired.ci(2, 0, 2, conf_level = 0.95,
                                 precision = 0.0001)
-  ci3 <- ibist:::wang.paired.ci(1, 1, 2, conf.level = 0.95,
+  ci3 <- ibist:::wang.paired.ci(1, 1, 2, conf_level = 0.95,
                                 precision = 0.0001)
 
   expect_equal(ci1$estimate, 0.75)
@@ -39,7 +39,7 @@ test_that("wang.paired.reject agrees with individual interval inversion", {
 
 test_that("wang.paired.ci validates inputs", {
   expect_error(ibist:::wang.paired.ci(-1, 1, 0), "nonnegative")
-  expect_error(ibist:::wang.paired.ci(1, 1, 0, conf.level = 1), "conf.level")
-  expect_error(ibist:::wang.paired.ci(1, 1, 0, grid.one = 1), "grid")
+  expect_error(ibist:::wang.paired.ci(1, 1, 0, conf_level = 1), "conf_level")
+  expect_error(ibist:::wang.paired.ci(1, 1, 0, grid_one = 1), "grid")
   expect_error(ibist:::wang.paired.reject(data.frame(x = 1)), "n11")
 })

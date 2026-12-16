@@ -7,9 +7,8 @@ sources <- c("R/ci.R", "R/prop_paired_ci.R", "R/or_paired_ci.R",
 cases <- list()
 add <- function(name, options) {
   r.options <- options
-  names(r.options) <- gsub("_", ".", names(r.options), fixed = TRUE)
   if (!is.null(r.options$method)) r.options$method <- unlist(r.options$method)
-  result <- suppressWarnings(do.call(get(gsub("_", ".", name)), r.options))
+  result <- suppressWarnings(do.call(get(name), r.options))
   portable <- options
   rows <- function(tab) lapply(1:2, function(i) unname(tab[i, ]))
   if (is.matrix(portable$x)) portable$x <- rows(portable$x)

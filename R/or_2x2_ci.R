@@ -9,7 +9,7 @@
 #' @param alternative Compatibility alias: \code{"two.sided"},
 #'   \code{"greater"} (lower bound), or \code{"less"} (upper bound).
 #'   Conflicting \code{side} and \code{alternative} values are errors.
-#' @param conf.level Confidence level for the interval.
+#' @param conf_level Confidence level for the interval.
 #' @param method Method or methods for confidence interval. One or more of
 #'   \code{"wald"}, \code{"gart"}, \code{"cornfield"}, or
 #'   \code{"bp"}.
@@ -71,16 +71,16 @@
 #'
 #' @examples
 #' tab <- matrix(c(7, 27, 1, 33), nrow = 2, byrow = TRUE)
-#' or.2x2.ci(tab)
-#' or.2x2.ci(tab, method = "gart")
-#' or.2x2.ci(tab, method = "cornfield")
-#' or.2x2.ci(tab, method = "bp", midp = TRUE)
+#' or_2x2_ci(tab)
+#' or_2x2_ci(tab, method = "gart")
+#' or_2x2_ci(tab, method = "cornfield")
+#' or_2x2_ci(tab, method = "bp", midp = TRUE)
 #'
 #' @importFrom stats qnorm uniroot
 #' @export
-or.2x2.ci <- function(
+or_2x2_ci <- function(
   x,
-  conf.level = 0.95,
+  conf_level = 0.95,
   method = c("wald", "gart", "cornfield", "bp"),
   midp = FALSE,
   side = NULL, alternative = NULL, ..., asymcheck = FALSE
@@ -90,9 +90,9 @@ or.2x2.ci <- function(
   }
   side <- resolve_ci_side(side, alternative)$side
   tab <- validate_2x2_table(x)
-  if (!is.numeric(conf.level) || length(conf.level) != 1L ||
-        !is.finite(conf.level) || conf.level <= 0 || conf.level >= 1) {
-    stop("'conf.level' must be a single number between 0 and 1.")
+  if (!is.numeric(conf_level) || length(conf_level) != 1L ||
+        !is.finite(conf_level) || conf_level <= 0 || conf_level >= 1) {
+    stop("'conf_level' must be a single number between 0 and 1.")
   }
 
   methods <- if (missing(method)) method[1L] else {
@@ -113,12 +113,12 @@ or.2x2.ci <- function(
     methods,
     function(method) {
       if (method %in% names(ci_methods)) {
-        return(ci_methods[[method]](tab, conf.level, side = side, ...))
+        return(ci_methods[[method]](tab, conf_level, side = side, ...))
       }
       if (method == "cornfield" || side != "two.sided") {
-        return(or_ci_cornfield(tab, conf.level, midp = midp, side = side, ...))
+        return(or_ci_cornfield(tab, conf_level, midp = midp, side = side, ...))
       }
-      or_ci_baptista_pike(tab, conf.level, midp = midp, ...)
+      or_ci_baptista_pike(tab, conf_level, midp = midp, ...)
     }
   )
 
@@ -134,14 +134,14 @@ or.2x2.ci <- function(
     method = method_labels,
     estimate = c("odds ratio" = estimate),
     intervals = intervals,
-    conf.level = conf.level,
+    conf_level = conf_level,
     parameter = "odds ratio",
     data.name = deparse(substitute(x)),
     side = side,
     null.value = c("odds ratio" = 1)
   )
   context <- list(family = "or", x = tab, method = methods,
-    conf.level = conf.level, midp = midp, side = side, alternative = NULL)
+    conf_level = conf_level, midp = midp, side = side, alternative = NULL)
   options <- list(...)
   if ("tol" %in% names(options)) context["tol"] <- options["tol"]
   attr(result, "asymcheck.context") <- context
@@ -170,32 +170,32 @@ odds_ratio_estimate <- function(tab) {
   (a * d) / (b * c)
 }
 
-or_ci_wald <- function(tab, conf.level, side = "two.sided", ...) {
+or_ci_wald <- function(tab, conf_level, side = "two.sided", ...) {
   if (any(tab == 0)) {
     stop("Wald confidence interval requires all cell counts to be positive.")
   }
 
-  alpha <- 1 - conf.level
-  z <- stats::qnorm(ci_tail(conf.level, side), lower.tail = FALSE)
+  alpha <- 1 - conf_level
+  z <- stats::qnorm(ci_tail(conf_level, side), lower.tail = FALSE)
   estimate <- odds_ratio_estimate(tab)
   se <- sqrt(sum(1 / tab))
 
   ci_bounds(exp(log(estimate) + c(-1, 1) * z * se), side)
 }
 
-or_ci_gart <- function(tab, conf.level, side = "two.sided", ...) {
+or_ci_gart <- function(tab, conf_level, side = "two.sided", ...) {
   tab <- tab + 0.5
-  alpha <- 1 - conf.level
-  z <- stats::qnorm(ci_tail(conf.level, side), lower.tail = FALSE)
+  alpha <- 1 - conf_level
+  z <- stats::qnorm(ci_tail(conf_level, side), lower.tail = FALSE)
   estimate <- odds_ratio_estimate(tab)
   se <- sqrt(sum(1 / tab))
 
   ci_bounds(exp(log(estimate) + c(-1, 1) * z * se), side)
 }
 
-or_ci_cornfield <- function(tab, conf.level, midp, tol = 1e-8,
+or_ci_cornfield <- function(tab, conf_level, midp, tol = 1e-8,
                             side = "two.sided", ...) {
-  alpha <- 2 * ci_tail(conf.level, side)
+  alpha <- 2 * ci_tail(conf_level, side)
   estimate <- odds_ratio_estimate(tab)
 
   lower <- if (side == "upper" || estimate == 0) {
@@ -268,8 +268,8 @@ cornfield_tail <- function(tab, theta, lower, midp) {
   if (midp) tail - 0.5 * prob_obs else tail
 }
 
-or_ci_baptista_pike <- function(tab, conf.level, midp, tol = 1e-8, ...) {
-  alpha <- 1 - conf.level
+or_ci_baptista_pike <- function(tab, conf_level, midp, tol = 1e-8, ...) {
+  alpha <- 1 - conf_level
   estimate <- odds_ratio_estimate(tab)
 
   lower <- if (estimate == 0) {

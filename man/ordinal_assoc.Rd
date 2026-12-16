@@ -1,19 +1,19 @@
 % Generated from R/ordinal_assoc.R: do not edit by hand
-\name{ordinal.assoc}
-\alias{ordinal.assoc}
+\name{ordinal_assoc}
+\alias{ordinal_assoc}
 \alias{print.ibist_ordinal_assoc}
 \title{Ordinal Association Measures with Asymptotic Confidence Intervals and Tests}
 \usage{
-ordinal.assoc(
+ordinal_assoc(
   x,
   measure = c(
     "gamma", "tau-b", "tau-c", "somers-c|r", "somers-r|c",
     "pearson", "spearman"
   ),
-  conf.level = 0.95,
+  conf_level = 0.95,
   alternative = c("two.sided", "greater", "less"),
-  row.scores = NULL,
-  col.scores = NULL
+  row_scores = NULL,
+  col_scores = NULL
 )
 }
 \arguments{
@@ -25,7 +25,7 @@ Rows and columns must be ordered from the lowest to highest category.}
 \code{"pearson"}, and \code{"spearman"}. By default, all seven are
 computed.}
 
-\item{conf.level}{Confidence level for the asymptotic confidence
+\item{conf_level}{Confidence level for the asymptotic confidence
 intervals.}
 
 \item{alternative}{Alternative hypothesis for the tests:
@@ -34,7 +34,7 @@ association means that higher row categories tend to occur with higher
 column categories. Also determines the direction of the confidence
 intervals.}
 
-\item{row.scores, col.scores}{Optional numeric scores for row and column
+\item{row_scores, col_scores}{Optional numeric scores for row and column
 categories when computing Pearson correlation. By default, numeric
 category labels are used; otherwise, category order numbers are used.
 Spearman correlation always uses marginal midrank scores.}
@@ -71,7 +71,7 @@ For \code{alternative = "two.sided"}, intervals are untruncated Wald
 intervals using \eqn{z_{1-\alpha/2}}. For \code{"greater"} or \code{"less"},
 the finite bound uses \eqn{z_{1-\alpha}}, with the other endpoint at 1 or
 -1, respectively; the finite bound is restricted to \eqn{[-1,1]}.
-Here \eqn{\alpha} is one minus \code{conf.level}. Intervals use estimation
+Here \eqn{\alpha} is one minus \code{conf_level}. Intervals use estimation
 variances rather than null variances, so they need not agree exactly with
 decisions from the corresponding tests.
 Rows and columns with zero marginal totals are dropped before computation.
@@ -89,8 +89,8 @@ contingency-table formulas. The confidence intervals are Wald intervals.
 }
 \examples{
 tab <- matrix(c(12, 3, 1, 4, 9, 2, 1, 5, 13), nrow = 3, byrow = TRUE)
-ordinal.assoc(tab)
-ordinal.assoc(
+ordinal_assoc(tab)
+ordinal_assoc(
   tab,
   measure = c("tau-b", "somers-c|r", "pearson", "spearman")
 )

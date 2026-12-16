@@ -12,7 +12,7 @@
 #' @param alternative Compatibility alias: \code{"two.sided"},
 #'   \code{"greater"} (lower bound), or \code{"less"} (upper bound).
 #'   Conflicting \code{side} and \code{alternative} values are errors.
-#' @param conf.level Confidence level, between 0 and 1.
+#' @param conf_level Confidence level, between 0 and 1.
 #' @param method One or more of \code{"koopman"} (default) or \code{"katz"}.
 #' @param tol Positive numerical tolerance for score inversion.
 #' @param asymcheck Logical. Attach the book's approximation checks under
@@ -39,7 +39,7 @@
 #'
 #' @return An \code{ibist_ci} object containing the observed named
 #'   \code{estimate}, a \code{conf.int} matrix with one row per method,
-#'   \code{conf.level}, \code{method}, \code{side}, and the two
+#'   \code{conf_level}, \code{method}, \code{side}, and the two
 #'   \code{sample.proportions}.
 #'   Original counts and settings are retained for \code{asymcheck(result)}.
 #'   Both approximate methods check \eqn{n_i\hat\pi_i(1-\hat\pi_i)\ge5}
@@ -54,12 +54,12 @@
 #' proportions. \emph{Biometrics}, 40, 513--517.
 #' @examples
 #' vf <- matrix(c(38, 62, 267, 717), nrow = 2, byrow = TRUE)
-#' rr.2x2.ci(vf)
-#' rr.2x2.ci(vf, method = c("katz", "koopman"))
-#' rr.2x2.ci(vf, side = "lower")
+#' rr_2x2_ci(vf)
+#' rr_2x2_ci(vf, method = c("katz", "koopman"))
+#' rr_2x2_ci(vf, side = "lower")
 #' @export
-rr.2x2.ci <- function(
-  x, conf.level = 0.95, method = c("koopman", "katz"),
+rr_2x2_ci <- function(
+  x, conf_level = 0.95, method = c("koopman", "katz"),
   alternative = NULL, tol = 1e-8, side = NULL, asymcheck = FALSE
 ) {
   validate_ci_flag(asymcheck, "asymcheck")
@@ -69,7 +69,7 @@ rr.2x2.ci <- function(
   counts <- independent_binomial_counts(x)
   orientation <- resolve_ci_side(side, alternative)
   alternative <- orientation$alternative
-  settings <- validate_binomial_ci_settings(conf.level, alternative, tol)
+  settings <- validate_binomial_ci_settings(conf_level, alternative, tol)
   methods <- if (missing(method)) method[1L] else {
     match.arg(method, several.ok = TRUE)
   }
@@ -93,14 +93,14 @@ rr.2x2.ci <- function(
   })
   result <- new_ibist_ci(
     method = methods, estimate = c("risk ratio" = estimate),
-    intervals = intervals, conf.level = conf.level, parameter = "risk ratio",
+    intervals = intervals, conf_level = conf_level, parameter = "risk ratio",
     data.name = deparse(substitute(x)), null.value = c("risk ratio" = 1)
   )
   result$side <- orientation$side
   result$alternative <- settings$alternative
   result$sample.proportions <- stats::setNames(p, c("prop 1", "prop 2"))
   context <- list(family = "rr", x = cbind(counts$x, counts$n-counts$x),
-    method = methods, conf.level = conf.level, tol = tol,
+    method = methods, conf_level = conf_level, tol = tol,
     side = orientation$side, alternative = NULL)
   attr(result, "asymcheck.context") <- context
   if (asymcheck) result$diagnostics <- .asymcheck_book_ci(context)
