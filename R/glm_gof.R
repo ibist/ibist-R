@@ -14,10 +14,10 @@
 #' @param g Requested number of Hosmer-Lemeshow risk groups, integer >= 3.
 #'   Tied fitted probabilities are kept together; actual groups can be fewer.
 #'   SAS grouping identifies ties at 14 significant digits for stability.
-#' @param asymcheck Logical; attach approximation diagnostics under
+#' @param asym_check Logical; attach approximation diagnostics under
 #'   \code{diagnostics}. Default \code{FALSE}. Standalone checks are also
-#'   available through \code{asymcheck(glm_gof, fit = fit, ...)} and
-#'   \code{asymcheck(result)} without computing a test in the pre-check.
+#'   available through \code{asym_check(glm_gof, fit = fit, ...)} and
+#'   \code{asym_check(result)} without computing a test in the pre-check.
 #' @param grouping Hosmer-Lemeshow grouping rule, \code{"target"} (default)
 #'   or \code{"quantile"}. Quantile grouping uses type-7 sample quantiles,
 #'   as in \code{ResourceSelection::hoslem.test()}. Both rules retain ties.
@@ -97,7 +97,7 @@
 #'   \code{ibist_glm_gof_tests} list of these objects, with a combined summary.
 #'   Hosmer-Lemeshow results also retain \code{grouping} and print its rule.
 #'   Inputs needed for diagnostic post-checks are retained independently of
-#'   the asymcheck option. No model fit is stored in the result.
+#'   the asym_check option. No model fit is stored in the result.
 #' @references SAS Institute. SAS/STAT User's Guide, LOGISTIC Procedure,
 #'   Goodness-of-Fit Tests (pp. 6050-6053, chapter 79).
 #'   \url{https://support.sas.com/documentation/}.
@@ -115,16 +115,16 @@
 #'   Companion textbook, Chapter 11 (binomial approximation guideline),
 #'   Chapter 16, Calibration (grouped logistic and Hosmer-Lemeshow tests),
 #'   and Chapter 23, Goodness of Fit (Poisson expected-count guidance).
-#' @seealso \code{\link{asymcheck}}
+#' @seealso \code{\link{asym_check}}
 #' @examples
 #' d <- data.frame(age = seq(25, 75, 10), y = c(0, 0, 0, 7, 6, 17),
 #'                 n = c(14, 20, 19, 18, 12, 17))
 #' fit <- glm(cbind(y, n-y) ~ age, data = d, family = binomial())
-#' glm_gof(fit, method = c("pearson", "deviance"), asymcheck = TRUE)
+#' glm_gof(fit, method = c("pearson", "deviance"), asym_check = TRUE)
 #' @export
-glm_gof <- function(fit, method = "pearson", g = 10, asymcheck = FALSE,
+glm_gof <- function(fit, method = "pearson", g = 10, asym_check = FALSE,
                     grouping = "target") {
-  .asymcheck_flag(asymcheck, "asymcheck")
+  .asymcheck_flag(asym_check, "asym_check")
   data <- .glm_gof_data(fit)
   method <- .glm_gof_methods(method, g, data, grouping)
   results <- lapply(method, function(name) {
@@ -147,7 +147,7 @@ glm_gof <- function(fit, method = "pearson", g = 10, asymcheck = FALSE,
       out$method <- paste(out$method, paste0("(", grouping, " grouping)"))
     }
     attr(out, "gof.diagnostics") <- check
-    if (asymcheck) out$diagnostics <- check
+    if (asym_check) out$diagnostics <- check
     out
   })
   if (length(results) == 1L) return(results[[1L]])
@@ -434,8 +434,8 @@ glm_gof <- function(fit, method = "pearson", g = 10, asymcheck = FALSE,
 }
 
 .glm_gof_precheck <- function(fit, method = "pearson", g = 10,
-                               asymcheck = FALSE, grouping = "target") {
-  .asymcheck_flag(asymcheck, "asymcheck")
+                               asym_check = FALSE, grouping = "target") {
+  .asymcheck_flag(asym_check, "asym_check")
   data <- .glm_gof_data(fit)
   methods <- .glm_gof_methods(method, g, data, grouping)
   checks <- lapply(methods, function(name)

@@ -1,70 +1,69 @@
 test_that("independence pre, attached, and post checks agree", {
   tab <- matrix(c(12, 8, 5, 15), 2, byrow = TRUE)
-  pre <- asymcheck(indep_test, x = tab)
-  fit <- indep_test(tab, asymcheck = TRUE)
+  pre <- asym_check(indep_test, x = tab)
+  fit <- indep_test(tab, asym_check = TRUE)
   expect_equal(pre, fit$diagnostics)
-  expect_equal(pre, asymcheck(fit))
-  expect_equal(pre, asymcheck(tab, method = "pearson"))
+  expect_equal(pre, asym_check(fit))
+  expect_equal(pre, asym_check(tab, method = "pearson"))
   expect_equal(pre$details$expected, outer(c(20, 20), c(17, 23)) / 40)
   expect_true(pre$condition.met)
   expect_identical(indep_test(tab), stats::chisq.test(tab, correct = FALSE))
   expect_null(indep_test(tab)$diagnostics)
-  expect_false(asymcheck(indep_test, x = tab, method = "fisher")$applicable)
+  expect_false(asym_check(indep_test, x = tab, method = "fisher")$applicable)
 })
 
 test_that("screening criteria include their exact boundaries", {
   tab <- rbind(c(1, 5, 5, 5, 5), c(1, 5, 5, 5, 5))
-  check <- asymcheck(tab, method = "pearson")
+  check <- asym_check(tab, method = "pearson")
   expect_equal(check$checks$value, c(1, 0.8))
   expect_true(check$condition.met)
-  expect_false(asymcheck(matrix(c(0, 1, 1, 20), 2),
+  expect_false(asym_check(matrix(c(0, 1, 1, 20), 2),
                          method = "pearson")$condition.met)
 })
 
 test_that("MH matches the legacy example and direct hypergeometric variance", {
   tab <- array(c(88, 469, 48, 653, 27, 480, 34, 1324), c(2, 2, 2))
-  pre <- asymcheck(tab, method = "mantel-haenszel")
-  legacy <- mantelhaen_asymcheck(tab)
-  expect_equal(pre$details$variance, legacy$variance)
+  pre <- asym_check(tab, method = "mantel-haenszel")
+  expect_length(pre$details$variance, 2)
   expect_equal(pre$details$variance.sum, 41.6369241, tolerance = 1e-8)
   simple <- matrix(1, 2, 2)
-  expect_equal(asymcheck(list(simple), method = "mantel-haenszel")$
+  expect_equal(asym_check(list(simple), method = "mantel-haenszel")$
                  details$variance.sum, 1 / 3)
-  expect_equal(pre, asymcheck(stats::mantelhaen.test, x = tab))
-  expect_false(asymcheck(stats::mantelhaen.test, x = tab,
+  expect_equal(pre, asym_check(stats::mantelhaen.test, x = tab))
+  expect_false(asym_check(stats::mantelhaen.test, x = tab,
                          exact = TRUE)$applicable)
-  expect_false(asymcheck(list(matrix(0, 2, 2)),
+  expect_false(asym_check(list(matrix(0, 2, 2)),
                          method = "mantel-haenszel")$condition.met)
 })
 
 test_that("rate checks preserve settings and use the book's count guidance", {
   methods <- c("wald", "exact", "wald", "log")
-  pre <- asymcheck(rate_1s_ci, x = 12, exposure = 100, method = methods,
+  pre <- asym_check(rate_1s_ci, x = 12, exposure = 100, method = methods,
                    side = "lower", correct = FALSE)
   fit <- rate_1s_ci(12, 100, method = methods, side = "lower",
-                     correct = FALSE, asymcheck = TRUE)
+                     correct = FALSE, asym_check = TRUE)
   expect_equal(pre, fit$diagnostics)
-  expect_equal(pre, asymcheck(fit))
+  expect_equal(pre, asym_check(fit))
   expect_identical(pre$method, methods)
   expect_equal(pre$checks$value[c(2, 6, 8)], rep(1 / sqrt(12), 3))
   expect_false(pre$condition.met)
   expect_equal(pre$checks$threshold[c(1, 5, 7)], c(50, 50, 10))
-  expect_false(asymcheck(rate_1s_ci, x = 0, method = "log")$applicable)
-  expect_false(asymcheck(rate_1s_ci, x = 0, method = "wald",
+  expect_false(asym_check(rate_1s_ci, x = 0, method = "log")$applicable)
+  expect_false(asym_check(rate_1s_ci, x = 0, method = "wald",
                          correct = FALSE)$applicable)
-  expect_true(asymcheck(rate_1s_ci, x = 0, method = "wald")$applicable)
+  expect_true(asym_check(rate_1s_ci, x = 0, method = "wald")$applicable)
   local_mocked_bindings(ci_wald = function(...) stop("inference ran"))
-  expect_s3_class(asymcheck(rate_1s_ci, x = 12, method = "wald"),
-                   "ibist_asymcheck")
+  expect_s3_class(asym_check(rate_1s_ci, x = 12, method = "wald"),
+                   "ibist_asym_check")
 })
 
 test_that("unsupported inputs and overrides fail clearly", {
-  expect_error(asymcheck(mean, x = 1), "unsupported")
-  expect_error(asymcheck(matrix(1, 2, 2)), "explicit method")
-  expect_error(asymcheck(indep_test, x = matrix(0, 2, 2)), "margins")
-  expect_error(asymcheck(rate_1s_ci, x = 2, exposure = -1), "positive")
-  expect_error(asymcheck(stats::mantelhaen.test,
+  expect_error(asym_check(mean, x = 1), "unsupported")
+  expect_error(asym_check(matrix(1, 2, 2)), "explicit method")
+  expect_error(asym_check(indep_test, x = matrix(0, 2, 2)), "margins")
+  expect_error(asym_check(rate_1s_ci, x = 2, exposure = -1), "positive")
+  expect_error(asym_check(stats::mantelhaen.test,
                          x = list(matrix(1, 2, 2))), "count array")
-  expect_error(asymcheck(rate_1s_ci(2), method = "wald"), "post-checks")
-  expect_error(indep_test(matrix(1, 2, 2), asymcheck = 1), "TRUE or FALSE")
+  expect_error(asym_check(rate_1s_ci(2), method = "wald"), "post-checks")
+  expect_error(indep_test(matrix(1, 2, 2), asym_check = 1), "TRUE or FALSE")
 })

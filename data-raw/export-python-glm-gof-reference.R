@@ -1,5 +1,5 @@
 # R is the shared preparation source; never regenerate published expectations.
-for (file in c("asymcheck", "glm_gof")) source(paste0("R/", file, ".R"))
+for (file in c("asym_check", "glm_gof")) source(paste0("R/", file, ".R"))
 root <- "../ibist-py/tests/reference"
 dir.create("tests/testthat/fixtures", recursive = TRUE, showWarnings = FALSE)
 
@@ -67,7 +67,7 @@ add("sas-poisson-offset", x, c(42, 37, 1, 101, 73, 14), rep(1, 6),
     family = "poisson", offset = log(c(500, 1200, 100, 400, 500, 300)))
 add("poisson-frequencies", cbind(1, 0:5), c(2, 4, 3, 8, 7, 11),
     c(1, 2, 1, 3, 1, 2), family = "poisson")
-paths <- c("R/glm_gof.R", "R/asymcheck.R")
+paths <- c("R/glm_gof.R", "R/asym_check.R")
 json <- jsonlite::toJSON(list(source_md5 = as.list(tools::md5sum(paths)),
   training_md5 = unname(tools::md5sum(csv)), cases = cases),
   auto_unbox = TRUE, digits = NA, null = "null")

@@ -128,6 +128,10 @@
 }
 
 .asymcheck_prop_test <- function(args, exact = FALSE) {
+  if ("conf.level" %in% names(args)) {
+    args$conf_level <- args$conf.level
+    args$conf.level <- NULL
+  }
   x <- args$x
   n <- args[["n", exact = TRUE]]
   if (exact && length(x) == 2L) {

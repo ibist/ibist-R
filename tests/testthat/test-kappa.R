@@ -5,7 +5,7 @@ test_that("kappa inference matches the SAS PROC FREQ agreement example", {
     byrow = TRUE
   )
 
-  result <- cohen_kappa_test(skin)
+  result <- agreement_test(skin)
 
   expect_s3_class(result, "htest")
   expect_equal(unname(result$estimate), 0.3449, tolerance = 0.0001)
@@ -28,7 +28,7 @@ test_that("linear weighted kappa inference matches the SAS example", {
     byrow = TRUE
   )
 
-  result <- cohen_kappa_test(movies, weights = "linear")
+  result <- agreement_test(movies, weights = "linear")
 
   expect_equal(unname(result$estimate), 0.5714, tolerance = 0.0001)
   expect_equal(result$std.error, 0.1323, tolerance = 0.0005)
@@ -41,18 +41,18 @@ test_that("linear weighted kappa inference matches the SAS example", {
 
 test_that("quadratic and custom weights use the supplied category order", {
   tab <- matrix(c(8, 2, 1, 5), nrow = 2, byrow = TRUE)
-  quadratic <- cohen_kappa_test(tab, weights = "quadratic")
-  custom <- cohen_kappa_test(tab, weights = diag(2))
-  unweighted <- cohen_kappa_test(tab)
+  quadratic <- agreement_test(tab, weights = "quadratic")
+  custom <- agreement_test(tab, weights = diag(2))
+  unweighted <- agreement_test(tab)
 
   expect_equal(quadratic$weights, matrix(c(1, 0, 0, 1), nrow = 2))
   expect_equal(unname(custom$estimate), unname(unweighted$estimate))
   expect_equal(custom$conf.int, unweighted$conf.int)
   expect_equal(custom$statistic, unweighted$statistic)
 
-  original <- cohen_kappa_test(tab, weights = "linear")
+  original <- agreement_test(tab, weights = "linear")
   dimnames(tab) <- list(c("6", "10"), c("6", "10"))
-  relabeled <- cohen_kappa_test(tab, weights = "linear")
+  relabeled <- agreement_test(tab, weights = "linear")
   expect_equal(relabeled$estimate, original$estimate)
 })
 
@@ -67,9 +67,9 @@ test_that("delta variances match psych for unweighted and weighted kappa", {
     nrow = 6,
     byrow = TRUE
   )
-  result <- cohen_kappa_test(peff, test_variance = "delta")
-  linear <- cohen_kappa_test(peff, weights = "linear", test_variance = "delta")
-  quadratic <- cohen_kappa_test(
+  result <- agreement_test(peff, test_variance = "delta")
+  linear <- agreement_test(peff, weights = "linear", test_variance = "delta")
+  quadratic <- agreement_test(
     peff, weights = "quadratic", test_variance = "delta"
   )
 
@@ -80,14 +80,14 @@ test_that("delta variances match psych for unweighted and weighted kappa", {
   expect_equal(linear$null.std.error^2, 0.0003827670106658, tolerance = 1e-11)
   expect_equal(quadratic$std.error^2, 0.0003611265570537, tolerance = 1e-11)
   expect_equal(quadratic$null.std.error^2, 0.0003611265570537, tolerance = 1e-11)
-  expect_equal(result$std.error, cohen_kappa_test(peff)$std.error)
+  expect_equal(result$std.error, agreement_test(peff)$std.error)
   expect_equal(
     linear$std.error,
-    cohen_kappa_test(peff, weights = "linear")$std.error
+    agreement_test(peff, weights = "linear")$std.error
   )
   expect_equal(
     quadratic$std.error,
-    cohen_kappa_test(peff, weights = "quadratic")$std.error
+    agreement_test(peff, weights = "quadratic")$std.error
   )
 })
 
@@ -97,8 +97,8 @@ test_that("delta test variance equals the interval variance", {
     nrow = 4,
     byrow = TRUE
   )
-  fce <- cohen_kappa_test(tab)
-  delta <- cohen_kappa_test(tab, test_variance = "delta")
+  fce <- agreement_test(tab)
+  delta <- agreement_test(tab, test_variance = "delta")
 
   expect_equal(delta$null.std.error, delta$std.error)
   expect_equal(delta$std.error, fce$std.error)
@@ -109,9 +109,9 @@ test_that("delta test variance equals the interval variance", {
 
 test_that("kappa test alternatives and input validation work", {
   tab <- matrix(c(9, 1, 2, 8), nrow = 2, byrow = TRUE)
-  two.sided <- cohen_kappa_test(tab)
-  greater <- cohen_kappa_test(tab, alternative = "greater")
-  less <- cohen_kappa_test(tab, alternative = "less")
+  two.sided <- agreement_test(tab)
+  greater <- agreement_test(tab, alternative = "greater")
+  less <- agreement_test(tab, alternative = "less")
 
   expect_equal(greater$p.value, two.sided$p.value / 2)
   expect_equal(less$p.value, 1 - two.sided$p.value / 2)
@@ -121,20 +121,20 @@ test_that("kappa test alternatives and input validation work", {
   expect_equal(as.numeric(less$conf.int),
                c(-1, unname(two.sided$estimate) + qnorm(0.95) *
                    two.sided$std.error))
-  expect_error(cohen_kappa_test(matrix(1:6, nrow = 2)), "square table")
+  expect_error(agreement_test(matrix(1:6, nrow = 2)), "square table")
   expect_error(
-    cohen_kappa_test(matrix(c(1, -1, 2, 3), nrow = 2)),
+    agreement_test(matrix(c(1, -1, 2, 3), nrow = 2)),
     "non-negative"
   )
-  expect_error(cohen_kappa_test(tab, weights = "other"), "'arg' should be one of")
+  expect_error(agreement_test(tab, weights = "other"), "'arg' should be one of")
   expect_error(
-    cohen_kappa_test(tab, test_variance = "other"),
+    agreement_test(tab, test_variance = "other"),
     "'arg' should be one of"
   )
   invalid.weights <- matrix(c(1, 1.2, 1.2, 1), nrow = 2)
   expect_error(
-    cohen_kappa_test(tab, weights = invalid.weights),
+    agreement_test(tab, weights = invalid.weights),
     "custom 'weights'"
   )
-  expect_error(cohen_kappa_test(matrix(0, 2, 2)), "positive total count")
+  expect_error(agreement_test(matrix(0, 2, 2)), "positive total count")
 })

@@ -78,10 +78,10 @@ peff <- matrix(
   nrow = 6,
   byrow = TRUE
 )
-cohen_kappa_test(peff)
-cohen_kappa_test(peff, weights = "quadratic")
-cohen_kappa_test(peff, weights = "quadratic", test_variance = "delta")
-cohen_kappa_test(peff, alternative = "greater")
+agreement_test(peff)
+agreement_test(peff, weights = "quadratic")
+agreement_test(peff, weights = "quadratic", test_variance = "delta")
+agreement_test(peff, alternative = "greater")
 
 }
 \references{
@@ -93,3 +93,4 @@ SAS Institute Inc. (2015). Tests and measures of agreement. In
 \emph{Base SAS 9.4 Procedures Guide: Statistical Procedures, Third Edition}.
 \url{https://support.sas.com/documentation/cdl/en/procstat/67528/HTML/default/procstat_freq_details76.htm}
 }
+\keyword{internal}

@@ -1,12 +1,13 @@
 # Representative diagnostics only; no inference or large Cartesian grids.
-for (file in c("ci", "asymcheck", "indep_test", "rate_1s_ci",
-               "mantelhaen_asymcheck")) source(paste0("R/", file, ".R"))
+for (file in c("ci", "asym_check", "indep_test", "rate_1s_ci")) {
+  source(paste0("R/", file, ".R"))
+}
 cases <- list()
 rows <- function(x) lapply(seq_len(nrow(x)), function(i) unname(x[i, ]))
 add <- function(kind, args) {
   check <- if (kind == "mh") .asymcheck_mh(args$x) else {
     fun <- if (kind == "indep") indep_test else rate_1s_ci
-    do.call(asymcheck, c(list(object = fun), args))
+    do.call(asym_check, c(list(object = fun), args))
   }
   checks <- check$checks
   names(checks) <- gsub("\\.", "_", names(checks))
@@ -43,7 +44,7 @@ add("rate", list(x = 0, method = "exact"))
 add("rate", list(x = 0, method = "log"))
 add("rate", list(x = 0, method = "wald", correct = FALSE))
 add("rate", list(x = 0, method = "wald", correct = TRUE))
-path <- "R/asymcheck.R"
+path <- "R/asym_check.R"
 json <- jsonlite::toJSON(list(source = path,
   source_md5 = unname(tools::md5sum(path)), cases = cases),
   auto_unbox = TRUE, null = "null", na = "null", digits = NA)

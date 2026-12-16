@@ -44,11 +44,12 @@
 #' @examples
 #' tab <- matrix(c(109, 68, 14, 72, 79, 37, 9, 42, 139), nrow = 3,
 #'               byrow = TRUE)
-#' cmh_ll_test(tab, measure = "pearson")
-#' cmh_ll_test(tab, measure = "spearman", alternative = "greater")
+#' assoc_test(tab, measure = "pearson", method = "cmh")
+#' assoc_test(tab, measure = "spearman", method = "cmh",
+#'            alternative = "greater")
 #' ordinal_assoc(tab, measure = "spearman")
 #'
-#' @export
+#' @keywords internal
 cmh_ll_test <- function(
   x,
   measure = c("pearson", "spearman"),

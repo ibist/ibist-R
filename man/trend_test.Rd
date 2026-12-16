@@ -2,13 +2,22 @@
 % Please edit documentation in R/trend_test.R
 \name{trend_test}
 \alias{trend_test}
-\title{Cochran--Armitage Tests for Trend in Proportions}
+\title{Tests for Trend in Proportions}
 \usage{
-trend_test(x, scores = NULL, alternative = "two.sided", exact = FALSE)
+trend_test(
+  x,
+  method = "cochran-armitage",
+  scores = NULL,
+  alternative = "two.sided",
+  exact = FALSE
+)
 }
 \arguments{
 \item{x}{An R-by-2 count table. Rows are ordered groups; the first column
 contains events. Counts and their total must not exceed \code{2^53-1}.}
+
+\item{method}{The trend test to use. Currently, only
+\code{"cochran-armitage"} is supported.}
 
 \item{scores}{Finite strictly increasing scores, one per original row.
 Defaults to row positions, retained when empty rows are removed.}
@@ -25,8 +34,7 @@ An \code{htest} with signed \code{statistic}, its square
   \code{alternative}, \code{method}, and \code{data.name}.
 }
 \description{
-Tests increasing or decreasing event proportions across ordered groups.
-Preserves the defaults and calculations of \code{ca_trend_test()}.
+Tests for a trend in event proportions across ordered groups.
 }
 \details{
 Exact tails include the observed score. The two-sided exact p-value is
@@ -34,11 +42,13 @@ twice the smaller tail, capped at one. Scores may be unequally spaced.
 Both outcome columns and at least two rows must have positive totals.
 The reported signed statistic uses the Cochran--Armitage asymptotic
 variance, even when its p-value is computed conditionally. No estimate or
-confidence interval is manufactured. See \code{ca_trend_test()} for details.
+confidence interval is manufactured. The \code{method} argument allows
+other trend tests to be added through this interface in the future.
 }
 \examples{
 tab <- matrix(c(8, 12, 12, 8, 16, 4), 3, byrow = TRUE)
-trend_test(tab, scores = c(1, 2, 4), alternative = "greater")
+trend_test(tab, method = "cochran-armitage", scores = c(1, 2, 4),
+           alternative = "greater")
 trend_test(matrix(c(2, 0, 1, 1, 0, 2), 3, byrow = TRUE), exact = TRUE)
 }
 \references{
@@ -51,5 +61,5 @@ frequencies. \emph{Biometrics}, 11(3), 375--386.
 \doi{10.2307/3001775}
 }
 \seealso{
-\code{\link{ca_trend_test}}, \code{\link{assoc_test}}
+\code{\link{assoc_test}}
 }

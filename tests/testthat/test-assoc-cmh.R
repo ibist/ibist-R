@@ -8,7 +8,7 @@ test_that("CMH test matches the Pearson-score correlation formula", {
       c("Low", "Moderate", "High")
     )
   )
-  result <- cmh_ll_test(wdbc)
+  result <- assoc_test(wdbc, method = "cmh")
   pearson <- ordinal_assoc(wdbc, measure = "pearson")$estimate
 
   expect_s3_class(result, "htest")
@@ -31,7 +31,7 @@ test_that("CMH test matches the Pearson-score correlation formula", {
 
 test_that("CMH Spearman test uses marginal midranks", {
   tab <- matrix(c(4, 1, 2, 5, 1, 3), nrow = 2, byrow = TRUE)
-  result <- cmh_ll_test(tab, measure = "spearman")
+  result <- assoc_test(tab, measure = "spearman", method = "cmh")
   cell <- which(tab > 0, arr.ind = TRUE)
   row.values <- unlist(Map(rep, cell[, "row"], tab[cell]))
   col.values <- unlist(Map(rep, cell[, "col"], tab[cell]))
@@ -50,8 +50,9 @@ test_that("CMH Spearman test uses marginal midranks", {
 
 test_that("CMH test supports custom Pearson scores and one-sided alternatives", {
   tab <- matrix(c(10, 1, 2, 8), nrow = 2, byrow = TRUE)
-  result <- cmh_ll_test(
+  result <- assoc_test(
     tab,
+    method = "cmh",
     row_scores = c(0, 10),
     col_scores = c(1, 3),
     alternative = "greater"
@@ -69,11 +70,11 @@ test_that("CMH test supports custom Pearson scores and one-sided alternatives", 
 test_that("CMH test validates table and score inputs", {
   tab <- matrix(c(4, 1, 2, 5), nrow = 2)
 
-  expect_error(cmh_ll_test(matrix(c(1, -1, 3, 4), nrow = 2)),
+  expect_error(assoc_test(matrix(c(1, -1, 3, 4), nrow = 2), method = "cmh"),
                "non-negative integer counts")
-  expect_error(cmh_ll_test(tab, row_scores = 1:2),
+  expect_error(assoc_test(tab, method = "cmh", row_scores = 1:2),
                "must be supplied together")
-  expect_error(cmh_ll_test(tab, measure = "spearman", row_scores = 1:2,
-                           col_scores = 1:2),
-               "cannot be supplied for Spearman")
+  expect_error(assoc_test(tab, method = "cmh", measure = "spearman",
+                          row_scores = 1:2, col_scores = 1:2),
+               "Pearson measure request")
 })

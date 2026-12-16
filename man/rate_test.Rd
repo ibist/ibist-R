@@ -11,7 +11,7 @@ rate_test(
   alternative = c("two.sided", "less", "greater"),
   conf_level = 0.95,
   correct = TRUE,
-  asymcheck = FALSE
+  asym_check = FALSE
 )
 }
 \arguments{
@@ -39,11 +39,11 @@ the count scale. For one-sample tests, a \eqn{\pm 0.5} correction is applied
 to \eqn{x} in the direction determined by \code{alternative}. For
 \code{"two.sided"}, the correction uses the sign of \eqn{x-\mu_0}.}
 
-\item{asymcheck}{Logical. Attach the book's test-approximation checks under
-\code{diagnostics}; default \code{FALSE}. See \code{\link{asymcheck}}.}
+\item{asym_check}{Logical. Attach the book's test-approximation checks under
+\code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.}
 }
 \value{
-Original counts and settings are retained for \code{asymcheck(result)}.
+Original counts and settings are retained for \code{asym_check(result)}.
 Diagnostics check the test's null-distribution approximation, not the
 accompanying confidence interval, and do not change inference.
 

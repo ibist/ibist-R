@@ -1,7 +1,7 @@
 # GLM goodness-of-fit specification and validation
 
-`glm_gof(fit, method="pearson", g=10, asymcheck=FALSE)` and Python's
-`glm_gof(fit, method="pearson", g=10, asymcheck=False)` take the fitted
+`glm_gof(fit, method="pearson", g=10, asym_check=FALSE)` and Python's
+`glm_gof(fit, method="pearson", g=10, asym_check=False)` take the fitted
 model first. One method returns htest/TestResult. Multiple methods return
 an ordered collection, preserving repetitions, with unadjusted p-values.
 

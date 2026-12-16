@@ -1,5 +1,5 @@
 # Run from ibist-R. Python also validates independent test formulas.
-for (file in c("asymcheck", "indep_test", "nominal_assoc", "ordinal_assoc",
+for (file in c("asym_check", "indep_test", "nominal_assoc", "ordinal_assoc",
                "cmh_ll_test",
                "assoc_test")) source(paste0("R/", file, ".R"))
 examples <- list(

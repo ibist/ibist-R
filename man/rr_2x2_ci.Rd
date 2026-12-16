@@ -11,7 +11,7 @@ rr_2x2_ci(
   alternative = NULL,
   tol = 1e-08,
   side = NULL,
-  asymcheck = FALSE
+  asym_check = FALSE
 )
 }
 \arguments{
@@ -33,15 +33,15 @@ Conflicting \code{side} and \code{alternative} values are errors.}
 \code{"lower"}, or \code{"upper"}. An omitted (\code{NULL}) value
 selects two-sided limits. One-sided bounds use the full error probability.}
 
-\item{asymcheck}{Logical. Attach the book's approximation checks under
-\code{diagnostics}; default \code{FALSE}. See \code{\link{asymcheck}}.}
+\item{asym_check}{Logical. Attach the book's approximation checks under
+\code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.}
 }
 \value{
 An \code{ibist_ci} object containing the observed named
   \code{estimate}, a \code{conf.int} matrix with one row per method,
   \code{conf_level}, \code{method}, \code{side}, and the two
   \code{sample.proportions}.
-  Original counts and settings are retained for \code{asymcheck(result)}.
+  Original counts and settings are retained for \code{asym_check(result)}.
   Both approximate methods check \eqn{n_i\hat\pi_i(1-\hat\pi_i)\ge5}
   in each original sample, as in the book's Chapter 15. This guideline
   does not guarantee coverage. Diagnostics do not change the intervals.

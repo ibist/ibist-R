@@ -5,7 +5,7 @@ translating them between R and Python.
 
 ## Mistakes made
 
-I implemented approximation checks before establishing what `asymcheck()`
+I implemented approximation checks before establishing what `asym_check()`
 was intended to assess. I treated positive degrees of freedom, positive
 standardizing variance, and estimable score terms as evidence of adequate
 asymptotic approximation. Those establish computability, not calibration.

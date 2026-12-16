@@ -68,12 +68,12 @@
 #'   nrow = 6,
 #'   byrow = TRUE
 #' )
-#' cohen_kappa_test(peff)
-#' cohen_kappa_test(peff, weights = "quadratic")
-#' cohen_kappa_test(peff, weights = "quadratic", test_variance = "delta")
-#' cohen_kappa_test(peff, alternative = "greater")
+#' agreement_test(peff)
+#' agreement_test(peff, weights = "quadratic")
+#' agreement_test(peff, weights = "quadratic", test_variance = "delta")
+#' agreement_test(peff, alternative = "greater")
 #'
-#' @export
+#' @keywords internal
 cohen_kappa_test <- function(
   x,
   weights = "unweighted",

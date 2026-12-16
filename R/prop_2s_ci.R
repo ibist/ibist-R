@@ -21,8 +21,8 @@
 #' @param nuisance_tol Positive absolute probability tolerance for the
 #'   Chan--Zhang nuisance maximization. Unresolved probabilities within this
 #'   tolerance are treated as acceptance, giving conservative endpoints.
-#' @param asymcheck Logical. Attach the book's approximation checks under
-#'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asymcheck}}.
+#' @param asym_check Logical. Attach the book's approximation checks under
+#'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.
 #'
 #' @details
 #' Newcombe's hybrid interval combines separate Wilson bounds using the
@@ -83,7 +83,7 @@
 #' @return An \code{ibist_ci} object with the observed named \code{estimate},
 #'   a \code{conf.int} matrix with one row per method, \code{conf_level},
 #'   \code{method}, \code{side}, and the two \code{sample.proportions}.
-#'   Original counts and settings are retained for \code{asymcheck(result)}.
+#'   Original counts and settings are retained for \code{asym_check(result)}.
 #'   Diagnostics do not change intervals or select a different method.
 #' @references
 #' Agresti, A., and Caffo, B. (2000). Simple and effective confidence intervals
@@ -127,9 +127,9 @@ prop_2s_ci <- function(
   method = c("newcombe", "wald", "miettinen-nurminen", "mee",
              "agresti-caffo", "brown-li", "chan-zhang"),
   correct = FALSE, alternative = NULL,
-  tol = 1e-8, nuisance_tol = 1e-10, side = NULL, asymcheck = FALSE
+  tol = 1e-8, nuisance_tol = 1e-10, side = NULL, asym_check = FALSE
 ) {
-  validate_ci_flag(asymcheck, "asymcheck")
+  validate_ci_flag(asym_check, "asym_check")
   counts <- independent_binomial_counts(x, n)
   orientation <- resolve_ci_side(side, alternative)
   alternative <- orientation$alternative
@@ -201,8 +201,8 @@ prop_2s_ci <- function(
   context <- list(family = "p2", x = counts$x, n = counts$n, method = methods,
     conf_level = conf_level, correct = correct, tol = tol,
     nuisance_tol = nuisance_tol, side = orientation$side, alternative = NULL)
-  attr(result, "asymcheck.context") <- context
-  if (asymcheck) result$diagnostics <- .asymcheck_book_ci(context)
+  attr(result, "asym_check.context") <- context
+  if (asym_check) result$diagnostics <- .asymcheck_book_ci(context)
   result
 }
 

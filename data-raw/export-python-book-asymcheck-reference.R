@@ -1,5 +1,5 @@
 # Book examples and threshold boundaries; no inference is run.
-files <- paste0("R/", c("ci", "asymcheck", "asymcheck_book", "prop_1s_ci",
+files <- paste0("R/", c("ci", "asym_check", "asymcheck_book", "prop_1s_ci",
   "prop_2s_ci", "rr_2x2_ci", "or_2x2_ci", "rate_1s_ci", "rate_2s_ci",
   "rate_test", "indep_test"), ".R")
 for (file in files) source(file)
@@ -15,7 +15,7 @@ add <- function(kind, args) {
   fun <- get(switch(kind, p1 = "prop_1s_ci", p2 = "prop_2s_ci",
     rr = "rr_2x2_ci", or = "or_2x2_ci", rate1 = "rate_1s_ci",
     rate2 = "rate_2s_ci", `rate-test` = "rate_test"))
-  check <- do.call(asymcheck, c(list(object = fun), args))
+  check <- do.call(asym_check, c(list(object = fun), args))
   for (name in intersect(c("input", "sample"), names(check$checks))) {
     check$checks[[name]] <- check$checks[[name]] - 1L
   }

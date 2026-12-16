@@ -79,7 +79,7 @@ One measure returns an \code{htest} with an estimate, zero null,
 }
 \description{
 Tests zero association using one or more named measures and a common
-inference method. Existing measure and test functions remain available.
+inference method.
 }
 \details{
 \code{method = "pearson"} supports only the three nominal measures.
@@ -95,8 +95,8 @@ test statistic; Pearson and Spearman use their own null variances.
 Two-sided intervals are untruncated; one-sided finite bounds are restricted
 to [-1, 1]. Intervals use estimation variances and need not invert tests.
 
-\code{method = "cmh"} supports Pearson and Spearman only. It uses
-\code{cmh_ll_test()}, with signed statistic \eqn{Z=r\sqrt{n-1}} and
+\code{method = "cmh"} supports Pearson and Spearman only. It uses the
+CMH linear-by-linear statistic, with signed statistic \eqn{Z=r\sqrt{n-1}} and
 \code{chisq = Z^2}. This is different from multinomial inference for the
 same coefficient. No CMH confidence interval is supplied. Ordinal methods
 drop empty margins; see the underlying functions for score definitions.
@@ -130,5 +130,5 @@ The FREQ Procedure, Chi-Square Tests and Statistics; Measures of Association.
 }
 \seealso{
 \code{\link{nominal_assoc}}, \code{\link{ordinal_assoc}},
-  \code{\link{indep_test}}, \code{\link{cmh_ll_test}}
+  \code{\link{indep_test}}
 }

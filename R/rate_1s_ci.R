@@ -70,8 +70,8 @@
 #' When \code{correct = TRUE}, continuity correction is applied on the count
 #' scale for methods that support it.
 #' 
-#' @param asymcheck Logical; attach shared approximation diagnostics in
-#'   \code{diagnostics}, default \code{FALSE}. See \code{\link{asymcheck}}.
+#' @param asym_check Logical; attach shared approximation diagnostics in
+#'   \code{diagnostics}, default \code{FALSE}. See \code{\link{asym_check}}.
 #' @return An object of class \code{"ibist_ci"} containing the common estimate
 #'   and a confidence-limit matrix with one row per method. The retained
 #'   \code{inputs} data frame and \code{correct} permit later post-checks.
@@ -94,9 +94,9 @@ rate_1s_ci <- function(
   conf_level = 0.95,
   method = c("exact", "score", "wh", "wald", "log"),
   correct = TRUE,
-  side = NULL, alternative = NULL, ..., asymcheck = FALSE
+  side = NULL, alternative = NULL, ..., asym_check = FALSE
 ) {
-  .asymcheck_flag(asymcheck, "asymcheck")
+  .asymcheck_flag(asym_check, "asym_check")
   orientation <- resolve_ci_side(side, alternative)
   side <- orientation$side
 
@@ -143,7 +143,7 @@ rate_1s_ci <- function(
   )
   result$inputs <- data.frame(x = x, exposure = exposure)
   result$correct <- correct
-  if (asymcheck) result$diagnostics <- .asymcheck_rate(list(
+  if (asym_check) result$diagnostics <- .asymcheck_rate(list(
     x = x, exposure = exposure, method = methods, conf_level = conf_level,
     correct = correct, side = side, alternative = NULL))
   result

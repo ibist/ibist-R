@@ -31,17 +31,17 @@ test_that("Pearson and deviance match independent native statistics", {
 test_that("pre and post diagnostics agree and pre-checks do not run tests", {
   d <- data.frame(x = 1:6, y = c(1, 3, 4, 2, 5, 7), n = rep(50, 6))
   fit <- glm(cbind(y, n-y) ~ x, d, family = binomial())
-  result <- glm_gof(fit, "stukel", asymcheck = TRUE)
+  result <- glm_gof(fit, "stukel", asym_check = TRUE)
   expect_equal(unname(result$parameter), 1)
-  expect_equal(result$diagnostics, asymcheck(result))
-  expect_equal(result$diagnostics, asymcheck(glm_gof, fit, method = "stukel"))
+  expect_equal(result$diagnostics, asym_check(result))
+  expect_equal(result$diagnostics, asym_check(glm_gof, fit, method = "stukel"))
   repeated <- glm_gof(fit, c("stukel", "stukel"))
   expect_equal(repeated[[1]], repeated[[2]])
-  expect_equal(asymcheck(repeated),
-                 asymcheck(glm_gof, fit, method = c("stukel", "stukel")))
+  expect_equal(asym_check(repeated),
+                 asym_check(glm_gof, fit, method = c("stukel", "stukel")))
   local_mocked_bindings(.glm_gof_stat = function(...) stop("test ran"))
-  expect_s3_class(asymcheck(glm_gof, fit, method = "stukel"),
-                   "ibist_asymcheck")
+  expect_s3_class(asym_check(glm_gof, fit, method = "stukel"),
+                   "ibist_asym_check")
 })
 
 test_that("offsets, aliasing, and response encodings are preserved", {
@@ -63,7 +63,7 @@ test_that("unsupported families and singular tests fail clearly", {
   expect_error(glm_gof(fit, "osius-rojek"), "variance")
   expect_error(glm_gof(fit, "stukel"), "degrees of freedom")
   expect_error(glm_gof(fit, "hosmer-lemeshow"), "degrees of freedom")
-  check <- asymcheck(glm_gof, fit, method = "osius-rojek")
+  check <- asym_check(glm_gof, fit, method = "osius-rojek")
   expect_true(is.na(check$condition.met))
   expect_false(check$details$computability$ok)
   expect_error(glm_gof(glm(y ~ x, data = d)), "dispersion one")
@@ -95,7 +95,7 @@ test_that("quantile grouping matches expanded type-7 groups with ties", {
   expected <- rowsum(cbind(observed = expanded$y, expected = p, n = 1),
                       group)
   result <- suppressWarnings(glm_gof(fit, "hosmer-lemeshow",
-    grouping = "quantile", asymcheck = TRUE))
+    grouping = "quantile", asym_check = TRUE))
   expect_equal(unname(as.matrix(result$groups)), unname(expected))
   expect_equal(nrow(result$groups), length(unique(group)))
   expect_equal(result$groups$n, as.numeric(table(droplevels(group))))
@@ -113,8 +113,8 @@ test_that("quantile grouping matches expanded type-7 groups with ties", {
   expect_equal(unname(weighted$statistic), statistic, tolerance = 1e-6)
   expect_identical(result$grouping, "quantile")
   expect_identical(result$diagnostics$details$grouping, "quantile")
-  expect_equal(asymcheck(glm_gof, fit, method = "hosmer-lemeshow",
-                         grouping = "quantile"), asymcheck(result))
+  expect_equal(asym_check(glm_gof, fit, method = "hosmer-lemeshow",
+                         grouping = "quantile"), asym_check(result))
 })
 
 test_that("grouping validates and constant quantiles are uncomputable", {
@@ -122,10 +122,10 @@ test_that("grouping validates and constant quantiles are uncomputable", {
   fit <- glm(cbind(y, n-y) ~ x, d, family = binomial())
   expect_error(glm_gof(fit, grouping = "unknown"), "grouping")
   expect_error(glm_gof(fit, grouping = NA_character_), "grouping")
-  expect_error(asymcheck(glm_gof, fit, grouping = "quantile"),
+  expect_error(asym_check(glm_gof, fit, grouping = "quantile"),
                  "only to Hosmer-Lemeshow")
   flat <- glm(cbind(y, n-y) ~ 1, d, family = binomial())
-  check <- asymcheck(glm_gof, flat, method = "hosmer-lemeshow",
+  check <- asym_check(glm_gof, flat, method = "hosmer-lemeshow",
                       grouping = "quantile")
   expect_equal(check$details$actual.groups, 1L)
   expect_false(check$details$computability$ok)

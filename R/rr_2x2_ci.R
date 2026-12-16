@@ -15,8 +15,8 @@
 #' @param conf_level Confidence level, between 0 and 1.
 #' @param method One or more of \code{"koopman"} (default) or \code{"katz"}.
 #' @param tol Positive numerical tolerance for score inversion.
-#' @param asymcheck Logical. Attach the book's approximation checks under
-#'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asymcheck}}.
+#' @param asym_check Logical. Attach the book's approximation checks under
+#'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.
 #'
 #' @details
 #' Katz's method constructs a Wald interval for the log risk ratio, using
@@ -41,7 +41,7 @@
 #'   \code{estimate}, a \code{conf.int} matrix with one row per method,
 #'   \code{conf_level}, \code{method}, \code{side}, and the two
 #'   \code{sample.proportions}.
-#'   Original counts and settings are retained for \code{asymcheck(result)}.
+#'   Original counts and settings are retained for \code{asym_check(result)}.
 #'   Both approximate methods check \eqn{n_i\hat\pi_i(1-\hat\pi_i)\ge5}
 #'   in each original sample, as in the book's Chapter 15. This guideline
 #'   does not guarantee coverage. Diagnostics do not change the intervals.
@@ -60,9 +60,9 @@
 #' @export
 rr_2x2_ci <- function(
   x, conf_level = 0.95, method = c("koopman", "katz"),
-  alternative = NULL, tol = 1e-8, side = NULL, asymcheck = FALSE
+  alternative = NULL, tol = 1e-8, side = NULL, asym_check = FALSE
 ) {
-  validate_ci_flag(asymcheck, "asymcheck")
+  validate_ci_flag(asym_check, "asym_check")
   if (!is.matrix(x) && !inherits(x, "table")) {
     stop("'x' must be a 2 x 2 table of non-negative integer counts.")
   }
@@ -102,8 +102,8 @@ rr_2x2_ci <- function(
   context <- list(family = "rr", x = cbind(counts$x, counts$n-counts$x),
     method = methods, conf_level = conf_level, tol = tol,
     side = orientation$side, alternative = NULL)
-  attr(result, "asymcheck.context") <- context
-  if (asymcheck) result$diagnostics <- .asymcheck_book_ci(context)
+  attr(result, "asym_check.context") <- context
+  if (asym_check) result$diagnostics <- .asymcheck_book_ci(context)
   result
 }
 

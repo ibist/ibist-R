@@ -3,12 +3,12 @@ test_that("kappa interval directions use the estimation variance", {
   for (level in c(0.4, 0.8, 0.95, 0.99)) {
     for (variance in c("fce", "delta")) {
       for (weights in c("unweighted", "linear", "quadratic")) {
-        two <- cohen_kappa_test(tab, weights = weights, conf_level = level,
+        two <- agreement_test(tab, weights = weights, conf_level = level,
                                 test_variance = variance)
-        greater <- cohen_kappa_test(tab, weights = weights, conf_level = level,
+        greater <- agreement_test(tab, weights = weights, conf_level = level,
                                     alternative = "greater",
                                     test_variance = variance)
-        less <- cohen_kappa_test(tab, weights = weights, conf_level = level,
+        less <- agreement_test(tab, weights = weights, conf_level = level,
                                  alternative = "less", test_variance = variance)
         estimate <- unname(two$estimate)
         half <- qnorm(level) * two$std.error

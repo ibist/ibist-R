@@ -1,7 +1,7 @@
 test_that("trend_test preserves the existing interface and results", {
   tab <- matrix(c(2, 0, 1, 1, 0, 2), 3, byrow = TRUE)
   for (exact in c(FALSE, TRUE)) {
-    expect_warning(old <- ca_trend_test(tab, exact = exact), NA)
+    expect_warning(old <- ibist:::ca_trend_test(tab, exact = exact), NA)
     expect_warning(new <- trend_test(tab, exact = exact), NA)
     expect_identical(old, new)
   }

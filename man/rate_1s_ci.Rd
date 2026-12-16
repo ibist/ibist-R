@@ -13,7 +13,7 @@ rate_1s_ci(
   side = NULL,
   alternative = NULL,
   ...,
-  asymcheck = FALSE
+  asym_check = FALSE
 )
 }
 \arguments{
@@ -45,8 +45,8 @@ Conflicting \code{side} and \code{alternative} values are errors.}
 
 \item{...}{Reserved for future extensions.}
 
-\item{asymcheck}{Logical; attach shared approximation diagnostics in
-\code{diagnostics}, default \code{FALSE}. See \code{\link{asymcheck}}.}
+\item{asym_check}{Logical; attach shared approximation diagnostics in
+\code{diagnostics}, default \code{FALSE}. See \code{\link{asym_check}}.}
 }
 \value{
 An object of class \code{"ibist_ci"} containing the common estimate

@@ -86,11 +86,12 @@ test_that("CMH inference uses score correlation and has no invented interval", {
   }
   scored <- assoc_test(tab, c("pearson", "spearman"), method = "cmh",
                        row_scores = c(1, 2, 10), col_scores = c(2, 3, 9))
-  old <- cmh_ll_test(tab, row_scores = c(1, 2, 10),
-                     col_scores = c(2, 3, 9))
+  old <- assoc_test(tab, method = "cmh", row_scores = c(1, 2, 10),
+                    col_scores = c(2, 3, 9))
   expect_equal(scored[[1]]$statistic, old$statistic)
   expect_equal(scored[[2]]$statistic,
-               cmh_ll_test(tab, measure = "spearman")$statistic)
+               assoc_test(tab, measure = "spearman", method = "cmh")$
+                 statistic)
   expect_length(attr(scored, "shared.tests"), 0)
 })
 

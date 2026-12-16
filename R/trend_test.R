@@ -1,10 +1,11 @@
-#' Cochran--Armitage Tests for Trend in Proportions
+#' Tests for Trend in Proportions
 #'
-#' Tests increasing or decreasing event proportions across ordered groups.
-#' Preserves the defaults and calculations of \code{ca_trend_test()}.
+#' Tests for a trend in event proportions across ordered groups.
 #'
 #' @param x An R-by-2 count table. Rows are ordered groups; the first column
 #'   contains events. Counts and their total must not exceed \code{2^53-1}.
+#' @param method The trend test to use. Currently, only
+#'   \code{"cochran-armitage"} is supported.
 #' @param scores Finite strictly increasing scores, one per original row.
 #'   Defaults to row positions, retained when empty rows are removed.
 #' @param alternative \code{"two.sided"} (default), \code{"greater"}
@@ -18,7 +19,8 @@
 #' Both outcome columns and at least two rows must have positive totals.
 #' The reported signed statistic uses the Cochran--Armitage asymptotic
 #' variance, even when its p-value is computed conditionally. No estimate or
-#' confidence interval is manufactured. See \code{ca_trend_test()} for details.
+#' confidence interval is manufactured. The \code{method} argument allows
+#' other trend tests to be added through this interface in the future.
 #'
 #' @return An \code{htest} with signed \code{statistic}, its square
 #'   \code{chisq}, \code{score.statistic}, \code{p.value},
@@ -33,20 +35,25 @@
 #' frequencies. \emph{Biometrics}, 11(3), 375--386.
 #' \doi{10.2307/3001775}
 #'
-#' @seealso \code{\link{ca_trend_test}}, \code{\link{assoc_test}}
+#' @seealso \code{\link{assoc_test}}
 #' @examples
 #' tab <- matrix(c(8, 12, 12, 8, 16, 4), 3, byrow = TRUE)
-#' trend_test(tab, scores = c(1, 2, 4), alternative = "greater")
+#' trend_test(tab, method = "cochran-armitage", scores = c(1, 2, 4),
+#'            alternative = "greater")
 #' trend_test(matrix(c(2, 0, 1, 1, 0, 2), 3, byrow = TRUE), exact = TRUE)
 #' @export
-trend_test <- function(x, scores = NULL, alternative = "two.sided",
-                       exact = FALSE) {
+trend_test <- function(x, method = "cochran-armitage", scores = NULL,
+                       alternative = "two.sided", exact = FALSE) {
+  method <- match.arg(method, "cochran-armitage")
   tab <- as.matrix(x)
   if (is.numeric(tab) && all(is.finite(tab)) &&
       (any(tab > 2^53 - 1) || sum(tab) > 2^53 - 1)) {
     stop("Counts and their total must not exceed 2^53 - 1.")
   }
-  out <- ca_trend_test(x, scores, alternative, exact)
+  out <- switch(
+    method,
+    "cochran-armitage" = ca_trend_test(x, scores, alternative, exact)
+  )
   out$data.name <- paste(deparse(substitute(x)), collapse = "\n")
   out
 }

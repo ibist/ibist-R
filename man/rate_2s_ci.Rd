@@ -12,7 +12,7 @@ rate_2s_ci(
   side = NULL,
   alternative = NULL,
   ...,
-  asymcheck = FALSE
+  asym_check = FALSE
 )
 }
 \arguments{
@@ -39,8 +39,8 @@ Conflicting \code{side} and \code{alternative} values are errors.}
 
 \item{...}{Reserved for future extensions.}
 
-\item{asymcheck}{Logical. Attach the book's approximation checks under
-\code{diagnostics}; default \code{FALSE}. See \code{\link{asymcheck}}.}
+\item{asym_check}{Logical. Attach the book's approximation checks under
+\code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.}
 }
 \value{
 An object of class \code{"ibist_ci"} containing the rate estimates

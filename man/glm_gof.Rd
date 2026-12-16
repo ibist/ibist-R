@@ -10,7 +10,7 @@ glm_gof(
   fit,
   method = "pearson",
   g = 10,
-  asymcheck = FALSE,
+  asym_check = FALSE,
   grouping = "target"
 )
 
@@ -33,10 +33,10 @@ Order and repetitions are retained; p-values are unadjusted.}
 Tied fitted probabilities are kept together; actual groups can be fewer.
 SAS grouping identifies ties at 14 significant digits for stability.}
 
-\item{asymcheck}{Logical; attach approximation diagnostics under
+\item{asym_check}{Logical; attach approximation diagnostics under
 \code{diagnostics}. Default \code{FALSE}. Standalone checks are also
-available through \code{asymcheck(glm_gof, fit = fit, ...)} and
-\code{asymcheck(result)} without computing a test in the pre-check.}
+available through \code{asym_check(glm_gof, fit = fit, ...)} and
+\code{asym_check(result)} without computing a test in the pre-check.}
 
 \item{grouping}{Hosmer-Lemeshow grouping rule, \code{"target"} (default)
 or \code{"quantile"}. Quantile grouping uses type-7 sample quantiles,
@@ -52,7 +52,7 @@ One method returns an htest with statistic, parameter (df), p.value,
   \code{ibist_glm_gof_tests} list of these objects, with a combined summary.
   Hosmer-Lemeshow results also retain \code{grouping} and print its rule.
   Inputs needed for diagnostic post-checks are retained independently of
-  the asymcheck option. No model fit is stored in the result.
+  the asym_check option. No model fit is stored in the result.
 }
 \description{
 Tests binomial and Poisson GLMs using methods appropriate to their family
@@ -132,7 +132,7 @@ The former logistic goodness-of-fit interface is included here.
 d <- data.frame(age = seq(25, 75, 10), y = c(0, 0, 0, 7, 6, 17),
                 n = c(14, 20, 19, 18, 12, 17))
 fit <- glm(cbind(y, n-y) ~ age, data = d, family = binomial())
-glm_gof(fit, method = c("pearson", "deviance"), asymcheck = TRUE)
+glm_gof(fit, method = c("pearson", "deviance"), asym_check = TRUE)
 }
 \references{
 SAS Institute. SAS/STAT User's Guide, LOGISTIC Procedure,
@@ -154,5 +154,5 @@ SAS Institute. SAS/STAT User's Guide, LOGISTIC Procedure,
   and Chapter 23, Goodness of Fit (Poisson expected-count guidance).
 }
 \seealso{
-\code{\link{asymcheck}}
+\code{\link{asym_check}}
 }

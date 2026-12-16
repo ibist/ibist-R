@@ -7,11 +7,12 @@
 #' @param x A list of 2 x 2 tables, or a 2 x 2 x K array of non-negative
 #'   integer counts. Rows are the two groups and columns are the two outcome
 #'   categories.
-#' @param theta The null common odds ratio.
+#' @param common_value The null common odds ratio.
 #' @param side Interval form: \code{"two.sided"} (default),
 #'   \code{"lower"}, or \code{"upper"}. An omitted (\code{NULL}) value
 #'   selects two-sided limits. One-sided bounds use the full error probability.
-#' @param alternative For \code{or_common_test()}, the alternative hypothesis:
+#' @param alternative For \code{or_common_value_test()}, the alternative
+#'   hypothesis:
 #'   \code{"two.sided"}, \code{"greater"}, or \code{"less"}.
 #'   For \code{or_common_ci()}, a compatibility alias: \code{"greater"}
 #'   selects a lower bound and \code{"less"} an upper bound. Conflicting
@@ -70,7 +71,8 @@
 #' procedures. The homogeneity tests assess equality of stratum-specific
 #' odds ratios without specifying their common value.
 #'
-#' @return \code{or_common_test()} returns an object of class \code{"htest"}.
+#' @return \code{or_common_value_test()} returns an object of class
+#'   \code{"htest"}.
 #'   \code{or_common_ci()} returns an object of class \code{"ibist_ci"}.
 #'   \code{or_homogeneity_test()} returns an object of class \code{"htest"}.
 #'   For the homogeneity test, \code{statistic} is the total upper-left count
@@ -115,7 +117,7 @@
 #'   matrix(c(7, 3, 2, 8), nrow = 2, byrow = TRUE),
 #'   matrix(c(4, 6, 1, 9), nrow = 2, byrow = TRUE)
 #' )
-#' or_common_test(tabs)
+#' or_common_value_test(tabs)
 #' or_common_ci(tabs)
 #' or_homogeneity_test(tabs)
 #' or_homogeneity_test(tabs, method = "breslow-day")
@@ -127,14 +129,13 @@ NULL
 
 #' @rdname or_common
 #' @export
-or_common_test <- function(
+or_common_value_test <- function(
   x,
-  theta = 1,
-  alternative = c("two.sided", "greater", "less"),
-  ...
+  common_value = 1,
+  alternative = c("two.sided", "greater", "less")
 ) {
   tables <- validate_stratified_tables(x)
-  theta <- validate_theta(theta)
+  theta <- validate_theta(common_value)
   alternative <- match.arg(alternative)
   observed <- sum(vapply(
     tables, function(tab) tab[1L, 1L], numeric(1)
@@ -331,7 +332,7 @@ validate_theta <- function(theta) {
   invalid <- !is.numeric(theta) || length(theta) != 1L ||
     !is.finite(theta) || theta <= 0
   if (invalid) {
-    stop("'theta' must be a single finite positive number.")
+    stop("'common_value' must be a single finite positive number.")
   }
   theta
 }

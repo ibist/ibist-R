@@ -16,8 +16,8 @@
 #' @param midp Logical; should the conditional exact method be modified using
 #'   mid-p probabilities? The default is \code{FALSE}.
 #' @param ... Reserved for future extensions.
-#' @param asymcheck Logical. Attach the book's approximation checks under
-#'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asymcheck}}.
+#' @param asym_check Logical. Attach the book's approximation checks under
+#'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.
 #'
 #' @details
 #' One-sided BP bounds invert the ordered conditional tail, as for Cornfield.
@@ -41,7 +41,7 @@
 #'
 #' @return An object of class \code{"ibist_ci"} containing the common estimate
 #'   and a confidence-limit matrix with one row per method.
-#'   Original counts and settings are retained for \code{asymcheck(result)}.
+#'   Original counts and settings are retained for \code{asym_check(result)}.
 #'   Wald and Gart check \eqn{n_i\hat\pi_i(1-\hat\pi_i)\ge5} in each
 #'   original sample, following the book's Chapter 15; Gart's pseudo-counts
 #'   do not enter this check. Conditional exact and mid-p intervals need no
@@ -83,10 +83,10 @@ or_2x2_ci <- function(
   conf_level = 0.95,
   method = c("wald", "gart", "cornfield", "bp"),
   midp = FALSE,
-  side = NULL, alternative = NULL, ..., asymcheck = FALSE
+  side = NULL, alternative = NULL, ..., asym_check = FALSE
 ) {
-  if (!is.logical(asymcheck) || length(asymcheck) != 1L || is.na(asymcheck)) {
-    stop("'asymcheck' must be TRUE or FALSE.")
+  if (!is.logical(asym_check) || length(asym_check) != 1L || is.na(asym_check)) {
+    stop("'asym_check' must be TRUE or FALSE.")
   }
   side <- resolve_ci_side(side, alternative)$side
   tab <- validate_2x2_table(x)
@@ -144,8 +144,8 @@ or_2x2_ci <- function(
     conf_level = conf_level, midp = midp, side = side, alternative = NULL)
   options <- list(...)
   if ("tol" %in% names(options)) context["tol"] <- options["tol"]
-  attr(result, "asymcheck.context") <- context
-  if (asymcheck) result$diagnostics <- .asymcheck_book_ci(context)
+  attr(result, "asym_check.context") <- context
+  if (asym_check) result$diagnostics <- .asymcheck_book_ci(context)
   result
 }
 

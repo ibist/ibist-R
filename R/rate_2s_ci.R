@@ -20,8 +20,8 @@
 #'     \item \code{"exact"}: Transformed exact Clopper-Pearson interval
 #'   }
 #' @param ... Reserved for future extensions.
-#' @param asymcheck Logical. Attach the book's approximation checks under
-#'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asymcheck}}.
+#' @param asym_check Logical. Attach the book's approximation checks under
+#'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.
 #'
 #' @details
 #' For two independent Poisson variables
@@ -76,9 +76,9 @@ rate_2s_ci <- function(
   exposure = c(1.0, 1.0),
   conf_level = 0.95,
   method = c("log", "score", "exact"),
-  side = NULL, alternative = NULL, ..., asymcheck = FALSE
+  side = NULL, alternative = NULL, ..., asym_check = FALSE
 ) {
-  .asymcheck_flag(asymcheck, "asymcheck")
+  .asymcheck_flag(asym_check, "asym_check")
   orientation <- resolve_ci_side(side, alternative)
   side <- orientation$side
   if (length(x) != 2L || any(!is.finite(x)) ||
@@ -133,8 +133,8 @@ rate_2s_ci <- function(
   )
   context <- list(family = "rate2", x = x, exposure = exposure,
     method = methods, conf_level = conf_level, side = side, alternative = NULL)
-  attr(result, "asymcheck.context") <- context
-  if (asymcheck) result$diagnostics <- .asymcheck_book_ci(context)
+  attr(result, "asym_check.context") <- context
+  if (asym_check) result$diagnostics <- .asymcheck_book_ci(context)
   result
 }
 

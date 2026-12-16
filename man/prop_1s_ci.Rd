@@ -14,7 +14,7 @@ prop_1s_ci(
   alternative = NULL,
   tol = 1e-08,
   side = NULL,
-  asymcheck = FALSE
+  asym_check = FALSE
 )
 }
 \arguments{
@@ -44,8 +44,8 @@ Conflicting \code{side} and \code{alternative} values are errors.}
 \code{"lower"}, or \code{"upper"}. An omitted (\code{NULL}) value
 selects two-sided limits. One-sided bounds use the full error probability.}
 
-\item{asymcheck}{Logical. Attach the book's approximation checks under
-\code{diagnostics}; default \code{FALSE}. See \code{\link{asymcheck}}.}
+\item{asym_check}{Logical. Attach the book's approximation checks under
+\code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.}
 }
 \value{
 An \code{ibist_ci} object with named \code{estimate}, a
@@ -53,7 +53,7 @@ An \code{ibist_ci} object with named \code{estimate}, a
   \code{conf_level}, \code{method}, and \code{side}. For vector
   inputs, rows are ordered by input and then method; \code{inputs} records
   the input index, count, and sample size corresponding to each row.
-  Original counts and settings are retained for \code{asymcheck(result)}.
+  Original counts and settings are retained for \code{asym_check(result)}.
   Diagnostics do not change intervals or select a different method.
 }
 \description{

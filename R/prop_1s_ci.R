@@ -20,8 +20,8 @@
 #' @param midp Logical. Replace Clopper--Pearson tail probabilities with
 #'   mid-p probabilities. Other requested methods are unchanged.
 #' @param tol Positive numerical tolerance for interval inversion.
-#' @param asymcheck Logical. Attach the book's approximation checks under
-#'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asymcheck}}.
+#' @param asym_check Logical. Attach the book's approximation checks under
+#'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.
 #'
 #' @details
 #' Wilson intervals invert the binomial score statistic. Continuity correction
@@ -52,7 +52,7 @@
 #'   \code{conf_level}, \code{method}, and \code{side}. For vector
 #'   inputs, rows are ordered by input and then method; \code{inputs} records
 #'   the input index, count, and sample size corresponding to each row.
-#'   Original counts and settings are retained for \code{asymcheck(result)}.
+#'   Original counts and settings are retained for \code{asym_check(result)}.
 #'   Diagnostics do not change intervals or select a different method.
 #'
 #' @references
@@ -78,9 +78,9 @@ prop_1s_ci <- function(
   x, n, conf_level = 0.95,
   method = c("wilson", "wald", "agresti-coull", "clopper-pearson", "blaker"),
   correct = FALSE, midp = FALSE,
-  alternative = NULL, tol = 1e-8, side = NULL, asymcheck = FALSE
+  alternative = NULL, tol = 1e-8, side = NULL, asym_check = FALSE
 ) {
-  validate_ci_flag(asymcheck, "asymcheck")
+  validate_ci_flag(asym_check, "asym_check")
   counts <- validate_binomial_counts(x, n)
   orientation <- resolve_ci_side(side, alternative)
   alternative <- orientation$alternative
@@ -132,8 +132,8 @@ prop_1s_ci <- function(
   context <- list(family = "p1", x = counts$x, n = counts$n, method = methods,
     conf_level = conf_level, correct = correct, midp = midp, tol = tol,
     side = orientation$side, alternative = NULL)
-  attr(result, "asymcheck.context") <- context
-  if (asymcheck) result$diagnostics <- .asymcheck_book_ci(context)
+  attr(result, "asym_check.context") <- context
+  if (asym_check) result$diagnostics <- .asymcheck_book_ci(context)
   result
 }
 

@@ -9,7 +9,7 @@ indep_test(
   method = c("pearson", "lr", "fisher"),
   correct = FALSE,
   ...,
-  asymcheck = FALSE
+  asym_check = FALSE
 )
 }
 \arguments{
@@ -29,8 +29,8 @@ test for a 2 x 2 table. Default is \code{FALSE}. Setting this to
 \code{B}. Other names, unnamed options, and options supplied to another
 method are errors. Fisher's null odds ratio is fixed at one.}
 
-\item{asymcheck}{Logical; attach shared approximation diagnostics in
-\code{diagnostics}, default \code{FALSE}. See \code{\link{asymcheck}}.}
+\item{asym_check}{Logical; attach shared approximation diagnostics in
+\code{diagnostics}, default \code{FALSE}. See \code{\link{asym_check}}.}
 }
 \value{
 An object of class \code{"htest"} containing:

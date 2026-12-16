@@ -35,7 +35,7 @@ Python functions and arguments, for example `or_2x2_ci()`,
 `agreement_test()`, `conf_level`, and `test_variance`. These examples illustrate
 naming conventions; individual signatures still require design review.
 Public R functions and arguments also use snake case. The former dotted
-function names remain available as compatibility wrappers. Standard R
+function names were removed before the package's broader release. Standard R
 result fields and S3 method names keep their established spelling.
 
 ### Julia sister package
@@ -366,9 +366,10 @@ use the same relative probability tie tolerance `1e-7` as the binary tests.
 
 ### Exact common odds-ratio tests
 
-`or_common_test(x, theta = 1, alternative = "two.sided")` has the Python
-counterpart `or_common_test()`, using the distribution engine shared with
-`or_common_ci()`. Input is a list of 2 x 2 tables or a 2 x 2 x K array.
+`or_common_value_test(x, common_value = 1, alternative = "two.sided")` has
+the Python counterpart `or_common_value_test()`, which uses the distribution
+engine shared with `or_common_ci()`. Input is a list of 2 x 2 tables or a
+2 x 2 x K array.
 The null specifies the same positive finite OR in every stratum. Conditional
 on the margins, combine noncentral hypergeometric distributions at that OR.
 Use inclusive tails of the total upper-left count; the two-sided p-value is
@@ -376,7 +377,7 @@ twice the smaller tail, capped at one. This follows Jung's (2014) stratified
 Fisher tail formulation, with the non-unit-null extension used in R.
 
 Return `TestResult` with the raw integer statistic, p-value, alternative,
-conditional common-OR MLE, `null_value=theta`, and stratum count. R's
+conditional common-OR MLE, `null_value=common_value`, and stratum count. R's
 `parameter` duplicates the null OR; do not translate it into degrees of
 freedom. Python uses `df=None` and a separate `n_strata`. Confidence limits
 remain in the CI function. The MLE depends on the data, independently of
@@ -441,11 +442,17 @@ alongside independent formula checks.
 
 ### Unified association tests
 
-`assoc_test()` and `assoc_test()` accept one or more measures and one method
-for the whole call. Defaults are Pearson score correlation, multinomial
-inference, two-sided alternatives, and confidence level 0.95. Existing
-functions and book examples retain their interfaces without deprecation.
-Agreement and trend interfaces are separately planned.
+`assoc_test()` is the shared interface in R and Python. It accepts one or
+more measures and one inference method for the whole call. Defaults are the
+Pearson measure, multinomial inference, two-sided alternatives, and confidence
+level 0.95. It covers nominal Pearson tests, ordinal multinomial inference,
+and Pearson/Spearman CMH tests. The specialized CMH calculation is internal.
+
+Keep `ordinal_assoc()` as the focused ordinal-measure summary. The
+assoc_test multinomial path delegates estimates, standard errors, intervals,
+and tests to `ordinal_assoc()`, while the focused result also exposes
+concordance counts and `S` with its null variance. Those extra summaries are
+why the two public interfaces remain separate.
 
 - `method="pearson"` supports nominal `phi`, `contingency`, and `cramer-v`,
   sharing one Pearson independence test. Estimates use the uncorrected
@@ -478,27 +485,22 @@ tests use the same observations. Python's new optional TestResult fields
 are appended, preserving existing positional arguments and defaults.
 Independent tests check Pearson/Yates formulas, expanded score correlations,
 CMH normal tails, the primary SAS example, invalid combinations, preserved
-legacy results, and tiny p-values. The R exporter adds 274 comparison calls;
-tolerances follow the ordinal specification below. Book edits remain deferred.
+numerical results, and tiny p-values. The R exporter adds 274 comparison
+calls; tolerances follow the ordinal specification below. Book examples now
+use the public `assoc_test(method="cmh")` interface.
 
 ### Two-rater agreement tests
 
-`agreement_test()` and `agreement_test()` initially provide Cohen's kappa
-and weighted kappa. Their arguments mirror the existing R function:
-`x`, `weights="unweighted"`, confidence level 0.95, two-sided alternative,
-and `test_variance="fce"` / `test_variance="fce"`. One weighting scheme is
+`agreement_test()` provides Cohen's kappa and weighted kappa in R and Python.
+Its shared arguments are `x`, `weights="unweighted"`, `conf_level=0.95`,
+`alternative="two.sided"`, and `test_variance="fce"`. One weighting scheme is
 selected per call: unweighted, linear, quadratic, or a custom matrix.
 Named weights use category positions. Retain empty rating categories and
 require matching category order on both axes; do not sort or align labels.
-Counts and their total must not exceed 2^53-1 in the new entry points.
+Counts and their total must not exceed 2^53-1.
 
-R delegates to `cohen_kappa_test()` and retains its numerical results and
-positional arguments. Keep that legacy function fully working without
-deprecation warnings until after the final exam. Deprecation is a later,
-separate change; do not activate it automatically by calendar date. Book
-sources remain unchanged.
-At deprecation, route both entry points through an internal implementation
-so that the new function never emits the legacy deprecation warning.
+R retains `cohen_kappa_test()` only as an internal calculation helper; the
+public entry point is `agreement_test()`. Book examples use the public name.
 
 Use the observed FCE estimation variance for CIs. The default FCE test
 uses its distinct null variance; delta testing uses the observed estimation
@@ -524,8 +526,10 @@ allow `1e-8`, intervals `3e-8`, and serialized weight matrices `1e-15`.
 
 ### Trend and power
 
-`trend_test()` / `trend_test()` provide asymptotic and exact conditional
-Cochran--Armitage inference. Keep `ca_trend_test()` supported. Rows are
+`trend_test()` provides asymptotic and exact conditional Cochran--Armitage
+inference in R and Python. Its `method` argument currently accepts
+`"cochran-armitage"`, leaving room for additional trend procedures. The
+R Cochran--Armitage calculation helper is internal. Rows are
 ordered groups, column one contains events, scores default to original row
 positions, and empty rows drop after score assignment. Return signed Z,
 its square, the raw score statistic, p-value, alternative, and description.
@@ -624,8 +628,8 @@ efficient score test, not an augmented likelihood-ratio fit, and accounts
 for a rank-one increment when necessary. Column-scaled SVD uses 1e-10
 relative tolerance; standardizing variances <=1e-12 are numerically zero.
 
-Support asymcheck(glm_gof/glm_gof, fit, ...) without computing test
-statistics and asymcheck(result) after inference. Optional asymcheck=TRUE
+Support asym_check(glm_gof/glm_gof, fit, ...) without computing test
+statistics and asym_check(result) after inference. Optional asym_check=TRUE
 attaches the same diagnostics. Retain diagnostic inputs independently of
 the visible flag and never retain the full fit. Pre-checks retain positive
 df and usable standardization under details$computability; inference rejects
@@ -668,7 +672,7 @@ preparation, numerical tolerances, and limits of the evidence.
 
 ### Shared approximation diagnostics
 
-`asymcheck()` is the agreed R and Python name. A function plus its usual
+`asym_check()` is the agreed R and Python name. A function plus its usual
 inputs gives a pre-check without inference; a supported result gives a
 post-check using retained inputs and settings. Initial function adapters
 cover indep_test/indep_test and rate_1s_ci/rate_1s_ci. R additionally
@@ -676,7 +680,7 @@ supports stats::mantelhaen.test pre-checks on 2 x 2 x K count arrays.
 Raw counts plus method="mantel-haenszel" work in both languages. Do not
 evaluate data.name to recover missing inputs from arbitrary results.
 
-Both inference families accept asymcheck=FALSE by default; TRUE attaches
+Both inference families accept asym_check=FALSE by default; TRUE attaches
 the same result under diagnostics. Keep default R Pearson results identical
 to chisq.test(); existing observed counts and method descriptions suffice
 for post-checks. R rate CIs retain an inputs data frame and correct flag;
@@ -684,7 +688,7 @@ Python already retains rate counts/exposure, correction, and orientation.
 Append optional diagnostics fields to Python result classes to preserve
 positional arguments. Neither diagnostics nor their display change inference.
 
-Return ibist_asymcheck/AsymCheckResult with procedure, method, applicable,
+Return ibist_asym_check/AsymCheckResult with procedure, method, applicable,
 checks, details, notes, and condition.met/condition_met. Criterion tables
 record method, criterion, value, threshold, comparison, and whether met.
 Unassessed values are NA/None; summaries cover only assessed criteria.
@@ -703,8 +707,8 @@ not a pass/fail approximation criterion. Exact intervals and
 zero-event log/uncorrected Wald exact fallbacks are not applicable. Preserve
 method order, repeated methods, correction, confidence level, and CI side.
 Sampling independence and common-effect homogeneity are not assessed.
-Keep mantelhaen_asymcheck working as a wrapper with its original output;
-deprecation warnings and book edits remain deferred until after the exam.
+Use asym_check() as the sole public Mantel-Haenszel diagnostic interface.
+Its result retains per-stratum variance details for this check.
 Focused checks use direct formulas, pre/attached/post equivalence, pre-checks
 without inference, and 14 R reference cases (1e-12 relative tolerance).
 
@@ -734,7 +738,7 @@ check applies to its test, not its accompanying CI. Function pre-checks
 support stats::prop.test and stats::binom.test (one/two-sample equality
 settings only); base R results lack retained counts and need pre-checks.
 Package prop_1s_ci, prop_2s_ci, rr_2x2_ci, or_2x2_ci, rate_2s_ci, and
-rate_test and their Python counterparts append asymcheck=FALSE/False and
+rate_test and their Python counterparts append asym_check=FALSE/False and
 retain original inputs and settings
 for optional attached diagnostics and post-checks. Preserve method order,
 repetitions, correction/mid-p settings, and CI side. OR pre-checks permit

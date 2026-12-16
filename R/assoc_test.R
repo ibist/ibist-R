@@ -1,7 +1,7 @@
 #' Tests of Nominal and Ordinal Association
 #'
 #' Tests zero association using one or more named measures and a common
-#' inference method. Existing measure and test functions remain available.
+#' inference method.
 #'
 #' @param x A two-dimensional matrix or table of non-negative integer counts.
 #'   For ordinal inference, rows and columns must already be ordered.
@@ -39,8 +39,8 @@
 #' Two-sided intervals are untruncated; one-sided finite bounds are restricted
 #' to [-1, 1]. Intervals use estimation variances and need not invert tests.
 #'
-#' \code{method = "cmh"} supports Pearson and Spearman only. It uses
-#' \code{cmh_ll_test()}, with signed statistic \eqn{Z=r\sqrt{n-1}} and
+#' \code{method = "cmh"} supports Pearson and Spearman only. It uses the
+#' CMH linear-by-linear statistic, with signed statistic \eqn{Z=r\sqrt{n-1}} and
 #' \code{chisq = Z^2}. This is different from multinomial inference for the
 #' same coefficient. No CMH confidence interval is supplied. Ordinal methods
 #' drop empty margins; see the underlying functions for score definitions.
@@ -76,7 +76,7 @@
 #' \url{https://support.sas.com/documentation/onlinedoc/stat/142/freq.pdf}
 #'
 #' @seealso \code{\link{nominal_assoc}}, \code{\link{ordinal_assoc}},
-#'   \code{\link{indep_test}}, \code{\link{cmh_ll_test}}
+#'   \code{\link{indep_test}}
 #'
 #' @examples
 #' tab <- matrix(c(12, 3, 1, 4, 9, 2, 1, 5, 13), 3, byrow = TRUE)
@@ -122,10 +122,11 @@ assoc_test <- function(x, measure = "pearson", method = "multinomial",
   if (method == "pearson" && (scores || alternative != "two.sided")) {
     stop("Nominal tests require 'two.sided' and do not accept category scores.")
   }
-  if (method == "cmh" &&
-      (xor(is.null(row_scores), is.null(col_scores)) ||
-       (scores && !"pearson" %in% measure))) {
-    stop("CMH scores require both axes and a Pearson measure request.")
+  if (method == "cmh" && xor(is.null(row_scores), is.null(col_scores))) {
+    stop("'row_scores' and 'col_scores' must be supplied together.")
+  }
+  if (method == "cmh" && scores && !"pearson" %in% measure) {
+    stop("CMH scores require a Pearson measure request.")
   }
   data.name <- paste(deparse(substitute(x)), collapse = "\n")
   if (method == "multinomial") {

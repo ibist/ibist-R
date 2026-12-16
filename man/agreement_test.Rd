@@ -45,8 +45,7 @@ An \code{htest} with \code{estimate}, \code{null.value = 0}, signed
 }
 \description{
 Computes Cohen's kappa or weighted kappa, a Wald confidence interval, and
-an asymptotic test of zero agreement beyond chance. This entry point
-preserves the inference and defaults of \code{cohen_kappa_test()}.
+an asymptotic test of zero agreement beyond chance.
 }
 \details{
 With observed weighted agreement \eqn{P_o} and chance-expected weighted
@@ -67,7 +66,7 @@ Two-sided Wald intervals are untruncated. One-sided finite limits are
 restricted to [-1, 1], with the other endpoint at 1 or -1. Intervals need
 not invert the default test. Undefined kappa, invalid variances, and a
 nonpositive selected test variance are errors. Exact and multi-rater
-inference are not implemented. See \code{cohen_kappa_test()} for formulas.
+inference are not implemented.
 }
 \examples{
 ratings <- matrix(c(9, 1, 2, 8), 2, byrow = TRUE)
@@ -87,5 +86,5 @@ SAS Institute Inc. (2015). Tests and measures of agreement.
 \url{https://support.sas.com/documentation/onlinedoc/stat/141/freq.pdf}
 }
 \seealso{
-\code{\link{cohen_kappa_test}}, \code{\link{assoc_test}}
+\code{\link{assoc_test}}
 }

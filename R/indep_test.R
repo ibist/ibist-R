@@ -11,8 +11,8 @@
 #' @param correct Logical. Apply Yates' continuity correction to Pearson's
 #'   test for a 2 x 2 table. Default is \code{FALSE}. Setting this to
 #'   \code{TRUE} for another method or table size is an error.
-#' @param asymcheck Logical; attach shared approximation diagnostics in
-#'   \code{diagnostics}, default \code{FALSE}. See \code{\link{asymcheck}}.
+#' @param asym_check Logical; attach shared approximation diagnostics in
+#'   \code{diagnostics}, default \code{FALSE}. See \code{\link{asym_check}}.
 #' @param ... Named options for Fisher's method, passed to
 #'   \code{\link[stats]{fisher.test}}: \code{alternative}, \code{conf_int},
 #'   \code{conf_level}, \code{workspace}, \code{simulate_p_value}, and
@@ -123,8 +123,8 @@
 #'
 #' @export
 indep_test <- function(x, method = c("pearson", "lr", "fisher"),
-                      correct = FALSE, ..., asymcheck = FALSE) {
-  .asymcheck_flag(asymcheck, "asymcheck")
+                      correct = FALSE, ..., asym_check = FALSE) {
+  .asymcheck_flag(asym_check, "asym_check")
   method <- match.arg(method)
   tab <- as.matrix(x)
   if (length(dim(x)) != 2L || any(dim(tab) < 2L) || !is.numeric(tab) ||
@@ -178,7 +178,7 @@ indep_test <- function(x, method = c("pearson", "lr", "fisher"),
     result$observed <- tab
     result$expected <- outer(rowSums(tab), colSums(tab)) / sum(tab)
     dimnames(result$expected) <- dimnames(tab)
-    if (asymcheck) result$diagnostics <- .asymcheck_indep(tab, method, correct)
+    if (asym_check) result$diagnostics <- .asymcheck_indep(tab, method, correct)
     return(result)
   }
 
@@ -193,6 +193,6 @@ indep_test <- function(x, method = c("pearson", "lr", "fisher"),
                                   lower.tail = FALSE)
     result$method <- "Likelihood-ratio G-squared test of independence"
   }
-  if (asymcheck) result$diagnostics <- .asymcheck_indep(tab, method, correct)
+  if (asym_check) result$diagnostics <- .asymcheck_indep(tab, method, correct)
   result
 }

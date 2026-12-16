@@ -1,11 +1,11 @@
-test_that("agreement_test preserves kappa inference without deprecation", {
+test_that("agreement_test matches the internal kappa calculation", {
   ratings <- matrix(c(9, 1, 2, 8), 2, byrow = TRUE)
   for (weights in c("unweighted", "linear", "quadratic")) {
     for (variance in c("fce", "delta")) {
       for (alternative in c("two.sided", "greater", "less")) {
         args <- list(x = ratings, weights = weights, conf_level = 0.9,
                      alternative = alternative, test_variance = variance)
-        expect_warning(old <- do.call(cohen_kappa_test, args), NA)
+        expect_warning(old <- do.call(ibist:::cohen_kappa_test, args), NA)
         expect_warning(new <- do.call(agreement_test, args), NA)
         old$data.name <- new$data.name <- NULL
         expect_identical(new, old)
@@ -22,7 +22,7 @@ test_that("agreement weights retain empty categories and category positions", {
   expect_equal(result$weights, rbind(c(1, 0.5, 0), c(0.5, 1, 0.5),
                                    c(0, 0.5, 1)))
   expect_equal(result$n, 12)
-  old <- cohen_kappa_test(ratings, weights = "linear")
+  old <- ibist:::cohen_kappa_test(ratings, weights = "linear")
   expect_equal(result$estimate, old$estimate)
   dimnames(ratings) <- list(c("1", "2", "10"), c("1", "2", "10"))
   expect_equal(agreement_test(ratings, weights = "linear")$estimate,

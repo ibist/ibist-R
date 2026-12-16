@@ -20,7 +20,7 @@
 #' computed \code{rate_1s_ci()} objects support post-checks. Arbitrary
 #' htest objects without the required inputs are not reconstructed by
 #' evaluating their printed data names.
-#' GLM GOF pre-checks accept \code{asymcheck(glm_gof, fit = fit, ...)}.
+#' GLM GOF pre-checks accept \code{asym_check(glm_gof, fit = fit, ...)}.
 #' Their results support post-checks, including multiple-method collections.
 #' Grouped binomial GOF checks use the Chapter 11 binomial guideline within
 #' Chapter 16's covariate-pattern/risk groups; HL also checks actual H >= 6.
@@ -77,7 +77,7 @@
 #' common-effect homogeneity are not assessed. No p-value or interval
 #' decision enters a diagnostic, and no inference method is changed.
 #'
-#' @return An \code{"ibist_asymcheck"} object with \code{procedure},
+#' @return An \code{"ibist_asym_check"} object with \code{procedure},
 #'   \code{method}, \code{applicable}, \code{checks} (a data frame),
 #'   \code{details}, \code{notes}, and \code{condition.met}. The last is
 #'   NA if no numerical criterion was assessed. It summarizes only the
@@ -94,23 +94,23 @@
 #'   and Mantel--Haenszel), and Chapters 21--22 (Poisson rates). Criteria
 #'   follow the inferential summaries and practical notes in those chapters.
 #' @seealso \code{\link{indep_test}}, \code{\link{rate_1s_ci}},
-#'   \code{\link{mantelhaen_asymcheck}}, \code{\link{prop_1s_ci}},
+#'   \code{\link{prop_1s_ci}},
 #'   \code{\link{prop_2s_ci}}, \code{\link{rr_2x2_ci}},
 #'   \code{\link{or_2x2_ci}}, \code{\link{rate_test}},
 #'   \code{\link{rate_2s_ci}}
 #' @examples
 #' tab <- matrix(c(12, 8, 5, 15), 2)
-#' asymcheck(indep_test, x = tab)
-#' fit <- indep_test(tab, asymcheck = TRUE)
+#' asym_check(indep_test, x = tab)
+#' fit <- indep_test(tab, asym_check = TRUE)
 #' fit$diagnostics
-#' asymcheck(fit)
-#' asymcheck(rate_1s_ci, x = 12, exposure = 100, method = "wald")
+#' asym_check(fit)
+#' asym_check(rate_1s_ci, x = 12, exposure = 100, method = "wald")
 #' vf <- matrix(c(38, 62, 267, 717), 2, byrow = TRUE)
-#' asymcheck(rr_2x2_ci, x = vf)
-#' fit <- or_2x2_ci(vf, method = "gart", asymcheck = TRUE)
-#' asymcheck(fit)
+#' asym_check(rr_2x2_ci, x = vf)
+#' fit <- or_2x2_ci(vf, method = "gart", asym_check = TRUE)
+#' asym_check(fit)
 #' @export
-asymcheck <- function(object, ..., method = NULL) {
+asym_check <- function(object, ..., method = NULL) {
   args <- list(...)
   if (is.function(object)) {
     if (!is.null(method)) args$method <- method
@@ -167,7 +167,7 @@ asymcheck <- function(object, ..., method = NULL) {
     if (!is.null(attr(object, "gof.diagnostics"))) {
       return(attr(object, "gof.diagnostics"))
     }
-    context <- attr(object, "asymcheck.context", exact = TRUE)
+    context <- attr(object, "asym_check.context", exact = TRUE)
     if (!is.null(context)) {
       return(if (context$family == "rate-test") .asymcheck_rate_test(context)
         else .asymcheck_book_ci(context))
@@ -201,11 +201,11 @@ asymcheck <- function(object, ..., method = NULL) {
   if (length(method) == 1L && method %in% c("pearson", "lr", "fisher")) {
     args$x <- object
     args$method <- method
-    return(do.call(asymcheck, c(list(object = indep_test), args)))
+    return(do.call(asym_check, c(list(object = indep_test), args)))
   }
   args$x <- object
   args$method <- method
-  do.call(asymcheck, c(list(object = rate_1s_ci), args))
+  do.call(asym_check, c(list(object = rate_1s_ci), args))
 }
 
 .asymcheck_bind <- function(fun, args, input = "x",
@@ -231,8 +231,8 @@ asymcheck <- function(object, ..., method = NULL) {
     matched[names(extra)] <- extra
     matched$... <- NULL
   }
-  if (!is.null(matched$asymcheck)) {
-    .asymcheck_flag(matched$asymcheck, "asymcheck")
+  if (!is.null(matched$asym_check)) {
+    .asymcheck_flag(matched$asym_check, "asym_check")
   }
   matched
 }
@@ -261,7 +261,7 @@ asymcheck <- function(object, ..., method = NULL) {
     applicable = applicable, checks = checks, details = details,
     notes = c(notes, "Criteria do not verify all sampling assumptions."),
     condition.met = if (length(assessed)) all(assessed) else NA),
-    class = "ibist_asymcheck")
+    class = "ibist_asym_check")
 }
 
 .asymcheck_rows <- function(method, criterion, value, threshold = NA_real_,
@@ -321,6 +321,12 @@ asymcheck <- function(object, ..., method = NULL) {
       "Legacy variance-sum heuristic; common-effect homogeneity is unchecked.")
 }
 
+mantelhaen_stratum_variance <- function(tab) {
+  n <- sum(tab)
+  if (n <= 1) return(0)
+  prod(c(rowSums(tab), colSums(tab))) / ((n - 1) * n^2)
+}
+
 .asymcheck_rate <- function(args) {
   x <- args$x
   exposure <- args$exposure
@@ -366,11 +372,11 @@ asymcheck <- function(object, ..., method = NULL) {
       if (!any(approximate)) "No asymptotic interval is being assessed."))
 }
 
-#' @rdname asymcheck
+#' @rdname asym_check
 #' @param x A diagnostic result to print.
 #' @param digits Number of significant digits for display only.
 #' @export
-print.ibist_asymcheck <- function(x, digits = 4L, ...) {
+print.ibist_asym_check <- function(x, digits = 4L, ...) {
   cat("\nAsymptotic diagnostics:", x$procedure, "\n")
   print(x$checks, digits = digits, row.names = FALSE)
   cat(paste(x$notes, collapse = "\n"), "\n")

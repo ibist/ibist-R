@@ -2,16 +2,15 @@
 % Please edit documentation in R/or_common.R
 \name{or_common}
 \alias{or_common}
-\alias{or_common_test}
+\alias{or_common_value_test}
 \alias{or_common_ci}
 \alias{or_homogeneity_test}
 \title{Inference for Stratified 2 x 2 Tables}
 \usage{
-or_common_test(
+or_common_value_test(
   x,
-  theta = 1,
-  alternative = c("two.sided", "greater", "less"),
-  ...
+  common_value = 1,
+  alternative = c("two.sided", "greater", "less")
 )
 
 or_common_ci(
@@ -35,9 +34,10 @@ or_homogeneity_test(
 integer counts. Rows are the two groups and columns are the two outcome
 categories.}
 
-\item{theta}{The null common odds ratio.}
+\item{common_value}{The null common odds ratio.}
 
-\item{alternative}{For \code{or_common_test()}, the alternative hypothesis:
+\item{alternative}{For \code{or_common_value_test()}, the alternative
+hypothesis:
 \code{"two.sided"}, \code{"greater"}, or \code{"less"}.
 For \code{or_common_ci()}, a compatibility alias: \code{"greater"}
 selects a lower bound and \code{"less"} an upper bound. Conflicting
@@ -63,7 +63,8 @@ statistic. Default is \code{FALSE}. Setting this to \code{TRUE} for
 another method is an error. This is not Yates' continuity correction.}
 }
 \value{
-\code{or_common_test()} returns an object of class \code{"htest"}.
+\code{or_common_value_test()} returns an object of class
+\code{"htest"}.
   \code{or_common_ci()} returns an object of class \code{"ibist_ci"}.
   \code{or_homogeneity_test()} returns an object of class \code{"htest"}.
   For the homogeneity test, \code{statistic} is the total upper-left count
@@ -124,7 +125,7 @@ tabs <- list(
   matrix(c(7, 3, 2, 8), nrow = 2, byrow = TRUE),
   matrix(c(4, 6, 1, 9), nrow = 2, byrow = TRUE)
 )
-or_common_test(tabs)
+or_common_value_test(tabs)
 or_common_ci(tabs)
 or_homogeneity_test(tabs)
 or_homogeneity_test(tabs, method = "breslow-day")
