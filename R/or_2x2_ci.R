@@ -12,7 +12,7 @@
 #' @param conf_level Confidence level for the interval.
 #' @param method Method or methods for confidence interval. One or more of
 #'   \code{"wald"}, \code{"gart"}, \code{"cornfield"}, or
-#'   \code{"bp"}.
+#'   \code{"baptista-pike"}.
 #' @param midp Logical; should the conditional exact method be modified using
 #'   mid-p probabilities? The default is \code{FALSE}.
 #' @param ... Reserved for future extensions.
@@ -20,7 +20,8 @@
 #'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.
 #'
 #' @details
-#' One-sided BP bounds invert the ordered conditional tail, as for Cornfield.
+#' One-sided Baptista--Pike bounds invert the ordered conditional tail, as for
+#' Cornfield.
 #' Mid-p subtracts half the observed probability from that tail.
 #' For a table with entries \eqn{n_{11}}, \eqn{n_{12}}, \eqn{n_{21}}, and
 #' \eqn{n_{22}}, the sample odds ratio is
@@ -31,8 +32,8 @@
 #' Haldane--Anscombe correction, introduced independently by Haldane (1956)
 #' and Anscombe (1956). The \code{"gart"} method applies this correction
 #' using the interval construction in Gart (1966). The \code{"cornfield"} method
-#' inverts two one-sided conditional tests, while the \code{"bp"} method
-#' inverts a two-sided conditional test ordered
+#' inverts two one-sided conditional tests, while the
+#' \code{"baptista-pike"} method inverts a two-sided conditional test ordered
 #' by null probabilities. Both use the noncentral hypergeometric distribution.
 #' Setting \code{midp = TRUE} subtracts half the observed-table probability
 #' from the corresponding exact p-value. Exact intervals are conservative;
@@ -74,14 +75,14 @@
 #' or_2x2_ci(tab)
 #' or_2x2_ci(tab, method = "gart")
 #' or_2x2_ci(tab, method = "cornfield")
-#' or_2x2_ci(tab, method = "bp", midp = TRUE)
+#' or_2x2_ci(tab, method = "baptista-pike", midp = TRUE)
 #'
 #' @importFrom stats qnorm uniroot
 #' @export
 or_2x2_ci <- function(
   x,
   conf_level = 0.95,
-  method = c("wald", "gart", "cornfield", "bp"),
+  method = c("wald", "gart", "cornfield", "baptista-pike"),
   midp = FALSE,
   side = NULL, alternative = NULL, ..., asym_check = FALSE
 ) {
@@ -275,7 +276,7 @@ or_ci_baptista_pike <- function(tab, conf_level, midp, tol = 1e-8, ...) {
   lower <- if (estimate == 0) {
     0
   } else {
-    find_bp_limit(
+    find_baptista_pike_limit(
       tab, alpha, lower = TRUE, estimate = estimate, midp = midp, tol = tol
     )
   }
@@ -283,7 +284,7 @@ or_ci_baptista_pike <- function(tab, conf_level, midp, tol = 1e-8, ...) {
   upper <- if (is.infinite(estimate)) {
     Inf
   } else {
-    find_bp_limit(
+    find_baptista_pike_limit(
       tab, alpha, lower = FALSE, estimate = estimate, midp = midp, tol = tol
     )
   }
@@ -291,9 +292,9 @@ or_ci_baptista_pike <- function(tab, conf_level, midp, tol = 1e-8, ...) {
   c(lower, upper)
 }
 
-find_bp_limit <- function(tab, alpha, lower, estimate, midp, tol) {
+find_baptista_pike_limit <- function(tab, alpha, lower, estimate, midp, tol) {
   objective <- function(theta) {
-    bp_value(tab, theta, midp = midp) - alpha
+    baptista_pike_value(tab, theta, midp = midp) - alpha
   }
 
   if (lower) {
@@ -328,7 +329,7 @@ find_bp_limit <- function(tab, alpha, lower, estimate, midp, tol) {
   stats::uniroot(objective, interval = interval, tol = tol)$root
 }
 
-bp_value <- function(tab, theta, midp) {
+baptista_pike_value <- function(tab, theta, midp) {
   x_obs <- tab[1L, 1L]
   row1 <- sum(tab[1L, ])
   row2 <- sum(tab[2L, ])

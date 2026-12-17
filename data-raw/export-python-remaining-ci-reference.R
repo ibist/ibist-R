@@ -28,7 +28,8 @@ for (counts in list(c(8, 25, 180), c(160, 3, 320), c(7, 3, 20),
     for (side in c("two.sided", "lower", "upper")) {
       add("prop_paired_ci", list(b = counts[1], c = counts[2], n = counts[3],
           conf_level = level, side = side,
-          method = as.list(c("score", "wald", "waldcc", "agresti-min"))))
+          method = as.list(c("score", "wald", "agresti-min")),
+          correct = TRUE))
     }
   }
 }

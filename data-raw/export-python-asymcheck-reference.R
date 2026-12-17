@@ -28,7 +28,7 @@ add <- function(kind, args) {
                                      result = result)
 }
 tab <- matrix(c(12, 8, 5, 15), 2, byrow = TRUE)
-for (method in c("pearson", "lr", "fisher")) {
+for (method in c("pearson", "likelihood-ratio", "fisher")) {
   add("indep", list(x = tab, method = method))
 }
 add("indep", list(x = rbind(c(1, 5, 5, 5, 5), c(1, 5, 5, 5, 5))))

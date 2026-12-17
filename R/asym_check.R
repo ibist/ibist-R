@@ -7,9 +7,10 @@
 #'   counts with an explicit \code{method}.
 #' @param ... Arguments of the inference function for a pre-check. Raw
 #'   one-rate counts accept the arguments of \code{rate_1s_ci()}.
-#' @param method Raw-data procedure: \code{"pearson"}, \code{"lr"},
+#' @param method Raw-data procedure: \code{"pearson"}, \code{"likelihood-ratio"},
 #'   \code{"fisher"}, or \code{"mantel-haenszel"}. Rate CI methods
-#'   \code{"exact"}, \code{"score"}, \code{"wh"}, \code{"wald"}, and
+#'   \code{"exact"}, \code{"score"}, \code{"wilson-hilferty"},
+#'   \code{"wald"}, and
 #'   \code{"log"} select one-rate intervals. For a function pre-check,
 #'   this is that function's method argument. Omit for result objects.
 #'
@@ -176,7 +177,7 @@ asym_check <- function(object, ..., method = NULL) {
         !is.null(object$expected)) {
       label <- object$method
       selected <- if (grepl("Fisher", label, fixed = TRUE)) "fisher" else
-        if (grepl("G-squared", label, fixed = TRUE)) "lr" else
+        if (grepl("G-squared", label, fixed = TRUE)) "likelihood-ratio" else
           if (grepl("Pearson", label, fixed = TRUE)) "pearson" else NULL
       if (!is.null(selected)) {
         return(.asymcheck_indep(object$observed, selected,
@@ -198,7 +199,7 @@ asym_check <- function(object, ..., method = NULL) {
     if (length(args)) stop("raw Mantel-Haenszel checks accept only counts")
     return(.asymcheck_mh(object))
   }
-  if (length(method) == 1L && method %in% c("pearson", "lr", "fisher")) {
+  if (length(method) == 1L && method %in% c("pearson", "likelihood-ratio", "fisher")) {
     args$x <- object
     args$method <- method
     return(do.call(asym_check, c(list(object = indep_test), args)))
@@ -271,7 +272,7 @@ asym_check <- function(object, ..., method = NULL) {
 }
 
 .asymcheck_indep <- function(x, method, correct = FALSE) {
-  method <- match.arg(method, c("pearson", "lr", "fisher"))
+  method <- match.arg(method, c("pearson", "likelihood-ratio", "fisher"))
   .asymcheck_flag(correct, "correct")
   tab <- .asymcheck_table(x)
   if (correct && (method != "pearson" || any(dim(tab) != 2L))) {
@@ -290,7 +291,7 @@ asym_check <- function(object, ..., method = NULL) {
   notes <- if (!applicable) {
     "Conditional Fisher inference needs no asymptotic check."
   } else "Expected-count rules are approximation screening heuristics."
-  if (method == "lr") notes <- c(notes,
+  if (method == "likelihood-ratio") notes <- c(notes,
     "Pearson screening rules do not establish G-squared accuracy.")
   .asymcheck_new("independence", method, applicable, checks,
     list(expected = expected, correct = correct), notes)
@@ -342,7 +343,8 @@ mantelhaen_stratum_variance <- function(tab) {
   orientation <- resolve_ci_side(args$side, args$alternative)
   methods <- args$method
   if (!is.character(methods) || !length(methods) || anyNA(methods) ||
-      any(!methods %in% c("exact", "score", "wh", "wald", "log"))) {
+      any(!methods %in% c("exact", "score", "wilson-hilferty", "wald",
+                          "log"))) {
     stop("unsupported one-rate interval method")
   }
   fallback <- x == 0 & (methods == "log" |
@@ -351,7 +353,8 @@ mantelhaen_stratum_variance <- function(tab) {
   checks <- do.call(rbind, lapply(seq_along(methods), function(i) {
     threshold <- if (!approximate[i]) NA_real_ else
       switch(methods[i], wald = 50, log = 10,
-        score = if (!args$correct) 10 else NA_real_, wh = NA_real_)
+        score = if (!args$correct) 10 else NA_real_,
+        `wilson-hilferty` = NA_real_)
     .asymcheck_rows(methods[i], c("observed events", "plug-in skewness"),
       c(x, if (x > 0 && approximate[i]) 1 / sqrt(x) else NA_real_),
       c(threshold, NA_real_), c(if (is.na(threshold)) NA_character_ else ">=",

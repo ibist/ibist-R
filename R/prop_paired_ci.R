@@ -13,8 +13,11 @@
 #'   Conflicting \code{side} and \code{alternative} values are errors.
 #' @param conf_level Confidence level for the interval.
 #' @param method Method or methods for confidence interval. One or more of
-#'   \code{"score"}, \code{"wald"}, \code{"waldcc"}, \code{"agresti-min"},
+#'   \code{"score"}, \code{"wald"}, \code{"agresti-min"},
 #'   or \code{"wang"}.
+#' @param correct Logical. Apply the continuity correction to Wald intervals
+#'   by adding \eqn{1 / n} to the margin; default \code{FALSE}. It applies
+#'   only when \code{method} includes \code{"wald"}.
 #' @param ... Additional arguments for the selected method. For
 #'   \code{"score"}, these include \code{tol}; for \code{"wang"}, they
 #'   include \code{precision}, \code{grid_one}, and \code{grid_two}.
@@ -30,10 +33,10 @@
 #'
 #' @details
 #' For a matched-pair table with discordant counts \eqn{b} and \eqn{c}, the
-#' estimated paired difference is \eqn{(b - c) / n}. The \code{"wald"} and
-#' \code{"waldcc"} methods use the paired Wald standard error, with
-#' \code{"waldcc"} adding the continuity-correction term \eqn{1 / n}. The
-#' \code{"agresti-min"} method applies the Wald calculation to
+#' estimated paired difference is \eqn{(b - c) / n}. The Wald interval uses
+#' the paired Wald standard error; \code{correct = TRUE} adds the continuity-
+#' correction term \eqn{1 / n} to its margin. The \code{"agresti-min"} method
+#' applies the Wald calculation to
 #' \eqn{b + 1/2}, \eqn{c + 1/2}, and \eqn{n + 2}. The \code{"score"} method
 #' inverts Tango's score statistic by numerically maximizing the multinomial
 #' likelihood subject to the candidate difference. The \code{"wang"} method
@@ -42,12 +45,13 @@
 #' moderate because it searches over nuisance parameters and refines the
 #' confidence limits numerically.
 #'
-#' @return An object of class \code{"ibist_ci"} containing the common estimate
-#'   and a confidence-limit matrix with one row per method.
+#' @return An object of class \code{"ibist_ci"} containing the common estimate,
+#'   a confidence-limit matrix with one row per method, and the \code{correct}
+#'   setting.
 #'
 #' @examples
 #' prop_paired_ci(b = 8, c = 25, n = 180)
-#' prop_paired_ci(b = 8, c = 25, n = 180, method = "waldcc")
+#' prop_paired_ci(b = 8, c = 25, n = 180, method = "wald", correct = TRUE)
 #' prop_paired_ci(b = 8, c = 25, n = 180, method = "agresti-min")
 #' prop_paired_ci(b = 3, c = 0, n = 4, method = "wang",
 #'                 precision = 0.0001)
@@ -71,7 +75,8 @@ prop_paired_ci <- function(
   c,
   n,
   conf_level = 0.95,
-  method = c("score", "wald", "waldcc", "agresti-min", "wang"),
+  method = c("score", "wald", "agresti-min", "wang"),
+  correct = FALSE,
   side = NULL, alternative = NULL, ...
 ) {
   side <- resolve_ci_side(side, alternative)$side
@@ -88,21 +93,27 @@ prop_paired_ci <- function(
   methods <- if (missing(method)) method[1L] else {
     match.arg(method, several.ok = TRUE)
   }
+  validate_ci_flag(correct, "correct")
+  if (correct && !"wald" %in% methods) {
+    stop("'correct' applies only to Wald intervals.")
+  }
   estimate <- (b - c) / n
   intervals <- lapply(
     methods,
     function(method) switch(
       method,
       score = paired_ci_score(b, c, n, conf_level, side = side, ...),
-      wald = paired_ci_wald(b, c, n, conf_level, correct = FALSE, side = side),
-      waldcc = paired_ci_wald(b, c, n, conf_level, correct = TRUE, side = side),
+      wald = paired_ci_wald(b, c, n, conf_level, correct = correct,
+                            side = side),
       "agresti-min" = paired_ci_agresti_min(b, c, n, conf_level, side = side),
       wang = paired_ci_wang(b, c, n, conf_level, side = side, ...)
     )
   )
 
-  new_ibist_ci(
-    method = methods,
+  labels <- methods
+  labels[correct & methods == "wald"] <- "wald-corrected"
+  result <- new_ibist_ci(
+    method = labels,
     estimate = c("proportion difference" = estimate),
     intervals = intervals,
     conf_level = conf_level,
@@ -111,6 +122,8 @@ prop_paired_ci <- function(
     data.name = paste0("b = ", b, ", c = ", c, ", n = ", n),
     null.value = c("proportion difference" = 0)
   )
+  result$correct <- correct
+  result
 }
 
 paired_ci_wang <- function(b, c, n, conf_level, precision = 0.00001,

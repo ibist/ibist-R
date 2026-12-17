@@ -6,7 +6,7 @@
 #'
 #' @param x A two-dimensional matrix or table of non-negative integer counts,
 #'   with at least two rows and two columns and positive marginal totals.
-#' @param method The test: \code{"pearson"} (default), \code{"lr"}
+#' @param method The test: \code{"pearson"} (default), \code{"likelihood-ratio"}
 #'   (likelihood ratio), or \code{"fisher"}.
 #' @param correct Logical. Apply Yates' continuity correction to Pearson's
 #'   test for a 2 x 2 table. Default is \code{FALSE}. Setting this to
@@ -113,7 +113,7 @@
 #' @examples
 #' screening <- matrix(c(1366, 14205, 383, 4983), nrow = 2, byrow = TRUE)
 #' indep_test(screening)
-#' indep_test(screening, method = "lr")
+#' indep_test(screening, method = "likelihood-ratio")
 #' indep_test(screening, correct = TRUE)
 #' indep_test(screening)$expected
 #' small <- matrix(c(7, 77, 2, 90), nrow = 2, byrow = TRUE)
@@ -122,7 +122,7 @@
 #'            conf_int = FALSE)
 #'
 #' @export
-indep_test <- function(x, method = c("pearson", "lr", "fisher"),
+indep_test <- function(x, method = c("pearson", "likelihood-ratio", "fisher"),
                       correct = FALSE, ..., asym_check = FALSE) {
   .asymcheck_flag(asym_check, "asym_check")
   method <- match.arg(method)
@@ -184,7 +184,7 @@ indep_test <- function(x, method = c("pearson", "lr", "fisher"),
 
   result <- stats::chisq.test(tab, correct = correct)
   result$data.name <- data.name
-  if (method == "lr") {
+  if (method == "likelihood-ratio") {
     positive <- tab > 0
     statistic <- 2 * sum(tab[positive] *
                           log(tab[positive] / result$expected[positive]))

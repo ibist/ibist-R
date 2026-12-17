@@ -26,31 +26,31 @@ test_that("or_2x2_ci avoids integer overflow for large valid counts", {
 test_that("or_2x2_ci returns the four conditional intervals", {
   tab <- matrix(c(7, 27, 1, 33), nrow = 2, byrow = TRUE)
 
-  exact <- or_2x2_ci(tab, method = c("cornfield", "bp"))
+  exact <- or_2x2_ci(tab, method = c("cornfield", "baptista-pike"))
   midp <- or_2x2_ci(
     tab,
-    method = c("cornfield", "bp"),
+    method = c("cornfield", "baptista-pike"),
     midp = TRUE
   )
 
   expect_s3_class(exact, "ibist_ci")
   expect_s3_class(midp, "ibist_ci")
-  expect_equal(exact$method, c("cornfield-exact", "bp-exact"))
-  expect_equal(midp$method, c("cornfield-midp", "bp-midp"))
-  expect_equal(exact$conf.int["bp-exact", ], c(lower = 1, upper = 195.495),
+  expect_equal(exact$method, c("cornfield-exact", "baptista-pike-exact"))
+  expect_equal(midp$method, c("cornfield-midp", "baptista-pike-midp"))
+  expect_equal(exact$conf.int["baptista-pike-exact", ], c(lower = 1, upper = 195.495),
                tolerance = 0.01)
-  expect_equal(midp$conf.int["bp-midp", ], c(lower = 1.3277, upper = 98.8359),
+  expect_equal(midp$conf.int["baptista-pike-midp", ], c(lower = 1.3277, upper = 98.8359),
                tolerance = 1e-3)
 })
 
 test_that("or_2x2_ci supports multiple methods", {
   tab <- matrix(c(7, 27, 1, 33), nrow = 2, byrow = TRUE)
-  result <- or_2x2_ci(tab, method = c("wald", "bp"))
+  result <- or_2x2_ci(tab, method = c("wald", "baptista-pike"))
 
   expect_s3_class(result, "ibist_ci")
-  expect_equal(result$method, c("wald", "bp-exact"))
+  expect_equal(result$method, c("wald", "baptista-pike-exact"))
   expect_equal(result$estimate, c("odds ratio" = 8.555556), tolerance = 1e-6)
-  expect_equal(rownames(result$conf.int), c("wald", "bp-exact"))
+  expect_equal(rownames(result$conf.int), c("wald", "baptista-pike-exact"))
   expect_equal(colnames(result$conf.int), c("lower", "upper"))
 })
 

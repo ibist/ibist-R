@@ -16,12 +16,13 @@
 #'   \itemize{
 #'     \item \code{"exact"}: Exact (Garwood) interval
 #'     \item \code{"score"}: Score interval (inversion of score test)
-#'     \item \code{"wh"}: Wilson-Hilferty interval
+#'     \item \code{"wilson-hilferty"}: Wilson-Hilferty interval
 #'     \item \code{"wald"}: Wald interval (normal approximation)
 #'     \item \code{"log"}: Log-transformed interval
 #'   }
 #' @param correct Logical. Apply continuity correction for
-#'   \code{"score"}, \code{"wh"}, and \code{"wald"} methods. Default is TRUE.
+#'   \code{"score"}, \code{"wilson-hilferty"}, and \code{"wald"}
+#'   methods. Default is TRUE.
 #' @param ... Reserved for future extensions.
 #'
 #' @details
@@ -92,7 +93,7 @@
 rate_1s_ci <- function(
   x, exposure = 1.0,
   conf_level = 0.95,
-  method = c("exact", "score", "wh", "wald", "log"),
+  method = c("exact", "score", "wilson-hilferty", "wald", "log"),
   correct = TRUE,
   side = NULL, alternative = NULL, ..., asym_check = FALSE
 ) {
@@ -121,7 +122,7 @@ rate_1s_ci <- function(
     score = ci_score,
     wald  = ci_wald,
     log   = ci_log,
-    wh    = ci_wh
+    `wilson-hilferty` = ci_wilson_hilferty
   )
 
   intervals <- lapply(
@@ -184,8 +185,8 @@ ci_score <- function(x, exposure, conf_level, correct = TRUE,
          less = c(0, upper))
 }
 
-ci_wh <- function(x, exposure, conf_level, correct = TRUE,
-                   alternative = "two.sided", ...) {
+ci_wilson_hilferty <- function(x, exposure, conf_level, correct = TRUE,
+                               alternative = "two.sided", ...) {
   side <- resolve_ci_side(alternative = alternative)$side
   tail <- ci_tail(conf_level, side)
   zL <- qnorm(tail)

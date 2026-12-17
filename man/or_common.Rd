@@ -43,8 +43,6 @@ For \code{or_common_ci()}, a compatibility alias: \code{"greater"}
 selects a lower bound and \code{"less"} an upper bound. Conflicting
 \code{side} and \code{alternative} values are errors.}
 
-\item{...}{Reserved for future extensions.}
-
 \item{conf_level}{Confidence level for the interval.}
 
 \item{algorithm}{Computational algorithm for the exact confidence interval.
@@ -55,6 +53,8 @@ The default, \code{"network"}, uses dynamic programming. The
 \code{"lower"}, or \code{"upper"}. An omitted (\code{NULL}) value
 selects two-sided limits. One-sided bounds use the full error probability.}
 
+\item{...}{Reserved for future extensions.}
+
 \item{method}{Homogeneity test: \code{"zelen"} (default, exact),
 \code{"breslow-day"}, or \code{"woolf"}. Select one method per call.}
 
@@ -64,7 +64,7 @@ another method is an error. This is not Yates' continuity correction.}
 }
 \value{
 \code{or_common_value_test()} returns an object of class
-\code{"htest"}.
+  \code{"htest"}.
   \code{or_common_ci()} returns an object of class \code{"ibist_ci"}.
   \code{or_homogeneity_test()} returns an object of class \code{"htest"}.
   For the homogeneity test, \code{statistic} is the total upper-left count

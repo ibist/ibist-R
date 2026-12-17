@@ -37,6 +37,12 @@ naming conventions; individual signatures still require design review.
 Public R functions and arguments also use snake case. The former dotted
 function names were removed before the package's broader release. Standard R
 result fields and S3 method names keep their established spelling.
+Use descriptive method identifiers consistently across languages. Prefer
+full names when an abbreviation obscures the method, such as
+`baptista-pike`, `clopper-pearson`, and `likelihood-ratio`. Represent a
+continuity correction with a logical `correct` argument when it modifies a
+method, rather than adding a separate method choice; output labels may identify
+the corrected construction, as `wald-corrected` does.
 
 ### Julia sister package
 
@@ -145,8 +151,8 @@ probabilities and failure counts to retain precision near complete success.
 
 The basic rate interfaces are `rate_1s_ci()`, `rate_2s_ci()`, and
 `rate_test()`, using the same names as in R. The one-rate default is
-Garwood exact; other methods are score, Wilson--Hilferty (`wh`), Wald, and
-log. `correct=True` is the one-rate default, matching R, and affects score,
+Garwood exact; other methods are score, Wilson--Hilferty
+(`wilson-hilferty`), Wald, and log. `correct=True` is the one-rate default, matching R, and affects score,
 WH, and Wald only. The two-rate default is log-Wald, with conditional Wilson
 score and Clopper--Pearson exact alternatives. At least one event is needed
 for conditional two-rate intervals; log-Wald requires both counts positive.
@@ -265,7 +271,8 @@ Python translation follows R stabilization.
 
 On 2026-11-06, the authors chose `indep_test()` in R and `indep_test()` in
 Python to provide a common interface to independence tests. Both
-implementations support `pearson` (default), `lr`, and `fisher` methods.
+implementations support `pearson` (default), `likelihood-ratio`, and `fisher`
+methods.
 The asymptotic methods prepare replacements for the book's use of DescTools for the
 likelihood-ratio test and expected cell counts;
 manuscript migration is deferred until after the final exam.
@@ -544,7 +551,7 @@ translating dots to underscores. Preserve correction/strict defaults,
 alternative names, root tolerances, and first-group allocation semantics.
 Supplied one-sample n is rounded up; normal solved n and two-sample n
 remain continuous. Exact one-sample methods are quantile, deterministic
-midp, randomized midp-rand boundaries, and inclusive cp rejection.
+midp, randomized midp-rand boundaries, and Clopper--Pearson rejection.
 
 The R exact sample-size search was corrected before translation: scan from
 one in order, honor max_n, and check actual size plus target power. The

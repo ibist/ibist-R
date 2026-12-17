@@ -32,7 +32,7 @@ vf <- matrix(c(38, 62, 267, 717), 2, byrow = TRUE)
 add("p2", list(x = vf, method = c("newcombe", "wald", "miettinen-nurminen",
   "mee", "agresti-caffo", "brown-li", "chan-zhang"), side = "upper"))
 add("rr", list(x = vf, method = c("katz", "koopman")))
-add("or", list(x = vf, method = c("wald", "gart", "cornfield", "bp"),
+add("or", list(x = vf, method = c("wald", "gart", "cornfield", "baptista-pike"),
   midp = TRUE, side = "upper", tol = 1e-7))
 add("or", list(x = matrix(2, 2, 2), method = "gart"))
 add("rate2", list(x = c(151, 55), exposure = c(57518.1, 74573.5),
@@ -42,7 +42,8 @@ add("rate-test", list(x = 411, exposure = 25800, r = 0.0119))
 add("rate-test", list(x = c(9, 12), exposure = c(1817.6, 7496.3)))
 for (x in c(49, 50)) add("rate1", list(x = x, method = "wald"))
 for (x in c(9, 10)) add("rate1", list(x = x, method = "log"))
-add("rate1", list(x = 3, method = c("wh", "score", "exact")))
+add("rate1", list(x = 3,
+  method = c("wilson-hilferty", "score", "exact")))
 json <- jsonlite::toJSON(list(r_revision = system2("git",
     c("rev-parse", "HEAD"), stdout = TRUE),
   source_md5 = as.list(tools::md5sum(files)), cases = cases),

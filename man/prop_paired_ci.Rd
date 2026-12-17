@@ -9,7 +9,8 @@ prop_paired_ci(
   c,
   n,
   conf_level = 0.95,
-  method = c("score", "wald", "waldcc", "agresti-min", "wang"),
+  method = c("score", "wald", "agresti-min", "wang"),
+  correct = FALSE,
   side = NULL,
   alternative = NULL,
   ...
@@ -25,8 +26,12 @@ prop_paired_ci(
 \item{conf_level}{Confidence level for the interval.}
 
 \item{method}{Method or methods for confidence interval. One or more of
-\code{"score"}, \code{"wald"}, \code{"waldcc"}, \code{"agresti-min"},
+\code{"score"}, \code{"wald"}, \code{"agresti-min"},
 or \code{"wang"}.}
+
+\item{correct}{Logical. Apply the continuity correction to Wald intervals
+by adding \eqn{1 / n} to the margin; default \code{FALSE}. It applies
+only when \code{method} includes \code{"wald"}.}
 
 \item{side}{Interval form: \code{"two.sided"} (default),
 \code{"lower"}, or \code{"upper"}. An omitted (\code{NULL}) value
@@ -41,17 +46,18 @@ Conflicting \code{side} and \code{alternative} values are errors.}
 include \code{precision}, \code{grid_one}, and \code{grid_two}.}
 }
 \value{
-An object of class \code{"ibist_ci"} containing the common estimate
-  and a confidence-limit matrix with one row per method.
+An object of class \code{"ibist_ci"} containing the common estimate,
+  a confidence-limit matrix with one row per method, and the \code{correct}
+  setting.
 }
 \description{
 Computes confidence intervals for the difference of two paired proportions.
 }
 \details{
 For a matched-pair table with discordant counts \eqn{b} and \eqn{c}, the
-estimated paired difference is \eqn{(b - c) / n}. The \code{"wald"} and
-\code{"waldcc"} methods use the paired Wald standard error, with
-\code{"waldcc"} adding the continuity-correction term \eqn{1 / n}. The
+estimated paired difference is \eqn{(b - c) / n}. The Wald interval uses
+the paired Wald standard error; \code{correct = TRUE} adds the continuity-
+correction term \eqn{1 / n} to its margin. The
 \code{"agresti-min"} method applies the Wald calculation to
 \eqn{b + 1/2}, \eqn{c + 1/2}, and \eqn{n + 2}. The \code{"score"} method
 inverts Tango's score statistic by numerically maximizing the multinomial
@@ -74,7 +80,7 @@ values can improve numerical accuracy at the cost of longer computation.
 
 \examples{
 prop_paired_ci(b = 8, c = 25, n = 180)
-prop_paired_ci(b = 8, c = 25, n = 180, method = "waldcc")
+prop_paired_ci(b = 8, c = 25, n = 180, method = "wald", correct = TRUE)
 prop_paired_ci(b = 8, c = 25, n = 180, method = "agresti-min")
 prop_paired_ci(b = 3, c = 0, n = 4, method = "wang",
                 precision = 0.0001)

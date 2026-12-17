@@ -1,12 +1,15 @@
 test_that("prop_paired_ci returns stable Wald-family intervals", {
   result <- prop_paired_ci(b = 8, c = 25, n = 180, method = "wald")
-  corrected <- prop_paired_ci(b = 8, c = 25, n = 180, method = "waldcc")
+  corrected <- prop_paired_ci(
+    b = 8, c = 25, n = 180, method = "wald", correct = TRUE
+  )
   agresti_min <- prop_paired_ci(b = 8, c = 25, n = 180, method = "agresti-min")
 
   expect_s3_class(result, "ibist_ci")
   expect_equal(result$estimate, c("proportion difference" = -17 / 180))
   expect_equal(dim(result$conf.int), c(1L, 2L))
   expect_equal(rownames(result$conf.int), "wald")
+  expect_equal(rownames(corrected$conf.int), "wald-corrected")
   expect_equal(as.numeric(result$conf.int), c(-0.155455, -0.03343391),
                tolerance = 1e-5)
   expect_equal(as.numeric(corrected$conf.int), c(-0.1610106, -0.02787836),
@@ -32,6 +35,7 @@ test_that("prop_paired_ci validates inputs", {
   expect_error(prop_paired_ci(1.5, 2, 5), "integer")
   expect_error(prop_paired_ci(1, -2, 5), "non-negative")
   expect_error(prop_paired_ci(1, 2, 5, conf_level = 1), "conf_level")
+  expect_error(prop_paired_ci(1, 2, 5, correct = TRUE), "only to Wald")
 })
 
 test_that("prop_paired_ci supports Wang's exact interval", {

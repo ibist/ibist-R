@@ -35,10 +35,10 @@
 #' boundary mass. This randomized construction explains its connection to
 #' mid-p tail probabilities.
 #'
-#' For \code{exact_method = "cp"}, rejection is determined by the one-sided
-#' exact binomial p-value or, for a two-sided test, twice the smaller exact
-#' tail probability. This is equivalent to inversion of the corresponding
-#' Clopper--Pearson acceptance region and controls size at
+#' For \code{exact_method = "clopper-pearson"}, rejection is determined by
+#' the one-sided exact binomial p-value or, for a two-sided test, twice the
+#' smaller exact tail probability. This is equivalent to inversion of the
+#' corresponding Clopper--Pearson acceptance region and controls size at
 #' \code{sig_level}.
 #'
 #' Exactly one of \code{n}, \code{p0}, \code{p1}, \code{power}, or
@@ -63,8 +63,8 @@
 #'   rejection region defined by one-sided or central two-sided mid-p values;
 #'   \code{"midp-rand"} uses the
 #'   quantile rejection boundaries and assigns rejection probability one-half
-#'   at each boundary; \code{"cp"} inverts Clopper--Pearson acceptance regions
-#'   to guarantee size not exceeding \code{sig_level}.
+#'   at each boundary; \code{"clopper-pearson"} uses Clopper--Pearson
+#'   acceptance regions and guarantees size not exceeding \code{sig_level}.
 #' @param strict Logical; if \code{TRUE} and \code{alternative = "two.sided"},
 #'   computes power accounting for both tails explicitly. Otherwise uses
 #'   the standard one-sided approximation. The default is \code{FALSE},
@@ -138,7 +138,7 @@
 #' ## Exact Clopper--Pearson power (guaranteed size control)
 #' power_p1s_test(
 #'   n = 50, p0 = 0.1, p1 = 0.25,
-#'   exact = TRUE, exact_method = "cp"
+#'   exact = TRUE, exact_method = "clopper-pearson"
 #' )
 #'
 #' @importFrom stats dbinom pbinom qbinom
@@ -155,7 +155,7 @@ power_p1s_test <- function(
   alternative = c("two.sided", "less", "greater"),
   correct = FALSE,
   exact = FALSE,
-  exact_method = c("quantile", "midp", "midp-rand", "cp"),
+  exact_method = c("quantile", "midp", "midp-rand", "clopper-pearson"),
   strict = FALSE,
   tol = .Machine$double.eps^0.5,
   max_n = 1e7,
@@ -315,7 +315,7 @@ power_p1s_test <- function(
     sum(dbinom(x[midp_value <= sig_level], n, p1))
   })
 
-  cp_power_body <- quote({
+  clopper_pearson_power_body <- quote({
     x <- 0:n
     reject <- if (alternative == "greater") {
       pbinom(x - 1, n, p0, lower.tail = FALSE) <= sig_level
@@ -333,8 +333,8 @@ power_p1s_test <- function(
   ## ---- dispatch ----
   if (!exact) {
     power_body <- approx_power_body
-  } else if (exact_method == "cp") {
-    power_body <- cp_power_body
+  } else if (exact_method == "clopper-pearson") {
+    power_body <- clopper_pearson_power_body
   } else if (exact_method == "midp") {
     power_body <- midp_power_body
   } else {
@@ -458,7 +458,7 @@ power_p1s_test <- function(
   ## ---- return object ----
   method <- if (!exact)
     "One-sample proportion power calculation (normal approximation)"
-  else if (exact_method == "cp")
+  else if (exact_method == "clopper-pearson")
     "One-sample proportion power calculation (exact Clopper--Pearson)"
   else if (exact_method == "midp")
     "One-sample proportion power calculation (deterministic mid-p test)"

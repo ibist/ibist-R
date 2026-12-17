@@ -185,7 +185,7 @@ prop_2s_ci <- function(
   })
   labels <- methods
   corrected <- correct & methods %in% c("wald", "newcombe")
-  labels[corrected] <- paste0(labels[corrected], "-cc")
+  labels[corrected] <- paste0(labels[corrected], "-corrected")
   result <- new_ibist_ci(
     method = labels, estimate = c("proportion difference" = p[1L] - p[2L]),
     intervals = intervals, conf_level = conf_level,

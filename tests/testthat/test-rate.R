@@ -9,10 +9,10 @@ test_that("rate_1s_ci returns stable exact intervals", {
 })
 
 test_that("rate_1s_ci methods return stable intervals", {
-  methods <- c("score", "wh", "wald", "log")
+  methods <- c("score", "wilson-hilferty", "wald", "log")
   expected <- list(
     score = c(0.2135701, 1.1705758),
-    wh = c(0.1611348, 1.1668164),
+    `wilson-hilferty` = c(0.1611348, 1.1668164),
     wald = c(0.06173873, 0.93826127),
     log = c(0.2081139, 1.2012652)
   )
@@ -25,7 +25,8 @@ test_that("rate_1s_ci methods return stable intervals", {
 })
 
 test_that("rate_1s_ci Wilson-Hilferty continuity correction uses midpoint", {
-  result <- rate_1s_ci(5, exposure = 10, method = "wh", correct = TRUE)
+  result <- rate_1s_ci(5, exposure = 10, method = "wilson-hilferty",
+                       correct = TRUE)
 
   expect_equal(as.numeric(result$conf.int), c(0.1896388, 1.0959559),
                tolerance = 1e-7)

@@ -50,7 +50,7 @@ test_that("book VF risk-ratio and odds-ratio examples agree", {
   expected <- c(23.56, 267*(717/984))
   requests <- list(
     list(fun = rr_2x2_ci, method = c("katz", "koopman", "katz")),
-    list(fun = or_2x2_ci, method = c("wald", "gart", "cornfield", "bp")),
+    list(fun = or_2x2_ci, method = c("wald", "gart", "cornfield", "baptista-pike")),
     list(fun = prop_2s_ci, method = c("newcombe", "miettinen-nurminen",
                                      "mee", "agresti-caffo", "brown-li")))
   for (request in requests) {
@@ -64,7 +64,7 @@ test_that("book VF risk-ratio and odds-ratio examples agree", {
     expect_equal(pre, asym_check(plain))
     expect_equal(fit$conf.int, plain$conf.int)
   }
-  exact <- asym_check(or_2x2_ci, x = tab, method = c("cornfield", "bp"),
+  exact <- asym_check(or_2x2_ci, x = tab, method = c("cornfield", "baptista-pike"),
                      midp = TRUE, tol = 1e-7)
   expect_false(exact$applicable)
   expect_true(is.na(exact$condition.met))
@@ -107,7 +107,8 @@ test_that("one-rate book guidelines distinguish interval constructions", {
   expect_true(asym_check(rate_1s_ci, x = 10, method = "score",
                         correct = FALSE)$condition.met)
   # The book recommends WH for small counts; don't invent a cutoff for it.
-  expect_true(is.na(asym_check(rate_1s_ci, x = 3, method = "wh")$condition.met))
+  expect_true(is.na(asym_check(rate_1s_ci, x = 3,
+                               method = "wilson-hilferty")$condition.met))
   expect_false(asym_check(rate_1s_ci, x = 0, method = "log")$applicable)
   # Ch. 12 uses all four expected cells >=5 for a 2x2 test.
   expect_true(asym_check(matrix(c(1, 9, 9, 1), 2),
@@ -128,7 +129,7 @@ test_that("book pre-checks do not run interval or test backends", {
   expect_false(asym_check(prop_2s_ci, x = tab,
                          method = "chan-zhang")$applicable)
   expect_true(asym_check(rr_2x2_ci, x = tab)$condition.met)
-  expect_false(asym_check(or_2x2_ci, x = tab, method = "bp")$applicable)
+  expect_false(asym_check(or_2x2_ci, x = tab, method = "baptista-pike")$applicable)
   expect_true(asym_check(rate_2s_ci, x = c(151, 55))$condition.met)
   expect_error(asym_check(prop_1s_ci, x = 2, n = 10, midp = TRUE), "midp")
   expect_error(asym_check(or_2x2_ci, x = tab, unused = 1), "additional")

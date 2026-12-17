@@ -13,7 +13,7 @@ power_p1s_test(
   alternative = c("two.sided", "less", "greater"),
   correct = FALSE,
   exact = FALSE,
-  exact_method = c("quantile", "midp", "midp-rand", "cp"),
+  exact_method = c("quantile", "midp", "midp-rand", "clopper-pearson"),
   strict = FALSE,
   tol = .Machine$double.eps^0.5,
   max_n = 1e+07,
@@ -48,8 +48,8 @@ power and sample-size inversion; \code{"midp"} uses a deterministic
 rejection region defined by one-sided or central two-sided mid-p values;
 \code{"midp-rand"} uses the
 quantile rejection boundaries and assigns rejection probability one-half
-at each boundary; \code{"cp"} inverts Clopper--Pearson acceptance regions
-to guarantee size not exceeding \code{sig_level}.}
+at each boundary; \code{"clopper-pearson"} uses Clopper--Pearson
+acceptance regions and guarantees size not exceeding \code{sig_level}.}
 
 \item{strict}{Logical; if \code{TRUE} and \code{alternative = "two.sided"},
 computes power accounting for both tails explicitly. Otherwise uses
@@ -143,7 +143,7 @@ of the probability strictly beyond the boundaries plus one-half of the
 boundary mass. This randomized construction explains its connection to
 mid-p tail probabilities.
 
-For \code{exact_method = "cp"}, rejection is determined by the one-sided
+For \code{exact_method = "clopper-pearson"}, rejection is determined by the one-sided
 exact binomial p-value or, for a two-sided test, twice the smaller exact
 tail probability. This is equivalent to inversion of the corresponding
 Clopper--Pearson acceptance region and controls size at
@@ -175,7 +175,7 @@ power_p1s_test(
 ## Exact Clopper--Pearson power (guaranteed size control)
 power_p1s_test(
   n = 50, p0 = 0.1, p1 = 0.25,
-  exact = TRUE, exact_method = "cp"
+  exact = TRUE, exact_method = "clopper-pearson"
 )
 
 }

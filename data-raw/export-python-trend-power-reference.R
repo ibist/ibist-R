@@ -39,7 +39,7 @@ add("one", list(p0 = 0.1, p1 = 0.25, power = 0.8))
 add("one", list(n = 50, p1 = 0.25, power = 0.8))
 add("one", list(n = 50, p0 = 0.25, power = 0.8, alternative = "less"))
 add("one", list(n = 50, p0 = 0.1, p1 = 0.25, sig_level = NULL, power = 0.8))
-for (method in c("quantile", "cp", "midp", "midp-rand")) {
+for (method in c("quantile", "clopper-pearson", "midp", "midp-rand")) {
   add("one", list(n = 35, p0 = 0.1, p1 = 0.25, exact = TRUE,
                    exact_method = method))
 }
@@ -49,11 +49,11 @@ add("one", list(p0 = 0.01, p1 = 0.99, power = 0.8, exact = TRUE,
                  alternative = "greater", size_rule = "minimal", max_n = 100))
 add("one", list(p0 = 0.1, p1 = 0.25, power = 0.8, exact = TRUE, max_n = 500))
 add("one", list(n = 50, p0 = 0.1, power = 0.8, exact = TRUE,
-                 exact_method = "cp"))
+                 exact_method = "clopper-pearson"))
 add("one", list(n = 50, p1 = 0.25, power = 0.8, exact = TRUE,
-                 exact_method = "cp"))
+                 exact_method = "clopper-pearson"))
 add("one", list(n = 50, p0 = 0.1, p1 = 0.25, power = 0.8,
-                 sig_level = NULL, exact = TRUE, exact_method = "cp"))
+                 sig_level = NULL, exact = TRUE, exact_method = "clopper-pearson"))
 add("two", list(n = 100, p1 = 0.3, p2 = 0.5, group_rate = 2))
 add("two", list(n = 100, p1 = 0.3, p2 = 0.5, group_rate = 1.5,
                  correct = TRUE, strict = TRUE, alternative = "one.sided"))

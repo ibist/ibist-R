@@ -107,7 +107,8 @@ prop_1s_ci <- function(
   })
   labels <- rows$method
   labels[correct & labels %in% c("wald", "wilson")] <-
-    paste0(labels[correct & labels %in% c("wald", "wilson")], "-cc")
+    paste0(labels[correct & labels %in% c("wald", "wilson")],
+           "-corrected")
   labels[midp & rows$method == "clopper-pearson"] <- "clopper-pearson-midp"
   if (length(counts$x) > 1L) {
     labels <- paste0(labels, "[", rows$input, "]")

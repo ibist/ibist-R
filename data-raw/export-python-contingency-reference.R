@@ -31,7 +31,7 @@ for (i in 1:40) {
 suppressWarnings({
   for (name in names(tables)) {
     tab <- tables[[name]]
-    for (method in c("pearson", "lr")) {
+    for (method in c("pearson", "likelihood-ratio")) {
       for (correct in c(FALSE, if (method == "pearson" && nrow(tab) == 2 &&
                                    ncol(tab) == 2) TRUE)) {
         result <- indep_test(tab, method = method, correct = correct)

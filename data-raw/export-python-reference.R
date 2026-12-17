@@ -24,7 +24,7 @@ for (name in names(cases)) {
   tab <- matrix(cases[[name]], nrow = 2, byrow = TRUE)
   for (level in c(0.90, 0.95, 0.99)) {
     for (midp in c(FALSE, TRUE)) {
-      methods <- c(if (all(tab > 0)) "wald", "gart", "cornfield", "bp")
+      methods <- c(if (all(tab > 0)) "wald", "gart", "cornfield", "baptista-pike")
       result <- or_2x2_ci(tab, method = methods, conf_level = level,
                           midp = midp)
       # JSON strings preserve unbounded limits without nonstandard Infinity.

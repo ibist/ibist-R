@@ -15,7 +15,7 @@ as `or_2x2_ci(x, conf_level = 0.95)`.
 
 `indep_test(x, method = "pearson")` wraps `stats::chisq.test()` for
 contingency-table independence, with continuity correction off by default.
-Use `method = "lr"` for the likelihood-ratio G-squared test. Both return
+Use `method = "likelihood-ratio"` for the likelihood-ratio G-squared test. Both return
 observed and expected cell counts alongside the test results. Set
 `correct = TRUE` for Yates' correction in Pearson's test of a 2 x 2 table.
 Use `method = "fisher"` to wrap `stats::fisher.test()` for 2 x 2 or larger

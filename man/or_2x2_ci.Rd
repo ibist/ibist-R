@@ -7,7 +7,7 @@
 or_2x2_ci(
   x,
   conf_level = 0.95,
-  method = c("wald", "gart", "cornfield", "bp"),
+  method = c("wald", "gart", "cornfield", "baptista-pike"),
   midp = FALSE,
   side = NULL,
   alternative = NULL,
@@ -22,7 +22,7 @@ or_2x2_ci(
 
 \item{method}{Method or methods for confidence interval. One or more of
 \code{"wald"}, \code{"gart"}, \code{"cornfield"}, or
-\code{"bp"}.}
+\code{"baptista-pike"}.}
 
 \item{midp}{Logical; should the conditional exact method be modified using
 mid-p probabilities? The default is \code{FALSE}.}
@@ -66,7 +66,7 @@ log odds-ratio scale. The addition of 0.5 to every cell is the
 Haldane--Anscombe correction, introduced independently by Haldane (1956)
 and Anscombe (1956). The \code{"gart"} method applies this correction
 using the interval construction in Gart (1966). The \code{"cornfield"} method
-inverts two one-sided conditional tests, while the \code{"bp"} method
+inverts two one-sided conditional tests, while the \code{"baptista-pike"} method
 inverts a two-sided conditional test ordered
 by null probabilities. Both use the noncentral hypergeometric distribution.
 Setting \code{midp = TRUE} subtracts half the observed-table probability
@@ -79,7 +79,7 @@ tab <- matrix(c(7, 27, 1, 33), nrow = 2, byrow = TRUE)
 or_2x2_ci(tab)
 or_2x2_ci(tab, method = "gart")
 or_2x2_ci(tab, method = "cornfield")
-or_2x2_ci(tab, method = "bp", midp = TRUE)
+or_2x2_ci(tab, method = "baptista-pike", midp = TRUE)
 
 }
 \references{

@@ -70,7 +70,8 @@ test_that("new one-sided methods use one tail rather than two-sided limits", {
   tab <- matrix(c(7, 27, 1, 33), 2, byrow = TRUE)
   calls <- list(
     function(...) rate_1s_ci(5, 10, method =
-                              c("exact", "score", "wh", "wald", "log"), ...),
+                              c("exact", "score", "wilson-hilferty", "wald",
+                                "log"), ...),
     function(...) rate_2s_ci(c(12, 5), c(100, 80),
                               method = c("log", "score", "exact"), ...),
     function(...) or_2x2_ci(tab, method = c("wald", "gart", "cornfield"), ...),
@@ -78,7 +79,8 @@ test_that("new one-sided methods use one tail rather than two-sided limits", {
                                 c("wald", "wilson", "clopper-pearson",
                                   "midp"), ...),
     function(...) prop_paired_ci(7, 3, 20, method =
-                                  c("wald", "waldcc", "agresti-min"), ...),
+                                  c("wald", "agresti-min"),
+                                correct = TRUE, ...),
     function(...) or_common_ci(list(tab, tab), ...)
   )
   for (call in calls) {
@@ -90,15 +92,19 @@ test_that("new one-sided methods use one tail rather than two-sided limits", {
   }
   for (level in c(0.2, 0.8, 0.95)) {
     for (side in c("lower", "upper")) {
-      bp <- or_2x2_ci(tab, method = "bp", side = side, conf_level = level)
+      baptista_pike <- or_2x2_ci(
+        tab, method = "baptista-pike", side = side, conf_level = level
+      )
       cf <- or_2x2_ci(tab, method = "cornfield", side = side,
                        conf_level = level)
-      expect_equal(as.numeric(bp$conf.int), as.numeric(cf$conf.int))
+      expect_equal(as.numeric(baptista_pike$conf.int), as.numeric(cf$conf.int))
       blaker <- or_paired_ci(tab, method = "blaker", side = side,
                              conf_level = level)
-      cp <- or_paired_ci(tab, method = "clopper-pearson", side = side,
-                         conf_level = level)
-      expect_equal(as.numeric(blaker$conf.int), as.numeric(cp$conf.int))
+      clopper_pearson <- or_paired_ci(
+        tab, method = "clopper-pearson", side = side, conf_level = level
+      )
+      expect_equal(as.numeric(blaker$conf.int),
+                   as.numeric(clopper_pearson$conf.int))
     }
   }
 })

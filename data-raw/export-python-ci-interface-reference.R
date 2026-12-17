@@ -14,9 +14,9 @@ specs <- list(
   list(name = "rr_2x2_ci", args = list(x = tab),
        methods = c("koopman", "katz")),
   list(name = "or_2x2_ci", args = list(x = tab),
-       methods = c("wald", "gart", "cornfield", "bp")),
+       methods = c("wald", "gart", "cornfield", "baptista-pike")),
   list(name = "rate_1s_ci", args = list(x = 5, exposure = 10),
-       methods = c("exact", "score", "wh", "wald", "log")),
+       methods = c("exact", "score", "wilson-hilferty", "wald", "log")),
   list(name = "rate_2s_ci", args = list(x = c(9, 12), exposure = c(2, 7)),
        methods = c("log", "score", "exact"))
 )

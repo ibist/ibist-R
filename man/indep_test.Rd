@@ -6,7 +6,7 @@
 \usage{
 indep_test(
   x,
-  method = c("pearson", "lr", "fisher"),
+  method = c("pearson", "likelihood-ratio", "fisher"),
   correct = FALSE,
   ...,
   asym_check = FALSE
@@ -16,7 +16,7 @@ indep_test(
 \item{x}{A two-dimensional matrix or table of non-negative integer counts,
 with at least two rows and two columns and positive marginal totals.}
 
-\item{method}{The test: \code{"pearson"} (default), \code{"lr"}
+\item{method}{The test: \code{"pearson"} (default), \code{"likelihood-ratio"}
 (likelihood ratio), or \code{"fisher"}.}
 
 \item{correct}{Logical. Apply Yates' continuity correction to Pearson's
@@ -101,7 +101,7 @@ continuity corrections are not implemented.
 \examples{
 screening <- matrix(c(1366, 14205, 383, 4983), nrow = 2, byrow = TRUE)
 indep_test(screening)
-indep_test(screening, method = "lr")
+indep_test(screening, method = "likelihood-ratio")
 indep_test(screening, correct = TRUE)
 indep_test(screening)$expected
 small <- matrix(c(7, 77, 2, 90), nrow = 2, byrow = TRUE)

@@ -62,7 +62,7 @@ for (x in c(0, 1, 5, 411)) {
   for (exposure in c(1, 10, 25800)) {
     for (level in c(0.8, 0.95, 0.99)) {
       for (correct in c(FALSE, TRUE)) {
-        methods <- c("exact", "score", "wh", "wald", "log")
+        methods <- c("exact", "score", "wilson-hilferty", "wald", "log")
         result <- rate_1s_ci(x, exposure, conf_level = level,
                              method = methods, correct = correct)
         rates[[length(rates) + 1L]] <- list(
@@ -70,7 +70,7 @@ for (x in c(0, 1, 5, 411)) {
           options = list(conf_level = level, method = as.list(methods),
                          correct = correct),
           estimate = unname(result$estimate), conf_int = limits(result),
-          negative_wh_lower = x == 0 && correct
+          negative_wilson_hilferty_lower = x == 0 && correct
         )
       }
     }

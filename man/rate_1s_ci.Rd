@@ -8,7 +8,7 @@ rate_1s_ci(
   x,
   exposure = 1,
   conf_level = 0.95,
-  method = c("exact", "score", "wh", "wald", "log"),
+  method = c("exact", "score", "wilson-hilferty", "wald", "log"),
   correct = TRUE,
   side = NULL,
   alternative = NULL,
@@ -27,13 +27,14 @@ rate_1s_ci(
 \itemize{
   \item \code{"exact"}: Exact (Garwood) interval
   \item \code{"score"}: Score interval (inversion of score test)
-  \item \code{"wh"}: Wilson-Hilferty interval
+  \item \code{"wilson-hilferty"}: Wilson-Hilferty interval
   \item \code{"wald"}: Wald interval (normal approximation)
   \item \code{"log"}: Log-transformed interval
 }}
 
 \item{correct}{Logical. Apply continuity correction for
-\code{"score"}, \code{"wh"}, and \code{"wald"} methods. Default is TRUE.}
+\code{"score"}, \code{"wilson-hilferty"}, and \code{"wald"}
+methods. Default is TRUE.}
 
 \item{side}{Interval form: \code{"two.sided"} (default),
 \code{"lower"}, or \code{"upper"}. An omitted (\code{NULL}) value

@@ -15,7 +15,7 @@ test_that("Pearson wraps chisq.test with explicit correction defaults", {
 
 test_that("likelihood ratio matches a hand calculation with a zero cell", {
   tab <- matrix(c(0, 20, 10, 10), nrow = 2, byrow = TRUE)
-  result <- indep_test(tab, method = "lr")
+  result <- indep_test(tab, method = "likelihood-ratio")
   # Expected counts are (5, 15) in each row; 0 log(0/E) contributes zero.
   expected.statistic <- 2 * (20 * log(4 / 3) + 10 * log(2) +
                               10 * log(2 / 3))
@@ -40,7 +40,7 @@ test_that("RxC likelihood ratio agrees with an independent Poisson model", {
                                 risk = c("low", "medium", "high")))
   cells <- as.data.frame(as.table(tab))
   fit <- stats::glm(Freq ~ size + risk, family = stats::poisson(), data = cells)
-  result <- indep_test(tab, method = "lr")
+  result <- indep_test(tab, method = "likelihood-ratio")
   expect_equal(unname(result$statistic), stats::deviance(fit),
                tolerance = 1e-10)
   expect_equal(unname(result$parameter), stats::df.residual(fit))
@@ -54,7 +54,7 @@ test_that("RxC likelihood ratio agrees with an independent Poisson model", {
                                       dimnames = dimnames(tab)),
                tolerance = 1e-10)
   expect_identical(result$observed, tab)
-  for (method in c("pearson", "lr")) {
+  for (method in c("pearson", "likelihood-ratio")) {
     original <- indep_test(tab, method = method)
     transposed <- indep_test(t(tab), method = method)
     permuted <- indep_test(tab[c(3, 1, 2), c(2, 3, 1)], method = method)
@@ -65,7 +65,7 @@ test_that("RxC likelihood ratio agrees with an independent Poisson model", {
 
 test_that("breast screening matches the validated book comparison", {
   tab <- matrix(c(1366, 383, 14205, 4983), nrow = 2)
-  result <- indep_test(tab, method = "lr")
+  result <- indep_test(tab, method = "likelihood-ratio")
   # Also checked against DescTools 0.99.60 GTest(correct = "none").
   expect_equal(unname(result$statistic), 14.3788943329454, tolerance = 1e-10)
   expect_equal(unname(result$p.value), 0.00014946825536589, tolerance = 1e-10)
@@ -74,7 +74,7 @@ test_that("breast screening matches the validated book comparison", {
 test_that("independence gives zero and sparse tables warn for either method", {
   independent <- matrix(c(10, 20, 30, 20, 40, 60), 2, byrow = TRUE)
   sparse <- matrix(c(0, 2, 3, 0), 2)
-  for (method in c("pearson", "lr")) {
+  for (method in c("pearson", "likelihood-ratio")) {
     result <- indep_test(independent, method = method)
     expect_equal(unname(result$statistic), 0)
     expect_equal(unname(result$p.value), 1)
@@ -105,7 +105,7 @@ test_that("independence tests reject invalid counts, margins, and options", {
     expect_error(indep_test(tab, correct = correct), "must be TRUE or FALSE")
   }
   expect_error(indep_test(tab, method = "unknown"), "arg")
-  expect_error(indep_test(tab, method = "lr", correct = TRUE),
+  expect_error(indep_test(tab, method = "likelihood-ratio", correct = TRUE),
                "only available for Pearson")
   expect_error(indep_test(matrix(10, 2, 3), correct = TRUE),
                "only available for Pearson")

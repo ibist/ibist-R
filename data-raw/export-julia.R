@@ -24,7 +24,7 @@ number <- function(x) {
 for (side in c("lower", "upper")) {
   for (level in c(0.2, 0.95)) {
     for (midp in c(FALSE, TRUE)) {
-      methods <- c("wald", "gart", "cornfield", "bp", "cornfield")
+      methods <- c("wald", "gart", "cornfield", "baptista-pike", "cornfield")
       result <- or_2x2_ci(tab, method = methods, conf_level = level,
                           midp = midp, side = side)
       cases[[length(cases) + 1L]] <- list(
