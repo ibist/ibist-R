@@ -40,8 +40,8 @@ test_that("aggregated count datasets have valid counts and exposure", {
     data.frame(
       dbp = c(8L, 8L),
       gender = factor(c("Women", "Men"), levels = levels(midbp$gender)),
-      cases = c(193L, 40L),
-      pyears = c(12965.7, 6687.3)
+      cases = c(40L, 193L),
+      pyears = c(6687.3, 12965.7)
     )
   )
   expect_true(all(mihdl$cases >= 0))
