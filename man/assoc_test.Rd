@@ -97,8 +97,9 @@ to [-1, 1]. Intervals use estimation variances and need not invert tests.
 
 \code{method = "cmh"} supports Pearson and Spearman only. It uses the
 CMH linear-by-linear statistic, with signed statistic \eqn{Z=r\sqrt{n-1}} and
-\code{chisq = Z^2}. This is different from multinomial inference for the
-same coefficient. No CMH confidence interval is supplied. Ordinal methods
+The reported \code{chisq} is \eqn{Z^2}. This is different from multinomial
+inference for the same coefficient. No CMH confidence interval is supplied.
+Ordinal methods
 drop empty margins; see the underlying functions for score definitions.
 
 Incompatible measure/method combinations are errors, including mixed

@@ -69,8 +69,8 @@
 #' checks retain counts, exposures, method order, repetitions, and CI side.
 #'
 #' One-rate intervals report observed events and plug-in Poisson skewness
-#' 1/sqrt(x). Book Chapter 21 uses observed x >= 50 for ordinary Wald and
-#' x >= 10 for log-Wald and uncorrected score. Its practical recommendations
+#' \eqn{1/\sqrt{x}}. Book Chapter 21 uses observed x >= 50 for ordinary Wald
+#' and x >= 10 for log-Wald and uncorrected score. Its practical recommendations
 #' include uncorrected WH for small counts and give no binary cutoff for
 #' WH or corrected score, so those conditions remain NA. Exact procedures are
 #' marked not applicable, including exact fallbacks for zero-event log
