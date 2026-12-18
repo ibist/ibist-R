@@ -30,14 +30,15 @@ cases <- list()
 rows <- function(x) lapply(seq_len(nrow(x)), function(i) unname(x[i, ]))
 add <- function(label, x, y, n, family = "binomial", link = NULL,
                 method = c("pearson", "deviance"), offset = rep(0, length(y)),
-                g = 10) {
+                n_groups = 10) {
   if (is.null(link)) link <- if (family == "binomial") "logit" else "log"
   fam <- if (family == "binomial") stats::binomial(link) else
     stats::poisson(link)
   response <- if (family == "binomial") y/n else y
   fit <- stats::glm(response ~ x-1, family = fam, weights = n, offset = offset,
                     control = stats::glm.control(epsilon = 1e-12))
-  result <- suppressWarnings(glm_gof(fit, method, g))
+  result <- suppressWarnings(glm_gof(fit, method,
+                                     n_groups = n_groups))
   tests <- if (inherits(result, "htest")) list(result) else result
   output <- lapply(unname(tests), function(z) list(
     statistic = unname(z$statistic),
@@ -45,7 +46,8 @@ add <- function(label, x, y, n, family = "binomial", link = NULL,
     groups = rows(as.matrix(z$groups))))
   cases[[length(cases) + 1L]] <<- list(label = label,
     model = list(x = rows(x), y = y, n = n, family = family, link = link,
-                 offset = offset), args = list(method = as.list(method), g = g),
+    offset = offset), args = list(method = as.list(method),
+                                  n_groups = n_groups),
     result = output)
 }
 x <- cbind(1, seq(25, 75, 10))
@@ -53,7 +55,7 @@ y <- c(0, 0, 0, 7, 6, 17)
 n <- c(14, 20, 19, 18, 12, 17)
 add("sas-binomial", x, y, n)
 add("logistic-extra-methods", x, y, n,
-    method = c("hosmer-lemeshow", "osius-rojek", "stukel"), g = 5)
+    method = c("hosmer-lemeshow", "osius-rojek", "stukel"), n_groups = 5)
 add("probit", x, y, n, link = "probit")
 add("aliased-and-repeated", cbind(x, x[, 2]), y, n,
     method = c("deviance", "pearson", "deviance"))

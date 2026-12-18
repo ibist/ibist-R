@@ -220,7 +220,8 @@ supported numerically in the paper and remains a conjecture.
 In the renal-stone example (12, 4, 38), the 95% limits are
 (-0.02015857, 0.42043567). Direct integration against the beta density
 confirms both endpoint probabilities. The book's exact2x2 1.7.0 limits
-differ by less than 1e-5 in this example. Python and Julia ports are pending.
+differ by less than 1e-5 in this example. Python implements the same method
+with numerical integration and root finding; Julia remains pending.
 
 ### Attributable measures
 
@@ -631,25 +632,24 @@ Pearson and deviance support binomial and Poisson GLMs; Hosmer-Lemeshow,
 Osius-Rojek, and Stukel require binomial logit models. One method returns
 htest/TestResult, multiple methods return ordered ibist_glm_gof_tests /
 GLMGOFResults collections. Preserve order and repetitions; p-values are
-unadjusted. Default method is pearson; g=10 controls only Hosmer-Lemeshow.
+unadjusted. Default method is pearson; n_groups=10 controls only
+Hosmer-Lemeshow.
 
 Use integer counts/trial/frequency weights, grouped by identical design
 rows AND offsets. Exclude zero-weight rows, including their boundary
 predictions. Reject unsupported families, estimated dispersion, missing
-retained inputs, and active boundary means. No automatic pooling or method
-switching occurs. R uses glm_gof() as the general GLM goodness-of-fit interface
-and output; pooling rules are not transferred into the new interface.
+retained inputs, and active boundary means. Pooling is disabled by default;
+the optional pool argument applies to Pearson and deviance in both packages.
+R and Python use glm_gof() as the general GLM goodness-of-fit interface.
 
 All five methods are asymptotic. Use actual groups and estimable rank;
 Hosmer-Lemeshow uses SAS target-frequency groups and probability ties at
-14 significant digits by default (grouping="target"). R also supports
-grouping="quantile"
-using unique type-7 sample quantiles, right-closed groups, and frequency
-weights interpreted as repeated subjects. A quantile within a tied mass
-puts the whole mass in the group ending at that probability. Empty groups
-are dropped, and df is actual group count minus two. Retain the selected
-rule in results and diagnostics. Quantile grouping applies only to HL;
-Python translation remains deferred until R stabilizes.
+14 significant digits by default (grouping="target"). Both packages also
+support grouping="quantile", using unique type-7 sample quantiles,
+right-closed groups, and frequency weights interpreted as repeated subjects.
+A quantile within a tied mass puts the whole mass in the group ending at that
+probability. Empty groups are dropped, and df is actual group count minus two.
+Quantile grouping applies only to Hosmer-Lemeshow.
 Osius-Rojek uses SAS J-centering. Stukel uses an
 efficient score test, not an augmented likelihood-ratio fit, and accounts
 for a rank-one increment when necessary. Column-scaled SVD uses 1e-10

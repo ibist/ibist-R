@@ -9,9 +9,12 @@
 glm_gof(
   fit,
   method = "pearson",
-  g = 10,
-  asym_check = FALSE,
-  grouping = "target"
+  n_groups = 10,
+  grouping = "target",
+  pool = FALSE,
+  min_n = 5,
+  min_expected = 5,
+  asym_check = FALSE
 )
 
 \method{as.data.frame}{ibist_glm_gof_tests}(x, ...)
@@ -29,18 +32,29 @@ Retain y=TRUE and either model=TRUE or x=TRUE when fitting.}
 \code{"stukel"}. The last three require a binomial logit model.
 Order and repetitions are retained; p-values are unadjusted.}
 
-\item{g}{Requested number of Hosmer-Lemeshow risk groups, integer >= 3.
+\item{n_groups}{Requested number of Hosmer-Lemeshow risk groups,
+integer >= 3.
 Tied fitted probabilities are kept together; actual groups can be fewer.
 SAS grouping identifies ties at 14 significant digits for stability.}
+
+\item{grouping}{Hosmer-Lemeshow grouping rule, \code{"target"} (default)
+or \code{"quantile"}. Quantile grouping uses type-7 sample quantiles
+(Hyndman and Fan, 1996). Both rules retain ties.}
+
+\item{pool}{Logical; pool adjacent covariate-pattern groups for Pearson and
+deviance tests until the count thresholds are met. Default \code{FALSE}.
+With multiple methods, pooling applies only to Pearson and deviance.}
+
+\item{min_n}{Minimum total count for each pooled group. Default 5.}
+
+\item{min_expected}{Minimum expected event count for each pooled group.
+Default 5. Pooling proceeds in fitted-mean order and merges any remainder
+into the preceding group.}
 
 \item{asym_check}{Logical; attach approximation diagnostics under
 \code{diagnostics}. Default \code{FALSE}. Standalone checks are also
 available through \code{asym_check(glm_gof, fit = fit, ...)} and
 \code{asym_check(result)} without computing a test in the pre-check.}
-
-\item{grouping}{Hosmer-Lemeshow grouping rule, \code{"target"} (default)
-or \code{"quantile"}. Quantile grouping uses type-7 sample quantiles,
-as in \code{ResourceSelection::hoslem.test()}. Both rules retain ties.}
 
 \item{x}{An ordered collection of GLM goodness-of-fit tests.}
 
@@ -50,7 +64,8 @@ as in \code{ResourceSelection::hoslem.test()}. Both rules retain ties.}
 One method returns an htest with statistic, parameter (df), p.value,
   test.method, family, link, and groups. Multiple methods return an ordered
   \code{ibist_glm_gof_tests} list of these objects, with a combined summary.
-  Hosmer-Lemeshow results also retain \code{grouping} and print its rule.
+  Hosmer-Lemeshow results also retain \code{grouping} and print its rule;
+  Pearson/deviance results record whether pooling was used.
   Inputs needed for diagnostic post-checks are retained independently of
   the asym_check option. No model fit is stored in the result.
 }
@@ -64,11 +79,16 @@ Binomial responses may be numeric binary outcomes, two-level factors,
 weighted proportions, or success/failure matrices. For a factor response,
 \code{stats::glm()} treats the first level as failure and the second as
 success.
-Groups have observed events O, expected events E, trial totals n
-(or Poisson frequency totals), and model rank r; df is J-r. No automatic
-pooling is done. Small expected counts can invalidate the chi-square
+Groups have observed events \eqn{O}, expected events \eqn{E}, trial totals
+\eqn{n} (or Poisson frequency totals), and model rank \eqn{r}; df is
+\eqn{J-r}. Optional pooling merges adjacent covariate-pattern groups in
+fitted-mean order for
+Pearson and deviance tests. It does not apply to the other methods. Small
+expected counts can invalidate the chi-square
 reference. Poisson aggregation assesses grouped means, not all aspects of
 individual-count dispersion. Offsets and exposure offsets are retained.
+When pooling is used, returned groups and degrees of freedom reflect the
+pooled groups.
 
 For grouped binomial data, the Pearson statistic is
 \deqn{X_P^2=\sum_g
@@ -99,21 +119,27 @@ and trials in risk group \eqn{h}, its statistic is
 compared with \eqn{\chi^2_{H-2}}.
 
 Osius-Rojek follows the SAS normal standardization: center the profile
-Pearson statistic at J, not J-r. For profile trial totals n and probabilities
-p, its variance is 2*sum(1-1/n) plus the squared norm of the residuals from
-projecting (1-2p)/sqrt(n*p*(1-p)) onto the weighted model space. The reported
-statistic is the squared standardized statistic, with one df. This gives
+Pearson statistic at \eqn{J}, not \eqn{J-r}. For profile trial totals
+\eqn{n_i} and probabilities \eqn{p_i}, its variance is
+\eqn{2\sum_i(1-1/n_i)} plus the squared norm of the residuals from
+projecting \eqn{(1-2p_i)/\sqrt{n_i p_i(1-p_i)}} onto the weighted model
+space. The reported statistic is the squared standardized statistic, with
+one df. This gives
 a two-sided normal-test p-value. Hosmer et al. (1997), pp. 978-979, also
 describes conditional-moment corrections and scaled chi-square calibration
 for small samples; those refinements are not implemented here.
 
-Stukel uses a score test of eta^2*I(eta>=0) and eta^2*I(eta<0), where eta
-includes offsets. Weighted projection removes nuisance model terms. Degrees
-of freedom equal the estimable increment, which can be one instead of two.
+Stukel uses a score test of \eqn{\eta^2 I(\eta\ge0)} and
+\eqn{\eta^2 I(\eta<0)}, where \eqn{\eta} includes offsets. Weighted
+projection removes nuisance model terms. Degrees of freedom equal the
+estimable increment, which can be one instead of two.
 No augmented model is fitted. Singular or zero-variance tests are errors.
-Stable projections use column-scaled SVD with relative tolerance 1e-10.
-Projection noise below 1e-10*max(original column norm, 1) is discarded.
-Standardizing variances <= 1e-12 are treated as numerically degenerate.
+Stable projections use column-scaled SVD with relative tolerance
+\eqn{10^{-10}}. Projection noise below
+\eqn{10^{-10}\max(c_j,1)} is discarded, where \eqn{c_j} is the original
+norm of a column.
+Standardizing variances \eqn{\le10^{-12}} are treated as numerically
+degenerate.
 
 All five methods are asymptotic. Binomial Pearson/deviance checks apply
 Chapter 11's \eqn{n_g\hat\pi_g(1-\hat\pi_g)\ge5} guideline within each
@@ -121,13 +147,14 @@ covariate-pattern group to operationalize Chapter 16's requirement for
 large groups. Hosmer-Lemeshow applies it within risk groups and also checks
 actual group count \eqn{H\ge6}, after retaining ties. This application of
 Chapter 11 is explicit; Chapter 16 does not prescribe that numeric cutoff.
-Pattern sizes and G/n are reported without inventing a cutoff for
-Chapter 16's requirement that G be much smaller than n.
+Pattern sizes and \eqn{G/n} are reported without inventing a cutoff for
+Chapter 16's requirement that \eqn{G} be much smaller than \eqn{n}.
 
 Poisson Pearson/deviance checks use all fitted expected counts >= 5 as a
 conservative Chapter 23 screen. The number below 2 and fraction below 5
 are reported, without inventing a percentage cutoff for ``many'' counts.
-These guidelines do not certify finite-sample accuracy or trigger pooling.
+These guidelines do not certify finite-sample accuracy. Pooling is applied
+only when requested with \code{pool = TRUE}.
 
 Osius-Rojek and Stukel adequacy is unassessed (\code{condition.met = NA}):
 no finite-sample adequacy cutoff is established by the reviewed sources.
@@ -167,9 +194,10 @@ SAS Institute. SAS/STAT User's Guide, LOGISTIC Procedure,
   Hosmer, Hosmer, le Cessie, and Lemeshow (1997), A comparison of
   goodness-of-fit tests for the logistic regression model.
   Statistics in Medicine 16, 965-980.
+  Hyndman, R. J., and Fan, Y. (1996). Sample quantiles in statistical
+  packages. The American Statistician 50(4), 361-365.
+  \doi{10.1080/00031305.1996.10473566}.
   Stukel (1988), JASA 83, 426-431.
-  ResourceSelection, source for hoslem.test (quantile grouping).
-  \url{https://github.com/cran/ResourceSelection/blob/HEAD/R/hoslem.test.R}.
 
   Companion textbook, Chapter 11 (binomial approximation guideline),
   Chapter 16, Calibration (grouped logistic and Hosmer-Lemeshow tests),

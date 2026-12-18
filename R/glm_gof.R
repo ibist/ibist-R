@@ -11,16 +11,24 @@
 #'   \code{"deviance"}, \code{"hosmer-lemeshow"}, \code{"osius-rojek"}, or
 #'   \code{"stukel"}. The last three require a binomial logit model.
 #'   Order and repetitions are retained; p-values are unadjusted.
-#' @param g Requested number of Hosmer-Lemeshow risk groups, integer >= 3.
+#' @param n_groups Requested number of Hosmer-Lemeshow risk groups,
+#'   integer >= 3.
 #'   Tied fitted probabilities are kept together; actual groups can be fewer.
 #'   SAS grouping identifies ties at 14 significant digits for stability.
+#' @param grouping Hosmer-Lemeshow grouping rule, \code{"target"} (default)
+#'   or \code{"quantile"}. Quantile grouping uses type-7 sample quantiles
+#'   (Hyndman and Fan, 1996). Both rules retain ties.
+#' @param pool Logical; pool adjacent covariate-pattern groups for Pearson and
+#'   deviance tests until the count thresholds are met. Default \code{FALSE}.
+#'   With multiple methods, pooling applies only to Pearson and deviance.
+#' @param min_n Minimum total count for each pooled group. Default 5.
+#' @param min_expected Minimum expected event count for each pooled group.
+#'   Default 5. Pooling proceeds in fitted-mean order and merges any remainder
+#'   into the preceding group.
 #' @param asym_check Logical; attach approximation diagnostics under
 #'   \code{diagnostics}. Default \code{FALSE}. Standalone checks are also
 #'   available through \code{asym_check(glm_gof, fit = fit, ...)} and
 #'   \code{asym_check(result)} without computing a test in the pre-check.
-#' @param grouping Hosmer-Lemeshow grouping rule, \code{"target"} (default)
-#'   or \code{"quantile"}. Quantile grouping uses type-7 sample quantiles,
-#'   as in \code{ResourceSelection::hoslem.test()}. Both rules retain ties.
 #'
 #' @details
 #' Pearson and deviance aggregate identical model-matrix rows AND offsets.
@@ -28,11 +36,16 @@
 #' weighted proportions, or success/failure matrices. For a factor response,
 #' \code{stats::glm()} treats the first level as failure and the second as
 #' success.
-#' Groups have observed events O, expected events E, trial totals n
-#' (or Poisson frequency totals), and model rank r; df is J-r. No automatic
-#' pooling is done. Small expected counts can invalidate the chi-square
+#' Groups have observed events \eqn{O}, expected events \eqn{E}, trial totals
+#' \eqn{n} (or Poisson frequency totals), and model rank \eqn{r}; df is
+#' \eqn{J-r}. Optional pooling merges adjacent covariate-pattern groups in
+#' fitted-mean order for
+#' Pearson and deviance tests. It does not apply to the other methods. Small
+#' expected counts can invalidate the chi-square
 #' reference. Poisson aggregation assesses grouped means, not all aspects of
 #' individual-count dispersion. Offsets and exposure offsets are retained.
+#' When pooling is used, returned groups and degrees of freedom reflect the
+#' pooled groups.
 #'
 #' For grouped binomial data, the Pearson statistic is
 #' \deqn{X_P^2=\sum_g
@@ -63,21 +76,27 @@
 #' compared with \eqn{\chi^2_{H-2}}.
 #'
 #' Osius-Rojek follows the SAS normal standardization: center the profile
-#' Pearson statistic at J, not J-r. For profile trial totals n and probabilities
-#' p, its variance is 2*sum(1-1/n) plus the squared norm of the residuals from
-#' projecting (1-2p)/sqrt(n*p*(1-p)) onto the weighted model space. The reported
-#' statistic is the squared standardized statistic, with one df. This gives
+#' Pearson statistic at \eqn{J}, not \eqn{J-r}. For profile trial totals
+#' \eqn{n_i} and probabilities \eqn{p_i}, its variance is
+#' \eqn{2\sum_i(1-1/n_i)} plus the squared norm of the residuals from
+#' projecting \eqn{(1-2p_i)/\sqrt{n_i p_i(1-p_i)}} onto the weighted model
+#' space. The reported statistic is the squared standardized statistic, with
+#' one df. This gives
 #' a two-sided normal-test p-value. Hosmer et al. (1997), pp. 978-979, also
 #' describes conditional-moment corrections and scaled chi-square calibration
 #' for small samples; those refinements are not implemented here.
 #'
-#' Stukel uses a score test of eta^2*I(eta>=0) and eta^2*I(eta<0), where eta
-#' includes offsets. Weighted projection removes nuisance model terms. Degrees
-#' of freedom equal the estimable increment, which can be one instead of two.
+#' Stukel uses a score test of \eqn{\eta^2 I(\eta\ge0)} and
+#' \eqn{\eta^2 I(\eta<0)}, where \eqn{\eta} includes offsets. Weighted
+#' projection removes nuisance model terms. Degrees of freedom equal the
+#' estimable increment, which can be one instead of two.
 #' No augmented model is fitted. Singular or zero-variance tests are errors.
-#' Stable projections use column-scaled SVD with relative tolerance 1e-10.
-#' Projection noise below 1e-10*max(original column norm, 1) is discarded.
-#' Standardizing variances <= 1e-12 are treated as numerically degenerate.
+#' Stable projections use column-scaled SVD with relative tolerance
+#' \eqn{10^{-10}}. Projection noise below
+#' \eqn{10^{-10}\max(c_j,1)} is discarded, where \eqn{c_j} is the original
+#' norm of a column.
+#' Standardizing variances \eqn{\le10^{-12}} are treated as numerically
+#' degenerate.
 #'
 #' All five methods are asymptotic. Binomial Pearson/deviance checks apply
 #' Chapter 11's \eqn{n_g\hat\pi_g(1-\hat\pi_g)\ge5} guideline within each
@@ -85,13 +104,14 @@
 #' large groups. Hosmer-Lemeshow applies it within risk groups and also checks
 #' actual group count \eqn{H\ge6}, after retaining ties. This application of
 #' Chapter 11 is explicit; Chapter 16 does not prescribe that numeric cutoff.
-#' Pattern sizes and G/n are reported without inventing a cutoff for
-#' Chapter 16's requirement that G be much smaller than n.
+#' Pattern sizes and \eqn{G/n} are reported without inventing a cutoff for
+#' Chapter 16's requirement that \eqn{G} be much smaller than \eqn{n}.
 #'
 #' Poisson Pearson/deviance checks use all fitted expected counts >= 5 as a
 #' conservative Chapter 23 screen. The number below 2 and fraction below 5
 #' are reported, without inventing a percentage cutoff for ``many'' counts.
-#' These guidelines do not certify finite-sample accuracy or trigger pooling.
+#' These guidelines do not certify finite-sample accuracy. Pooling is applied
+#' only when requested with \code{pool = TRUE}.
 #'
 #' Osius-Rojek and Stukel adequacy is unassessed (\code{condition.met = NA}):
 #' no finite-sample adequacy cutoff is established by the reviewed sources.
@@ -117,7 +137,8 @@
 #' @return One method returns an htest with statistic, parameter (df), p.value,
 #'   test.method, family, link, and groups. Multiple methods return an ordered
 #'   \code{ibist_glm_gof_tests} list of these objects, with a combined summary.
-#'   Hosmer-Lemeshow results also retain \code{grouping} and print its rule.
+#'   Hosmer-Lemeshow results also retain \code{grouping} and print its rule;
+#'   Pearson/deviance results record whether pooling was used.
 #'   Inputs needed for diagnostic post-checks are retained independently of
 #'   the asym_check option. No model fit is stored in the result.
 #' @references SAS Institute. SAS/STAT User's Guide, LOGISTIC Procedure,
@@ -130,9 +151,10 @@
 #'   Hosmer, Hosmer, le Cessie, and Lemeshow (1997), A comparison of
 #'   goodness-of-fit tests for the logistic regression model.
 #'   Statistics in Medicine 16, 965-980.
+#'   Hyndman, R. J., and Fan, Y. (1996). Sample quantiles in statistical
+#'   packages. The American Statistician 50(4), 361-365.
+#'   \doi{10.1080/00031305.1996.10473566}.
 #'   Stukel (1988), JASA 83, 426-431.
-#'   ResourceSelection, source for hoslem.test (quantile grouping).
-#'   \url{https://github.com/cran/ResourceSelection/blob/HEAD/R/hoslem.test.R}.
 #'
 #'   Companion textbook, Chapter 11 (binomial approximation guideline),
 #'   Chapter 16, Calibration (grouped logistic and Hosmer-Lemeshow tests),
@@ -144,13 +166,18 @@
 #' fit <- glm(cbind(y, n-y) ~ age, data = d, family = binomial())
 #' glm_gof(fit, method = c("pearson", "deviance"), asym_check = TRUE)
 #' @export
-glm_gof <- function(fit, method = "pearson", g = 10, asym_check = FALSE,
-                    grouping = "target") {
+glm_gof <- function(fit, method = "pearson", n_groups = 10,
+                    grouping = "target", pool = FALSE,
+                    min_n = 5, min_expected = 5, asym_check = FALSE) {
   .asymcheck_flag(asym_check, "asym_check")
   data <- .glm_gof_data(fit)
-  method <- .glm_gof_methods(method, g, data, grouping)
+  method <- .glm_gof_methods(method, n_groups, data, grouping, pool,
+                              min_n, min_expected)
   results <- lapply(method, function(name) {
-    parts <- .glm_gof_parts(data, name, g, grouping = grouping)
+    parts <- .glm_gof_parts(
+      data, name, n_groups, grouping = grouping,
+      pool = pool && name %in% c("pearson", "deviance"),
+      min_n = min_n, min_expected = min_expected)
     check <- .glm_gof_check(data, name, parts)
     if (identical(check$condition.met, FALSE)) {
       warning(name, ": approximation criterion not met; inspect diagnostics",
@@ -245,15 +272,18 @@ glm_gof <- function(fit, method = "pearson", g = 10, asym_check = FALSE,
   out
 }
 
-.glm_gof_methods <- function(method, g, data, grouping) {
+.glm_gof_methods <- function(method, n_groups, data, grouping, pool,
+                             min_n, min_expected) {
   allowed <- c("pearson", "deviance", "hosmer-lemeshow", "osius-rojek",
                "stukel")
   if (!is.character(method) || !length(method) || anyNA(method) ||
       any(!method %in% allowed)) stop("unsupported GOF method")
-  if (!is.numeric(g) || length(g) != 1L || !is.finite(g) || g < 3 ||
-      g != floor(g)) stop("g must be an integer >= 3")
-  if (g != 10 && !"hosmer-lemeshow" %in% method) {
-    stop("g applies only to Hosmer-Lemeshow")
+  if (!is.numeric(n_groups) || length(n_groups) != 1L ||
+      !is.finite(n_groups) || n_groups < 3 || n_groups != floor(n_groups)) {
+    stop("n_groups must be an integer >= 3")
+  }
+  if (n_groups != 10 && !"hosmer-lemeshow" %in% method) {
+    stop("n_groups applies only to Hosmer-Lemeshow")
   }
   if (!is.character(grouping) || length(grouping) != 1L ||
       is.na(grouping) || !grouping %in% c("target", "quantile")) {
@@ -262,6 +292,20 @@ glm_gof <- function(fit, method = "pearson", g = 10, asym_check = FALSE,
   if (grouping != "target" && !"hosmer-lemeshow" %in% method) {
     stop("grouping applies only to Hosmer-Lemeshow")
   }
+  if (!is.logical(pool) || length(pool) != 1L || is.na(pool)) {
+    stop("pool must be TRUE or FALSE")
+  }
+  if (pool && !any(method %in% c("pearson", "deviance"))) {
+    stop("pool applies only to Pearson and deviance")
+  }
+  if (!is.numeric(min_n) || length(min_n) != 1L || !is.finite(min_n) ||
+      min_n <= 0) {
+    stop("min_n must be a single positive number")
+  }
+  if (!is.numeric(min_expected) || length(min_expected) != 1L ||
+      !is.finite(min_expected) || min_expected < 0) {
+    stop("min_expected must be a non-negative number")
+  }
   if (any(!method %in% c("pearson", "deviance")) &&
       (data$family != "binomial" || data$link != "logit")) {
     stop("requested method requires a binomial logit model")
@@ -269,26 +313,28 @@ glm_gof <- function(fit, method = "pearson", g = 10, asym_check = FALSE,
   method
 }
 
-.glm_gof_hl <- function(data, g, grouping) {
+.glm_gof_hl <- function(data, n_groups, grouping) {
   # Projecting a constant checks for an intercept despite aliased columns.
   q <- .glm_gof_basis(data$x)
   if (max(abs(1 - q %*% colSums(q))) > 1e-7) {
     stop("Hosmer-Lemeshow requires an intercept")
   }
-  if (grouping == "quantile") return(.glm_gof_hl_quantile(data, g))
+  if (grouping == "quantile") {
+    return(.glm_gof_hl_quantile(data, n_groups))
+  }
   order <- order(data$mu)
   p <- signif(data$mu[order], 14)
   id <- match(p, unique(p))
   agg <- function(z) as.vector(rowsum(z[order], id, reorder = FALSE))
   blocks <- data.frame(observed = agg(data$observed),
                        expected = agg(data$expected), n = agg(data$n))
-  target <- floor(sum(blocks$n) / g + 0.5)
+  target <- floor(sum(blocks$n) / n_groups + 0.5)
   group <- integer(nrow(blocks))
   current <- 1L
   size <- 0
   for (i in seq_len(nrow(blocks))) {
     f <- blocks$n[i]
-    if (i > 1L && current < g &&
+    if (i > 1L && current < n_groups &&
         !(size < target && size + floor(f/2) <= target)) {
       current <- current + 1L
       size <- 0
@@ -296,18 +342,18 @@ glm_gof <- function(fit, method = "pearson", g = 10, asym_check = FALSE,
     group[i] <- current
     size <- size + f
   }
-  if (current > 1L && size < sum(blocks$n)/(2*g)) {
+  if (current > 1L && size < sum(blocks$n)/(2*n_groups)) {
     group[group == current] <- current - 1L
   }
   as.data.frame(rowsum(as.matrix(blocks), group, reorder = FALSE))
 }
 
-.glm_gof_hl_quantile <- function(data, g) {
+.glm_gof_hl_quantile <- function(data, n_groups) {
   order <- order(data$mu)
   probabilities <- data$mu[order]
   cumulative <- cumsum(data$n[order])
   # Type-7 order statistics for the expanded sample, without expanding it.
-  h <- 1 + (sum(data$n)-1) * seq(0, 1, by = 1/g)
+  h <- 1 + (sum(data$n)-1) * seq(0, 1, by = 1/n_groups)
   index <- floor(h)
   lower <- findInterval(index-1, cumulative) + 1L
   upper <- findInterval(ceiling(h)-1, cumulative) + 1L
@@ -323,16 +369,27 @@ glm_gof <- function(fit, method = "pearson", g = 10, asym_check = FALSE,
   as.data.frame(rowsum(tab, group, reorder = TRUE))
 }
 
-.glm_gof_parts <- function(data, method, g, validate = TRUE,
-                           grouping = "target") {
+.glm_gof_parts <- function(data, method, n_groups, validate = TRUE,
+                           grouping = "target", pool = FALSE,
+                           min_n = 5, min_expected = 5) {
   groups <- data.frame(observed = data$observed, expected = data$expected,
                         n = data$n)
+  pooling <- FALSE
+  if (pool && method %in% c("pearson", "deviance")) {
+    groups <- .glm_gof_pool(groups, min_n, min_expected)
+    pooling <- TRUE
+  }
   parts <- list(groups = groups, df = nrow(groups) - data$rank)
   if (method == "hosmer-lemeshow") {
-    parts$groups <- .glm_gof_hl(data, g, grouping)
+    parts$groups <- .glm_gof_hl(data, n_groups, grouping)
     parts$df <- nrow(parts$groups) - 2L
-    parts$requested.groups <- g
+    parts$requested.groups <- n_groups
     parts$grouping <- grouping
+  }
+  if (method %in% c("pearson", "deviance")) {
+    parts$pooling <- pooling
+    parts$min_n <- min_n
+    parts$min_expected <- min_expected
   }
   if (method == "osius-rojek") {
     v <- (1-2*data$mu) / sqrt(data$variance)
@@ -360,6 +417,39 @@ glm_gof <- function(fit, method = "pearson", g = 10, asym_check = FALSE,
     stop("no positive residual or added-term degrees of freedom")
   }
   parts
+}
+
+.glm_gof_pool <- function(groups, min_n, min_expected) {
+  groups <- groups[order(groups$expected / groups$n), , drop = FALSE]
+  pooled <- list()
+  observed <- 0
+  expected <- 0
+  n <- 0
+  for (i in seq_len(nrow(groups))) {
+    observed <- observed + groups$observed[i]
+    expected <- expected + groups$expected[i]
+    n <- n + groups$n[i]
+    if (n >= min_n && expected >= min_expected) {
+      pooled[[length(pooled) + 1L]] <-
+        data.frame(observed = observed, expected = expected, n = n)
+      observed <- 0
+      expected <- 0
+      n <- 0
+    }
+  }
+  if (n > 0) {
+    remainder <- data.frame(observed = observed, expected = expected, n = n)
+    if (!length(pooled)) {
+      pooled[[1L]] <- remainder
+    } else {
+      last <- pooled[[length(pooled)]]
+      pooled[[length(pooled)]] <- data.frame(
+        observed = last$observed + remainder$observed,
+        expected = last$expected + remainder$expected,
+        n = last$n + remainder$n)
+    }
+  }
+  do.call(rbind, pooled)
 }
 
 .glm_gof_stat <- function(data, method, parts) {
@@ -404,6 +494,11 @@ glm_gof <- function(fit, method = "pearson", g = 10, asym_check = FALSE,
     n.patterns = nrow(data$x), pattern.fraction = nrow(data$x)/sum(data$n),
     minimum.fitted.margin = min(if (data$family == "binomial")
       pmin(data$mu, 1-data$mu) else data$mu))
+  if (!is.null(parts$pooling)) {
+    details$pooling <- parts$pooling
+    details$min_n <- parts$min_n
+    details$min_expected <- parts$min_expected
+  }
   notes <- c("Book guidelines are not guarantees of approximation accuracy.",
     "Computability is separate; see details$computability.")
   if (method %in% c("osius-rojek", "stukel")) {
@@ -432,6 +527,11 @@ glm_gof <- function(fit, method = "pearson", g = 10, asym_check = FALSE,
     } else notes <- c(notes,
       "Ch. 16 requires replication and G much smaller than n.",
       "Pattern sizes and G/n are reported without an invented ratio cutoff.")
+    if (!is.null(parts$pooling)) {
+      notes <- c(notes,
+        if (isTRUE(parts$pooling)) "Adjacent groups were pooled."
+        else "Groups were not pooled.")
+    }
   } else {
     expected <- tab$expected
     details$expected.below.two <- sum(expected < 2)
@@ -445,7 +545,9 @@ glm_gof <- function(fit, method = "pearson", g = 10, asym_check = FALSE,
     notes <- c(notes,
       "Ch. 23: all expected counts >= 5 is a conservative screen.",
       "Any expected count < 2 or many < 5 merit attention.",
-      "No percentage cutoff is invented for 'many'; groups are not pooled.")
+      if (isTRUE(parts$pooling)) "Adjacent groups were pooled."
+      else "Groups were not pooled.",
+      "No percentage cutoff is invented for 'many'.")
   }
   if (!computability$ok) notes <- c(notes,
     "Computability failed; inference rejects this test.")
@@ -455,14 +557,19 @@ glm_gof <- function(fit, method = "pearson", g = 10, asym_check = FALSE,
     details, notes)
 }
 
-.glm_gof_precheck <- function(fit, method = "pearson", g = 10,
-                               asym_check = FALSE, grouping = "target") {
+.glm_gof_precheck <- function(fit, method = "pearson", n_groups = 10,
+                              grouping = "target", pool = FALSE,
+                              min_n = 5, min_expected = 5,
+                              asym_check = FALSE) {
   .asymcheck_flag(asym_check, "asym_check")
   data <- .glm_gof_data(fit)
-  methods <- .glm_gof_methods(method, g, data, grouping)
+  methods <- .glm_gof_methods(method, n_groups, data, grouping, pool,
+                              min_n, min_expected)
   checks <- lapply(methods, function(name)
-    .glm_gof_check(data, name, .glm_gof_parts(data, name, g, validate = FALSE,
-                                            grouping = grouping)))
+    .glm_gof_check(data, name, .glm_gof_parts(
+      data, name, n_groups, validate = FALSE, grouping = grouping,
+      pool = pool && name %in% c("pearson", "deviance"),
+      min_n = min_n, min_expected = min_expected)))
   .glm_gof_combine(checks)
 }
 

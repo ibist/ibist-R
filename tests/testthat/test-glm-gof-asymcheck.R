@@ -22,10 +22,11 @@ test_that("grouped binomial checks use variance rather than cell positivity", {
   expect_true(asym_check(glm_gof, boundary)$condition.met)
 })
 
-test_that("HL checks actual group count after ties rather than requested g", {
+test_that("HL checks actual group count after ties rather than n_groups", {
   d <- data.frame(x = 0:4, y = seq(20, 60, 10), n = 100)
   fit <- glm(cbind(y, n-y) ~ x, d, family = binomial())
-  pre <- asym_check(glm_gof, fit, method = "hosmer-lemeshow", g = 10)
+  pre <- asym_check(glm_gof, fit, method = "hosmer-lemeshow",
+                    n_groups = 10)
   expect_equal(pre$details$requested.groups, 10)
   expect_equal(pre$details$actual.groups, 5)
   expect_equal(pre$checks$value[1L], 5)

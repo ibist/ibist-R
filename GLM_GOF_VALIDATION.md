@@ -1,16 +1,21 @@
 # GLM goodness-of-fit specification and validation
 
-`glm_gof(fit, method="pearson", g=10, asym_check=FALSE)` and Python's
-`glm_gof(fit, method="pearson", g=10, asym_check=False)` take the fitted
-model first. One method returns htest/TestResult. Multiple methods return
-an ordered collection, preserving repetitions, with unadjusted p-values.
+R uses `glm_gof(fit, method="pearson", n_groups=10, grouping="target",
+pool=FALSE, asym_check=FALSE)`. Python uses the same grouping and pooling
+argument names, with `asymcheck` in place of R's `asym_check`. Both take the
+fitted model first.
+One method returns htest/TestResult. Multiple methods return an ordered
+collection, preserving repetitions, with unadjusted p-values.
 
 ## Statistical scope
 
 Pearson and deviance support binomial and Poisson GLMs with fixed
 dispersion one. Aggregate identical design rows and offsets, using
-integer trial/frequency weights. Retain expected totals and use J-rank df.
-Zero-weight observations are excluded. No automatic pooling is performed.
+integer trial/frequency weights. Retain expected totals and use $J-r$ df.
+Zero-weight observations are excluded. Optional adjacent-pattern pooling
+applies only to Pearson and deviance. It is disabled by default and uses
+`min_n=5` and `min_expected=5`; asymptotic checks inspect the resulting
+groups when pooling is enabled.
 Logistic regression goodness-of-fit tests are provided through `glm_gof()`.
 
 Hosmer-Lemeshow, Osius-Rojek, and Stukel require binomial logit models.
@@ -22,18 +27,19 @@ cutpoints. A cutpoint within a tied mass assigns the whole mass to the group
 ending at that probability. Integer weights count as repeated subjects for
 quantiles, computed without expanding the observations. Empty groups are
 dropped before computing the statistic and df. Osius-Rojek
-uses SAS's profile-count centering, J rather than J-rank, and reports
-squared standardized Z with one df. Stukel is an efficient score test
+uses SAS's profile-count centering, $J$ rather than $J-r$, and reports
+squared standardized $Z$ with one df. Stukel is an efficient score test
 with nuisance projection, not a likelihood-ratio refit. Its df reflects
 the estimable increment (one or two). Formula details are in function help.
 
 ## Published numerical benchmarks
 
-For the book's NRS examples, quantile grouping matches ResourceSelection
-0.3-6 in group counts, group sizes, statistics, and p-values. The
-categorical-age model gives X^2=2.6926104, df=8, p=0.9521439. The numeric-age
-model gives X^2=7.0602359, df=8, p=0.5301479. SAS grouping gives respectively
-X^2=3.5468807, df=7, p=0.8302353 and X^2=6.8012604, df=8, p=0.5582193.
+For the book's NRS examples, weighted type-7 quantile grouping gives the
+following results. The categorical-age model gives $X^2=2.6926104$,
+$df=8$, $p=0.9521439$. The numeric-age model gives $X^2=7.0602359$,
+$df=8$, $p=0.5301479$. SAS grouping gives respectively
+$X^2=3.5468807$, $df=7$, $p=0.8302353$ and $X^2=6.8012604$, $df=8$,
+$p=0.5582193$.
 This is a grouping choice; the comparison establishes numerical agreement
 for these examples without establishing comparative size or power.
 Group sizes and observed event counts agree exactly. Aggregating fitted
@@ -41,14 +47,13 @@ expectations introduces floating-point differences up to 5.9e-10 in group
 expected counts, 1.1e-11 in chi-square statistics, and 5.4e-13 in p-values.
 Direct checks use absolute tolerances 1e-8, 1e-9, and 1e-12, respectively.
 
-The quantile rule follows the [ResourceSelection source][hl-source].
-ibist drops empty intervals created by interpolated cutpoints before
-calculating the statistic. ResourceSelection 0.3-6 retains empty factor
-levels in its observed/expected tables, which can produce undefined terms.
-Focused checks compare quantile groups with explicit expansion of a small
-weighted dataset, including large tied masses and empty intervals. They
-also verify weighted/individual agreement, retained grouping, pre/post
-diagnostics, invalid settings, and constant predictions.
+Quantile grouping uses type-7 cutpoints (Hyndman and Fan, 1996). Integer
+frequency weights represent repeated observations without expanding the
+data. Ties remain together, and empty groups are omitted. Focused checks
+compare weighted quantiles with explicit expansion, including tied masses
+and empty intervals. They also verify weighted/individual agreement,
+retained grouping, pre/post diagnostics, invalid settings, and constant
+predictions.
 
 SAS LOGISTIC Example 79.19 reports these results for its training sample:
 
@@ -103,14 +108,14 @@ unchanged. All methods remain asymptotic; published agreement does not
 establish finite-sample calibration.
 
 - Binomial Pearson/deviance use each covariate-pattern group's fitted
-  `n_g*p_hat_g*(1-p_hat_g) >= 5`. HL uses the same screen within risk groups
-  and actual `H >= 6`, after ties. Applying Chapter 11's binomial guideline
+  $n_g\hat p_g(1-\hat p_g)\ge5$. HL uses the same screen within risk groups
+  and actual $H\ge6$, after ties. Applying Chapter 11's binomial guideline
   operationalizes Chapter 16's qualitative large-group requirement; the
   numerical variance cutoff is not explicitly stated in Chapter 16.
-- Group sizes, total binomial trials, pattern count, and G/n are retained.
+- Group sizes, total binomial trials, pattern count, and $G/n$ are retained.
   No ratio cutoff is invented for ``G much smaller than n.'' Unreplicated
   Bernoulli groups necessarily fail the binomial variance screen.
-- Poisson Pearson/deviance use all fitted expected counts >=5 as a
+- Poisson Pearson/deviance use all fitted expected counts of at least 5 as a
   conservative Chapter 23 screen. Number below 2 and fraction below 5 are
   also reported, with no invented percentage for ``many.''
 - Osius–Rojek/Stukel adequacy is unassessed (`condition.met = NA`). The book
@@ -149,9 +154,9 @@ formulas. Stukel's original full paper remains unreviewed.
   These are conditions on sequences of designs, not finite-sample cutoffs.
   The probability bounds concern true probabilities; fitted extremes can
   flag concern but cannot verify the condition.
-- The variance condition is bounded J/sigma^2 as J increases. Merely having
+- The variance condition is bounded $J/\sigma^2$ as $J$ increases. Merely having
   positive fitted variance does not verify this. The size condition is
-  increasing arithmetic mean group size OR QM/sqrt(n) tending to zero.
+  increasing arithmetic mean group size OR $QM/\sqrt{n}$ tending to zero.
   Groups of size one satisfy the latter. No expected-count-five screen
   should be imposed on this test.
 - Osius–Rojek, pp. 1150–1151: for binomial Pearson statistics,
@@ -162,7 +167,7 @@ formulas. Stukel's original full paper remains unreviewed.
   grouping; the implemented squared statistic with chi-square(1) tails
   gives that same p-value.
 - Hosmer et al., p. 978, independently summarizes the binary-data
-  (X^2-n)/sqrt(RSS) standardization. It then gives conditional moment
+  $(X^2-n)/\sqrt{\mathrm{RSS}}$ formula. It then gives conditional moment
   corrections; p. 979 describes scaled chi-square calibration for better
   small-sample performance. These refinements are not implemented by our
   current Osius–Rojek method and must not be described as equivalent to it.
@@ -173,7 +178,7 @@ formulas. Stukel's original full paper remains unreviewed.
   performance with more complicated models (pp. 976–977).
 
 For now, approximation adequacy remains unassessed for these methods.
-Group-size summaries, fitted probability extremes, and fitted J/sigma^2
+Group-size summaries, fitted probability extremes, and fitted $J/\sigma^2$
 could describe the Osius–Rojek conditions, but no numerical pass/fail
 threshold is justified by these papers. Positive variance and estimable
 score terms remain computability checks. No inference or API was changed
@@ -184,4 +189,3 @@ as part of this reference review.
 [comparison]: https://pubmed.ncbi.nlm.nih.gov/9160492/
 
 [s]: https://support.sas.com/documentation/onlinedoc/stat/151/logistic.pdf
-[hl-source]: https://github.com/cran/ResourceSelection/blob/HEAD/R/hoslem.test.R

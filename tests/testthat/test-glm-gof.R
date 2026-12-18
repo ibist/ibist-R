@@ -86,7 +86,7 @@ test_that("unsupported families and singular tests fail clearly", {
   expect_false(check$details$computability$ok)
   expect_error(glm_gof(glm(y ~ x, data = d)), "dispersion one")
   expect_error(glm_gof(fit, "unknown"), "method")
-  expect_error(glm_gof(fit, g = 4), "Hosmer-Lemeshow")
+  expect_error(glm_gof(fit, n_groups = 4), "Hosmer-Lemeshow")
   fit$converged <- FALSE
   expect_error(glm_gof(fit), "converged")
 })
