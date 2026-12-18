@@ -22,7 +22,7 @@
 #' 7 = 95--99 mmHg, and 8 = >=100 mmHg.
 #'
 #' @examples
-#' data(midbp)
-#' head(midbp)
+#' utils::data(midbp)
+#' utils::head(midbp)
 #'
 "midbp"

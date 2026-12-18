@@ -23,10 +23,10 @@
 #' treatment contrasts.
 #'
 #' @examples
-#' data(mihdl)
-#' fit <- glm(cases ~ factor(hdl) + gender,
+#' utils::data(mihdl)
+#' fit <- stats::glm(cases ~ factor(hdl) + gender,
 #'            offset = log(pyears),
-#'            family = poisson,
+#'            family = stats::poisson(),
 #'            data = mihdl)
 #' summary(fit)
 "mihdl"

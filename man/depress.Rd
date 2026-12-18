@@ -60,7 +60,7 @@ Variable definitions follow the original study documentation
 provided in the supplementary spreadsheet (S1 Table).
 }
 \examples{
-data(depress)
+utils::data(depress)
 str(depress)
 
 # proportion developing depression within 2 years

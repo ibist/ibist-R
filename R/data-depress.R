@@ -51,7 +51,7 @@
 #' \emph{PLOS ONE}, 13(2), e0192088.
 #'
 #' @examples
-#' data(depress)
+#' utils::data(depress)
 #' str(depress)
 #'
 #' # proportion developing depression within 2 years
