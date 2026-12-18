@@ -56,11 +56,11 @@ In this dataset, that is equivalent to removing observations with
 depress_paper <- subset(depress, IESgrp != 1)
 }
 
-Variable definitions follow the original study documentation
-provided in the supplementary spreadsheet
-(\href{https://doi.org/10.1371/journal.pone.0192088.s002}{S1 Table}).
-The raw SPSS data are available as the
-\href{https://doi.org/10.1371/journal.pone.0192088.s001}{S1 Dataset ZIP}.
+Variable definitions follow the original study documentation in the
+supplementary S1 Table. Link:
+\url{https://doi.org/10.1371/journal.pone.0192088.s002}.
+Raw SPSS data are available in the S1 Dataset ZIP. Link:
+\url{https://doi.org/10.1371/journal.pone.0192088.s001}.
 }
 \examples{
 utils::data(depress)
