@@ -78,18 +78,6 @@ power_r2s_test(n = 100, r1 = 0.1, r2 = 0.2, group_rate = 2)
 power_r2s_test(r1 = 0.1, r2 = 0.2, power = 0.8,
                group_rate = 2, exposure = c(2, 3))
 }
-\references{
-Minitab, LLC. Example of Power and Sample Size for 2-Sample
-  Poisson Rate; Methods and Formulas for the same procedure. Minitab
-  Support, accessed 2026-11-08. \url{https://support.minitab.com}.
-  With strict = TRUE, baseline rate 35, level .05 and unit exposures,
-  comparison rates 32 and 38 give powers 0.902793 and 0.902550 at
-  n = 79 and 86 per group. Target power .9 gives these rounded sizes.
-
-  R Core Team. The Poisson Distribution. R stats documentation.
-  \url{https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Poisson.html}
-  Documents the Poisson mean and variance used in the derivation above.
-}
 \seealso{
 \code{\link{rate_test}}, \code{\link{power_r1s_test}},
   \code{\link{power_p2s_test}}

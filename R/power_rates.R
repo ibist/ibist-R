@@ -38,15 +38,6 @@
 #' @return An object of class \code{"power.htest"} with \code{n}, rates,
 #'   \code{sig.level}, \code{power}, \code{exposure}, \code{alternative},
 #'   \code{method}, and \code{note}. Inverse calls retain the target power.
-#' @references Minitab, LLC. Example of Power and Sample Size for 1-Sample
-#'   Poisson Rate; Methods and Formulas for the same procedure. Minitab
-#'   Support, accessed 2026-11-08. \url{https://support.minitab.com}.
-#'   Published powers 0.842947 and 0.898200 are reproduced for n = 25 and
-#'   30, r0 = 15, r1 = 13, level .05, and a less-than alternative.
-#'
-#'   R Core Team. The Poisson Distribution. R stats documentation.
-#'   \url{https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Poisson.html}
-#'   Documents the Poisson mean and variance used in the derivation above.
 #' @seealso \code{\link{rate_test}}, \code{\link{power_r2s_test}},
 #'   \code{\link{power_p1s_test}}
 #' @examples
@@ -126,16 +117,6 @@ power_r1s_test <- function(n = NULL, r0 = NULL, r1 = NULL, power = NULL,
 #'
 #' @return A \code{"power.htest"} object as for \code{power_r1s_test()},
 #'   with both rates, a length-two \code{exposure}, and \code{group.rate}.
-#' @references Minitab, LLC. Example of Power and Sample Size for 2-Sample
-#'   Poisson Rate; Methods and Formulas for the same procedure. Minitab
-#'   Support, accessed 2026-11-08. \url{https://support.minitab.com}.
-#'   With strict = TRUE, baseline rate 35, level .05 and unit exposures,
-#'   comparison rates 32 and 38 give powers 0.902793 and 0.902550 at
-#'   n = 79 and 86 per group. Target power .9 gives these rounded sizes.
-#'
-#'   R Core Team. The Poisson Distribution. R stats documentation.
-#'   \url{https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Poisson.html}
-#'   Documents the Poisson mean and variance used in the derivation above.
 #' @seealso \code{\link{rate_test}}, \code{\link{power_r1s_test}},
 #'   \code{\link{power_p2s_test}}
 #' @examples

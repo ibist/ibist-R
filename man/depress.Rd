@@ -77,10 +77,4 @@ mean(depress$insom)
 depress_paper <- subset(depress, !is.na(IEStert))
 
 }
-\references{
-Kalmbach, D. A., Pillai, V., and Drake, C. L. (2018).
-Nocturnal insomnia symptoms and stress-induced cognitive
-intrusions in risk for depression: a 2-year prospective study.
-\emph{PLOS ONE}, 13(2), e0192088.
-}
 \keyword{datasets}

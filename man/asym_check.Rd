@@ -115,17 +115,9 @@ fit <- or_2x2_ci(vf, method = "gart", asym_check = TRUE)
 asym_check(fit)
 }
 \references{
-R Core Team. Fisher's Exact Test for Count Data,
-  section Details (Cochran conditions).
-  R stats documentation, \url{https://stat.ethz.ch/R-manual/}.
-
-  NIST/SEMATECH e-Handbook, section 1.3.6.6.19, Poisson Distribution
-  (skewness). \url{https://www.itl.nist.gov/div898/handbook/}.
-
-  Companion textbook, Chapters 11--12 (binomial tests and intervals),
-  Chapter 14 (contingency tables), Chapter 15 (risk ratios, odds ratios,
-  and Mantel--Haenszel), and Chapters 21--22 (Poisson rates). Criteria
-  follow the inferential summaries and practical notes in those chapters.
+Companion textbook, Chapters 11--12 (binomial methods), 14
+  (contingency tables), 15 (risk ratios, odds ratios, and Mantel--Haenszel),
+  and 21--22 (Poisson rates). Criteria follow its practical notes.
 }
 \seealso{
 \code{\link{indep_test}}, \code{\link{rate_1s_ci}},

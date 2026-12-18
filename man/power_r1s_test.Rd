@@ -72,17 +72,6 @@ not exact Poisson power; accuracy can be poor with few expected events.
 power_r1s_test(n = 100, r0 = 0.1, r1 = 0.2, exposure = 2)
 power_r1s_test(r0 = 0.1, r1 = 0.2, power = 0.8, exposure = 2)
 }
-\references{
-Minitab, LLC. Example of Power and Sample Size for 1-Sample
-  Poisson Rate; Methods and Formulas for the same procedure. Minitab
-  Support, accessed 2026-11-08. \url{https://support.minitab.com}.
-  Published powers 0.842947 and 0.898200 are reproduced for n = 25 and
-  30, r0 = 15, r1 = 13, level .05, and a less-than alternative.
-
-  R Core Team. The Poisson Distribution. R stats documentation.
-  \url{https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Poisson.html}
-  Documents the Poisson mean and variance used in the derivation above.
-}
 \seealso{
 \code{\link{rate_test}}, \code{\link{power_r2s_test}},
   \code{\link{power_p1s_test}}
