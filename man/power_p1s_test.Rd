@@ -143,11 +143,28 @@ of the probability strictly beyond the boundaries plus one-half of the
 boundary mass. This randomized construction explains its connection to
 mid-p tail probabilities.
 
-For \code{exact_method = "clopper-pearson"}, rejection is determined by the one-sided
-exact binomial p-value or, for a two-sided test, twice the smaller exact
-tail probability. This is equivalent to inversion of the corresponding
-Clopper--Pearson acceptance region and controls size at
+For \code{exact_method = "clopper-pearson"}, rejection is determined by
+the one-sided exact binomial p-value or, for a two-sided test, twice the
+smaller exact tail probability. This is equivalent to inversion of the
+corresponding Clopper--Pearson acceptance region and controls size at
 \code{sig_level}.
+
+
+For the normal approximation, let
+\eqn{s_0=\sqrt{p_0(1-p_0)/n}},
+\eqn{s_1=\sqrt{p_1(1-p_1)/n}}, and
+\eqn{c=1/(2n)} when \code{correct = TRUE}, or zero otherwise.
+A \code{"greater"} test has power
+\deqn{1-\Phi\left(\frac{p_0+z_{1-\alpha}s_0+c-p_1}{s_1}\right),}
+and a \code{"less"} test has power
+\deqn{\Phi\left(\frac{p_0-z_{1-\alpha}s_0-c-p_1}{s_1}\right).}
+For a two-sided test, set \eqn{z=z_{1-\alpha/2}}. The lower- and
+upper-tail powers are
+\deqn{\Phi\left(\frac{p_0-zs_0-c-p_1}{s_1}\right)
+\quad\text{and}\quad
+1-\Phi\left(\frac{p_0+zs_0+c-p_1}{s_1}\right).}
+\code{strict = TRUE} adds both tails; otherwise, only the tail in the
+direction of \eqn{p_1-p_0} is used.
 
 Exactly one of \code{n}, \code{p0}, \code{p1}, \code{power}, or
 \code{sig_level} must be \code{NULL}; the missing quantity is solved

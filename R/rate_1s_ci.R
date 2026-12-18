@@ -27,7 +27,10 @@
 #'
 #' @details
 #' This function provides several confidence intervals for the Poisson
-#' rate \eqn{\lambda = x / T}.
+#' rate \eqn{\lambda=x/T}. Let \eqn{\alpha=1-\code{conf_level}}. The
+#' tail probability is \eqn{\alpha/2} for a two-sided interval and
+#' \eqn{\alpha} for a one-sided bound. Write \eqn{z=\Phi^{-1}(1-\text{tail})}
+#' for the corresponding positive normal critical value.
 #'
 #' \strong{Exact (Garwood):}
 #' Based on inversion of the Poisson test using chi-square quantiles:
@@ -39,8 +42,12 @@
 #' }
 #'
 #' \strong{Score:}
-#' Obtained by inverting the score test. Computed from solving quadratic
-#' equations for boundaries.
+#' Inverts the Poisson score statistic. For a tail critical value \eqn{z},
+#' let \eqn{x_L=\max(0,x-1/2)} and \eqn{x_U=x+1/2} when corrected, and
+#' \eqn{x_L=x_U=x} otherwise. The limits are
+#' \deqn{\frac{2x_L+z^2-z\sqrt{z^2+4x_L}}{2T},\qquad
+#' \frac{2x_U+z^2+z\sqrt{z^2+4x_U}}{2T}.}
+#' A one-sided interval reports only the relevant finite limit.
 #'
 #' \strong{Wilson-Hilferty:}
 #' The Wilson–Hilferty (WH) interval is based on a cube-root transformation
@@ -60,13 +67,16 @@
 #'
 #' \strong{Wald:}
 #' For \eqn{x > 0},
-#' \deqn{\hat{\lambda} \pm z_{\alpha/2} \sqrt{\hat{\lambda}/T}.}
+#' \deqn{\hat{\lambda} \pm z \sqrt{\hat{\lambda}/T}.}
 #' For \eqn{x = 0}, lower limit 0, upper limit \eqn{-\log(\alpha/2)/T}.
 #'
 #' \strong{Log:}
-#' For \eqn{x > 0}, applies normal approximation to \eqn{\log(\lambda)}
-#' and transforms back. For \eqn{x = 0}, lower limit 0, upper limit
-#' \eqn{-\log(\alpha/2)/T}.
+#' For \eqn{x>0}, the log-Wald interval is
+#' \deqn{\frac{x}{T}\exp\left(\pm\frac{z}{\sqrt{x}}\right).}
+#' For \eqn{x=0}, its lower limit is zero and its upper limit is
+#' \eqn{-\log(\alpha/2)/T} for a two-sided interval; use the full tail
+#' probability in a one-sided interval. The continuity-correction argument
+#' does not change this method.
 #'
 #' When \code{correct = TRUE}, continuity correction is applied on the count
 #' scale for methods that support it.

@@ -30,14 +30,23 @@
 #'   unknown parameter.
 #'
 #' @details
-#' The calculation is based on the normal approximation to the binomial
-#' distribution. Let \eqn{n_1 = n} and \eqn{n_2 = n \times group_rate}.
-#' The test statistic uses a pooled variance under the null and an
-#' unpooled variance under the alternative.
-#'
-#' When \code{strict = TRUE} for a two-sided test, power is computed as
-#' the sum of tail probabilities. Otherwise, a one-sided approximation
-#' is used.
+#' The calculation uses the normal approximation to the binomial
+#' distribution. Let \eqn{n_1=n} and \eqn{n_2=n r_g}, where \eqn{r_g}
+#' denotes \code{group_rate}. Define \eqn{d=|p_1-p_2|} and
+#' \eqn{\bar p=(n_1p_1+n_2p_2)/(n_1+n_2)}. The null and alternative
+#' standard errors are
+#' \deqn{s_0=\sqrt{\bar p(1-\bar p)(1/n_1+1/n_2)},\qquad
+#' s_1=\sqrt{p_1(1-p_1)/n_1+p_2(1-p_2)/n_2}.}
+#' For a one-sided calculation, \eqn{z=z_{1-\alpha}}; for a two-sided
+#' calculation, \eqn{z=z_{1-\alpha/2}}, where \eqn{\alpha=\code{sig_level}}.
+#' The continuity correction is
+#' \eqn{c=(1/2)(1/n_1+1/n_2)} when \code{correct = TRUE}, and zero otherwise.
+#' The default dominant-tail power is
+#' \deqn{\Phi\left(\frac{d-zs_0-c}{s_1}\right).}
+#' With \code{strict = TRUE} for a two-sided test, add the opposite-tail
+#' probability:
+#' \deqn{\Phi\left(\frac{-d-zs_0-c}{s_1}\right).}
+#' Unknown design quantities are solved numerically from these equations.
 #'
 #' The code is adapted from stats::power.power.test() by allowing different
 #' group sizes and continuity correction.
