@@ -14,13 +14,30 @@
 #'   \code{TRUE} conditions on both margins using dynamic programming.
 #'
 #' @details
-#' Exact tails include the observed score. The two-sided exact p-value is
-#' twice the smaller tail, capped at one. Scores may be unequally spaced.
-#' Both outcome columns and at least two rows must have positive totals.
-#' The reported signed statistic uses the Cochran--Armitage asymptotic
-#' variance, even when its p-value is computed conditionally. No estimate or
-#' confidence interval is manufactured. The \code{method} argument allows
-#' other trend tests to be added through this interface in the future.
+#' Let \eqn{n_i} be the total in row \eqn{i}, \eqn{x_i} the count in its
+#' first column, \eqn{s_i} its score, \eqn{N=\sum_i n_i}, and
+#' \eqn{\bar p=\sum_i x_i/N}. The weighted mean score is
+#' \eqn{\bar s=\sum_i n_i s_i/N}. The Cochran--Armitage score and its
+#' asymptotic standardization are
+#' \deqn{T=\sum_i s_i x_i,\qquad
+#' Z=\frac{\sum_i s_i(x_i-n_i\bar p)}
+#' {\sqrt{\bar p(1-\bar p)\sum_i n_i(s_i-\bar s)^2}}.}
+#' The reported \code{chisq} is \eqn{Z^2}, with one degree of freedom.
+#' Positive \eqn{Z} indicates an increasing event proportion over the scores.
+#'
+#' With \code{exact = TRUE}, inference conditions on all row totals and the
+#' total number of events \eqn{M=\sum_i x_i}. Under the null, a feasible
+#' vector \eqn{(X_1,\ldots,X_R)} has probability
+#' \deqn{\Pr(X_1=x_1,\ldots,X_R=x_R\mid n_1,\ldots,n_R,M)
+#' =\frac{\prod_i {n_i\choose x_i}}{{N\choose M}},\qquad
+#' \sum_i x_i=M.}
+#' The exact statistic is \eqn{\sum_i s_i X_i}; inclusive tails include the
+#' observed score. The two-sided exact p-value is twice the smaller tail,
+#' capped at one. Dynamic programming accumulates this distribution.
+#' Scores may be unequally spaced. The returned signed \eqn{Z} remains the
+#' asymptotic statistic even when the p-value is exact. Both outcome columns
+#' and at least two rows must have positive totals. No estimate or confidence
+#' interval is returned.
 #'
 #' @return An \code{htest} with signed \code{statistic}, its square
 #'   \code{chisq}, \code{score.statistic}, \code{p.value},
