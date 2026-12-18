@@ -1,13 +1,31 @@
 # data-raw/depress.R
 # Purpose: Process raw Kalmbach et al. (2018) data into analysis dataset
 
-library(haven)
-
 # -----------------------------
 # READ RAW DATA
 # -----------------------------
-unzip("data-raw/kalmbach2018.zip", exdir = "data-raw")
-data <- read_sav("data-raw/S1 dataset.sav")
+raw_dir <- if (basename(getwd()) == "data-raw") "." else "data-raw"
+if (!dir.exists(raw_dir)) {
+  stop("Run this script from the package root or its data-raw directory.")
+}
+
+raw_zip <- file.path(raw_dir, "kalmbach2018.zip")
+raw_sav <- file.path(raw_dir, "S1 dataset.sav")
+raw_url <- "https://doi.org/10.1371/journal.pone.0192088.s001"
+
+if (!file.exists(raw_zip)) {
+  status <- utils::download.file(raw_url, destfile = raw_zip, mode = "wb")
+  if (status != 0L || !file.exists(raw_zip)) {
+    stop("Could not download the Kalmbach et al. (2018) S1 Dataset.")
+  }
+}
+if (!file.exists(raw_sav)) {
+  utils::unzip(raw_zip, exdir = raw_dir)
+  if (!file.exists(raw_sav)) {
+    stop("The S1 Dataset ZIP did not contain 'S1 dataset.sav'.")
+  }
+}
+data <- haven::read_sav(raw_sav)
 
 # -----------------------------
 # EXTRACT RELEVANT VARIABLES
@@ -67,5 +85,6 @@ depress <- newdat2[,c(
 # -----------------------------
 # SAVE
 # -----------------------------
-depress <- as.data.frame(depress)
+# Keep the package dataset independent of Haven's version-specific metadata.
+depress <- as.data.frame(lapply(depress, as.numeric))
 usethis::use_data(depress, overwrite = TRUE)
