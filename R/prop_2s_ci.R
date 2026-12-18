@@ -25,21 +25,39 @@
 #'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.
 #'
 #' @details
-#' Newcombe's hybrid interval combines separate Wilson bounds using the
-#' square root of the sum of squared distances from the sample proportions.
-#' With \code{correct = TRUE}, it combines continuity-corrected Wilson bounds.
-#' This is not inversion of the pooled score test for equal proportions.
+#' Let \eqn{\hat p_i=x_i/n_i}, \eqn{\hat\Delta=\hat p_1-\hat p_2},
+#' and \eqn{z=\Phi^{-1}(1-\alpha/2)} for a two-sided interval or
+#' \eqn{z=\Phi^{-1}(1-\alpha)} for a one-sided bound, where
+#' \eqn{\alpha=1-\code{conf_level}}. All limits are restricted to
+#' \eqn{[-1,1]}.
 #'
-#' Wald intervals use the unpooled binomial variance, adding
-#' \eqn{1/(2n_1)+1/(2n_2)} to the margin when corrected. Agresti--Caffo adds
-#' one success and one failure to each sample before computing a Wald interval.
-#' Miettinen--Nurminen inverts the score statistic using constrained binomial
-#' maximum likelihood estimates and the variance factor
-#' \eqn{(n_1+n_2)/(n_1+n_2-1)}. Mee's method uses the same constrained
-#' estimates and score inversion but omits this variance factor. The factor
-#' is always included for \code{"miettinen-nurminen"} and never included for
-#' \code{"mee"}; it is not controlled by the continuity-correction argument
-#' \code{correct}. All limits are restricted to \eqn{[-1,1]}.
+#' The \code{"wald"} interval is
+#' \deqn{\hat\Delta\pm z
+#' \sqrt{\hat p_1(1-\hat p_1)/n_1+
+#' \hat p_2(1-\hat p_2)/n_2}.}
+#' When corrected, \eqn{1/(2n_1)+1/(2n_2)} is added to the margin.
+#' Newcombe's hybrid interval combines separate Wilson intervals
+#' \eqn{[L_i,U_i]}:
+#' \deqn{\left[
+#' \hat\Delta-\sqrt{(\hat p_1-L_1)^2+(U_2-\hat p_2)^2},
+#' \hat\Delta+\sqrt{(U_1-\hat p_1)^2+(\hat p_2-L_2)^2}
+#' \right].}
+#' The corrected option uses continuity-corrected Wilson limits. This is
+#' not inversion of the pooled score test for equal proportions.
+#'
+#' Agresti--Caffo sets \eqn{n_i^*=n_i+2} and
+#' \eqn{\hat p_i^*=(x_i+1)/n_i^*}, then uses
+#' \deqn{\hat p_1^*-\hat p_2^*\pm z
+#' \sqrt{\hat p_1^*(1-\hat p_1^*)/n_1^*
+#' +\hat p_2^*(1-\hat p_2^*)/n_2^*}.}
+#' For Miettinen--Nurminen and Mee, each candidate difference \eqn{\Delta}
+#' constrains the binomial maximum likelihood estimates to
+#' \eqn{\tilde p_1-\tilde p_2=\Delta}. The score statistic is
+#' \deqn{Z(\Delta)=\frac{\hat\Delta-\Delta}
+#' {\sqrt{v\left\{\tilde p_1(1-\tilde p_1)/n_1+
+#' \tilde p_2(1-\tilde p_2)/n_2\right\}}},}
+#' where \eqn{v=(n_1+n_2)/(n_1+n_2-1)} for Miettinen--Nurminen and
+#' \eqn{v=1} for Mee. The limits solve \eqn{Z(\Delta)=\pm z}.
 #'
 #' Brown--Li's Jeffreys-based normal approximation uses
 #' \eqn{\bar p_i=(x_i+1/2)/(n_i+1)} and the limits

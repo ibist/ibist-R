@@ -31,6 +31,20 @@
 #' reference. Poisson aggregation assesses grouped means, not all aspects of
 #' individual-count dispersion. Offsets and exposure offsets are retained.
 #'
+#' For grouped binomial data, the Pearson statistic is
+#' \deqn{X_P^2=\sum_g
+#' \frac{(O_g-E_g)^2}{E_g(1-E_g/n_g)},}
+#' and the deviance is
+#' \deqn{D=2\sum_g\left[
+#' O_g\log\left(\frac{O_g}{E_g}\right)
+#' +(n_g-O_g)\log\left(\frac{n_g-O_g}{n_g-E_g}\right)\right].}
+#' Terms with zero observed count contribute zero. For Poisson data, the
+#' Pearson denominator is \eqn{E_g}, and
+#' \deqn{D=2\sum_g\left[
+#' O_g\log\left(\frac{O_g}{E_g}\right)-(O_g-E_g)\right].}
+#' The Pearson or deviance statistic uses the upper tail of
+#' \eqn{\chi^2_{J-r}}.
+#'
 #' Hosmer-Lemeshow defaults to SAS's target-frequency grouping rule.
 #' With \code{grouping = "quantile"}, unique type-7 sample quantiles define
 #' right-closed risk groups, including the lowest fitted probability.
@@ -39,6 +53,11 @@
 #' Integer trial/frequency weights count as repeated subjects when finding
 #' quantiles. Empty groups are dropped. Both rules retain probability ties
 #' and use actual group count minus two df. An intercept must be in the model.
+#' If \eqn{O_h}, \eqn{E_h}, and \eqn{n_h} are the events, expected events,
+#' and trials in risk group \eqn{h}, its statistic is
+#' \deqn{C_{HL}=\sum_h
+#' \frac{(O_h-E_h)^2}{E_h(1-E_h/n_h)},}
+#' compared with \eqn{\chi^2_{H-2}}.
 #'
 #' Osius-Rojek follows the SAS normal standardization: center the profile
 #' Pearson statistic at J, not J-r. For profile trial totals n and probabilities
