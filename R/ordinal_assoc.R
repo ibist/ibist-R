@@ -30,9 +30,32 @@
 #' contributions for cell \eqn{(i,j)}. The test statistic is
 #' \eqn{Z=S/\sqrt{\mathrm{Var}_0(S)}}.
 #'
+#' Write \eqn{N_R={n\choose2}-\sum_i{n_{i+}\choose2}} and
+#' \eqn{N_C={n\choose2}-\sum_j{n_{+j}\choose2}} for the numbers of
+#' pairs not tied on the row and column variables. The measures are
+#' \deqn{\gamma=\frac{S}{n_C+n_D},\qquad
+#' \tau_b=\frac{S}{\sqrt{N_RN_C}},\qquad
+#' \tau_c=\frac{2dS}{n^2(d-1)},}
+#' where \eqn{d=\min(R,C)}. Somers' directional measures are
+#' \eqn{\Delta(C|R)=S/N_R} and \eqn{\Delta(R|C)=S/N_C}.
+#' Given row scores \eqn{u_i} and column scores \eqn{v_j}, Pearson correlation
+#' is
+#' \deqn{r=\frac{\sum_{ij}n_{ij}(u_i-\bar u)(v_j-\bar v)}
+#' {\sqrt{\left\{\sum_i n_{i+}(u_i-\bar u)^2\right\}
+#' \left\{\sum_j n_{+j}(v_j-\bar v)^2\right\}}},}
+#' where \eqn{\bar u=\sum_i n_{i+}u_i/n} and
+#' \eqn{\bar v=\sum_j n_{+j}v_j/n}. Spearman correlation uses marginal
+#' midranks as the scores. Thus Pearson estimates depend on supplied scores,
+#' but Spearman estimates do not.
+#'
 #' The concordance-based measures share a test statistic, but Pearson and
 #' Spearman correlations use their own multinomial null variances. Standard
 #' errors and confidence intervals are computed separately for each measure.
+#' Every interval is a Wald interval, \eqn{\hat\theta\pm z\,\mathrm{SE}(\hat
+#' \theta)}, using the multinomial estimation variance. Concordance-based
+#' tests use \eqn{Z=S/\sqrt{\mathrm{Var}_0(S)}}; Pearson and Spearman tests
+#' use their measure-specific multinomial null variances. These intervals
+#' need not invert the corresponding tests.
 #' For \code{alternative = "two.sided"}, intervals are untruncated Wald
 #' intervals using \eqn{z_{1-\alpha/2}}. For \code{"greater"} or \code{"less"},
 #' the finite bound uses \eqn{z_{1-\alpha}}, with the other endpoint at 1 or

@@ -21,19 +21,37 @@
 #'   multinomial estimation variance. The CI always uses estimation variance.
 #'
 #' @details
-#' With observed weighted agreement \eqn{P_o} and chance-expected weighted
-#' agreement \eqn{P_e} from independent row and column margins, kappa is
-#' \eqn{(P_o-P_e)/(1-P_e)}. Unlike association, agreement requires matching
+#' Let \eqn{p_{ij}=n_{ij}/n}, with row and column margins
+#' \eqn{p_{i+}} and \eqn{p_{+j}}, and let \eqn{w_{ij}} be the agreement
+#' weights. Observed and chance-expected weighted agreement, and kappa, are
+#' \deqn{P_o=\sum_{ij}w_{ij}p_{ij},\qquad
+#' P_e=\sum_{ij}w_{ij}p_{i+}p_{+j},\qquad
+#' \kappa=\frac{P_o-P_e}{1-P_e}.}
+#' Unweighted kappa uses identity weights. Linear weights are
+#' \eqn{1-|i-j|/(K-1)} and quadratic Fleiss--Cohen weights are
+#' \eqn{1-\{(i-j)/(K-1)\}^2}. Unlike association, agreement requires matching
 #' rating categories; high association need not imply high agreement.
-#' Linear weights are \eqn{1-|i-j|/(K-1)} and quadratic Fleiss--Cohen weights
-#' are \eqn{1-\{(i-j)/(K-1)\}^2}. Unweighted kappa uses identity weights.
 #'
-#' The CI uses the FCE estimation variance, algebraically equivalent to the
-#' multinomial delta-method variance. The default test uses the distinct
-#' variance under zero kappa; \code{test_variance = "delta"} substitutes the
-#' observed estimation variance. Consequently, \code{null.std.error} records
-#' the selected test standard error, even when it is an estimation standard
-#' error rather than a null standard error.
+#' Define
+#' \eqn{g_{ij}=\sum_k w_{ik}p_{+k}+\sum_k p_{k+}w_{kj}}. The multinomial
+#' delta-method estimation variance used for the confidence interval is
+#' \deqn{\widehat{\mathrm{Var}}(\hat\kappa)=
+#' \frac{\sum_{ij}p_{ij}\{w_{ij}-g_{ij}(1-\hat\kappa)\}^2
+#' -\{\hat\kappa-P_e(1-\hat\kappa)\}^2}
+#' {n(1-P_e)^2}.}
+#' The Fleiss--Cohen--Everitt null variance used by default for testing
+#' \eqn{H_0:\kappa=0} is
+#' \deqn{\widehat{\mathrm{Var}}_0(\hat\kappa)=
+#' \frac{\sum_{ij}p_{i+}p_{+j}(w_{ij}-g_{ij})^2-P_e^2}
+#' {n(1-P_e)^2}.}
+#' The test statistic is \eqn{Z=\hat\kappa/\sqrt{V}}, where \eqn{V} is this
+#' null variance by default or the estimation variance when
+#' \code{test_variance = "delta"}. The Wald interval uses the estimation
+#' variance in either case.
+#'
+#' Consequently, \code{null.std.error} records the selected test standard
+#' error, even when it is an estimation standard error rather than a null
+#' standard error.
 #'
 #' Two-sided Wald intervals are untruncated. One-sided finite limits are
 #' restricted to [-1, 1], with the other endpoint at 1 or -1. Intervals need
