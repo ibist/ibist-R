@@ -53,4 +53,4 @@ continuity correction, and other inverses have separate formula and
 invariance checks; they are not covered by these four published results.
 This does not validate exact Poisson power or guarantee finite-sample size.
 
-[minitab]: https://support.minitab.com
+[minitab]: https://www.minitab.com/support/
