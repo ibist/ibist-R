@@ -24,8 +24,10 @@
 #'
 #' @details
 #' Pearson and deviance aggregate identical model-matrix rows AND offsets.
-#' Binomial responses may be binary, weighted proportions, or success/failure
-#' matrices. Groups have observed events O, expected events E, trial totals n
+#' Binomial responses may be numeric binary outcomes, two-level factors,
+#' weighted proportions, or success/failure matrices. For a factor response,
+#' \code{glm()} treats the first level as failure and the second as success.
+#' Groups have observed events O, expected events E, trial totals n
 #' (or Poisson frequency totals), and model rank r; df is J-r. No automatic
 #' pooling is done. Small expected counts can invalidate the chi-square
 #' reference. Poisson aggregation assesses grouped means, not all aspects of

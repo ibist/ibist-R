@@ -28,6 +28,24 @@ test_that("Pearson and deviance match independent native statistics", {
   expect_equal(unname(result[[2]]$statistic), deviance(fit))
 })
 
+test_that("GLM goodness-of-fit accepts a factor binomial response", {
+  utils::data(fluorosis, package = "ibist")
+  OM0 <- fluorosis[fluorosis$om == 0, ]
+  factor_fit <- stats::glm(
+    fluorosis ~ amox + factor(fl_lev), family = stats::binomial(),
+    weights = count, data = OM0
+  )
+  numeric_data <- OM0
+  numeric_data$fluorosis <- as.numeric(as.character(numeric_data$fluorosis))
+  numeric_fit <- stats::glm(
+    fluorosis ~ amox + factor(fl_lev), family = stats::binomial(),
+    weights = count, data = numeric_data
+  )
+
+  expect_equal(glm_gof(factor_fit)$statistic,
+               glm_gof(numeric_fit)$statistic)
+})
+
 test_that("pre and post diagnostics agree and pre-checks do not run tests", {
   d <- data.frame(x = 1:6, y = c(1, 3, 4, 2, 5, 7), n = rep(50, 6))
   fit <- glm(cbind(y, n-y) ~ x, d, family = binomial())
