@@ -42,7 +42,9 @@
 #' }
 #'
 #' Variable definitions follow the original study documentation
-#' provided in the supplementary spreadsheet (S1 Table).
+#' provided in the [S1 Table](https://doi.org/10.1371/journal.pone.0192088.s002).
+#' The raw SPSS data are available as the [S1 Dataset
+#' ZIP](https://doi.org/10.1371/journal.pone.0192088.s001).
 #'
 #' @source
 #' Kalmbach, D. A., Pillai, V., and Drake, C. L. (2018).
