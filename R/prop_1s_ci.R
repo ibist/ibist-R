@@ -24,18 +24,36 @@
 #'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.
 #'
 #' @details
-#' Wilson intervals invert the binomial score statistic. Continuity correction
-#' replaces the observed proportion by \eqn{(x-1/2)/n} for the lower limit and
-#' \eqn{(x+1/2)/n} for the upper limit. Wald intervals use the observed binomial
-#' standard error, adding \eqn{1/(2n)} to the margin when corrected.
-#' The full half-count correction is used, independently of any null
-#' probability; unlike \code{stats::prop.test()}, no null-dependent cap is
-#' applied to the correction.
-#' Agresti--Coull intervals use \eqn{n+z^2} trials and \eqn{x+z^2/2} successes.
-#' All limits are restricted to the parameter space \eqn{[0,1]}.
+#' Let \eqn{\hat p=x/n}, \eqn{\alpha=1-\code{conf_level}}, and let
+#' \eqn{z=\Phi^{-1}(1-\alpha/2)} for a two-sided interval or
+#' \eqn{z=\Phi^{-1}(1-\alpha)} for a one-sided bound. All limits are
+#' restricted to \eqn{[0,1]}.
 #'
-#' Clopper--Pearson intervals invert binomial tails; \code{midp = TRUE}
-#' subtracts half the observed-count probability from each tail. Mid-p
+#' Wilson limits invert the binomial score statistic. With
+#' \eqn{q_L=\max(0,\hat p-1/(2n))} and
+#' \eqn{q_U=\min(1,\hat p+1/(2n))} when corrected, and
+#' \eqn{q_L=q_U=\hat p} otherwise, an endpoint is
+#' \deqn{W(q,\pm)=
+#' \frac{q+z^2/(2n)\pm z\sqrt{q(1-q)/n+z^2/(4n^2)}}
+#' {1+z^2/n}.}
+#' The lower and upper endpoints use \eqn{W(q_L,-)} and
+#' \eqn{W(q_U,+)}, with 0 and 1 used when \eqn{x=0} and \eqn{x=n}.
+#' This correction shifts the observed proportion by half a count; it is not
+#' null-dependent or capped as in \code{stats::prop.test()}.
+#'
+#' Wald limits are
+#' \deqn{\hat p\pm z\sqrt{\hat p(1-\hat p)/n},}
+#' with \eqn{1/(2n)} added to the margin when corrected. Agresti--Coull
+#' uses \eqn{n^*=n+z^2} and \eqn{\hat p^*=(x+z^2/2)/n^*}, giving
+#' \deqn{\hat p^*\pm z\sqrt{\hat p^*(1-\hat p^*)/n^*}.}
+#'
+#' Clopper--Pearson limits are beta quantiles:
+#' \eqn{B^{-1}(\alpha/2;x,n-x+1)} and
+#' \eqn{B^{-1}(1-\alpha/2;x+1,n-x)} for a two-sided interval, with
+#' \eqn{\alpha/2} replaced by \eqn{\alpha} for a one-sided bound.
+#' The \code{midp = TRUE} option instead subtracts half the observed-count
+#' probability from each binomial tail and solves for its endpoint.
+#' Mid-p
 #' intervals do not guarantee at least nominal coverage. Blaker's two-sided
 #' interval is the smallest interval containing the acceptance set obtained
 #' by ordering counts by their smaller inclusive tail probability. The

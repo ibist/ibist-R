@@ -51,17 +51,29 @@ Computes intervals for the first row's event probability divided by the
 second row's event probability in two independent binomial samples.
 }
 \details{
-Katz's method constructs a Wald interval for the log risk ratio, using
-variance \eqn{1/x_1-1/n_1+1/x_2-1/n_2}, and exponentiates its limits.
-It requires positive event counts in both samples and does not add any
+Let \eqn{x_i} and \eqn{n_i} be the event and total counts in sample
+\eqn{i}, \eqn{\alpha=1-\code{conf_level}}, and
+\eqn{\hat r=(x_1/n_1)/(x_2/n_2)}. Let
+\eqn{z=\Phi^{-1}(1-\alpha/2)} for a two-sided interval or
+\eqn{z=\Phi^{-1}(1-\alpha)} for a one-sided bound. Katz's method uses
+\deqn{\exp\left\{\log(\hat r)\pm z
+\sqrt{1/x_1-1/n_1+1/x_2-1/n_2}\right\}.}
+It requires positive event counts in both samples and adds no
 pseudo-counts.
 
 Koopman's method inverts the constrained Pearson score statistic. For a
 candidate ratio \eqn{r}, the binomial likelihood is maximized under
-\eqn{p_1=r p_2}. The squared statistic is the sum of the two constrained
-Pearson contributions. No continuity correction or finite-sample variance
-factor is applied. Inversion is performed on the log-ratio scale, using
-row reversal for reciprocal symmetry and numerical stability.
+\eqn{p_1=r p_2}, giving constrained estimates
+\eqn{\tilde p_1(r)} and \eqn{\tilde p_2(r)}. Its signed statistic is
+\deqn{Z(r)=\operatorname{sign}\left(
+\frac{x_1}{n_1}-r\frac{x_2}{n_2}\right)
+\sqrt{\sum_{i=1}^2
+\frac{\{x_i-n_i\tilde p_i(r)\}^2}
+{n_i\tilde p_i(r)\{1-\tilde p_i(r)\}}}.}
+The confidence limits solve \eqn{Z(r)=\pm z}. No continuity correction
+or finite-sample variance factor is applied. Inversion is performed on
+the log-ratio scale, using row reversal for reciprocal symmetry and
+numerical stability.
 
 If only one event count is zero, the estimate is zero or infinity and
 Koopman's interval has the corresponding boundary limit. If both event

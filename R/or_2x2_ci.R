@@ -20,25 +20,33 @@
 #'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.
 #'
 #' @details
-#' One-sided Baptista--Pike bounds invert the ordered conditional tail, as for
-#' Cornfield.
-#' Mid-p subtracts half the observed probability from that tail.
-#' For a table with entries \eqn{n_{11}}, \eqn{n_{12}}, \eqn{n_{21}}, and
-#' \eqn{n_{22}}, the sample odds ratio is
-#' \eqn{n_{11} n_{22} / (n_{12} n_{21})}.
+#' For table entries \eqn{a=n_{11}}, \eqn{b=n_{12}}, \eqn{c=n_{21}}, and
+#' \eqn{d=n_{22}}, the estimated odds ratio is \eqn{\hat\theta=ad/(bc)}.
+#' Let \eqn{z=\Phi^{-1}(1-\alpha/2)} for a two-sided interval or
+#' \eqn{z=\Phi^{-1}(1-\alpha)} for a one-sided bound, where
+#' \eqn{\alpha=1-\code{conf_level}}.
 #'
-#' The \code{"wald"} method uses the usual large-sample interval on the
-#' log odds-ratio scale. The addition of 0.5 to every cell is the
-#' Haldane--Anscombe correction, introduced independently by Haldane (1956)
-#' and Anscombe (1956). The \code{"gart"} method applies this correction
-#' using the interval construction in Gart (1966). The \code{"cornfield"} method
-#' inverts two one-sided conditional tests, while the
-#' \code{"baptista-pike"} method inverts a two-sided conditional test ordered
-#' by null probabilities. Both use the noncentral hypergeometric distribution.
-#' Setting \code{midp = TRUE} subtracts half the observed-table probability
-#' from the corresponding exact p-value. Exact intervals are conservative;
-#' mid-p intervals are not guaranteed to attain at least the nominal coverage
-#' level.
+#' The \code{"wald"} interval is
+#' \deqn{\exp\left\{\log(\hat\theta)\pm
+#' z\sqrt{1/a+1/b+1/c+1/d}\right\}.}
+#' The \code{"gart"} interval adds \eqn{1/2} to each cell before applying
+#' this log-Wald formula. The half-count adjustment is the Haldane--Anscombe
+#' correction, introduced independently by Haldane (1956) and Anscombe (1956).
+#'
+#' The conditional methods fix both margins. If \eqn{A} is the upper-left
+#' count, with row totals \eqn{r_1,r_2} and first-column total \eqn{c_1},
+#' its noncentral hypergeometric probability at odds ratio \eqn{\theta} is
+#' \deqn{\Pr_\theta(A=k)=
+#' \frac{{r_1\choose k}{r_2\choose c_1-k}\theta^k}
+#' {\sum_{u\in\mathcal S}{r_1\choose u}{r_2\choose c_1-u}\theta^u},}
+#' where \eqn{\mathcal S} is the feasible support. Cornfield limits invert
+#' the one-sided conditional tails. The two-sided Baptista--Pike method
+#' inverts a test that orders tables by their null probabilities. For
+#' \code{side = "lower"} or \code{"upper"}, either method uses the
+#' corresponding Cornfield one-sided tail. With \code{midp = TRUE}, half the
+#' observed-table probability is subtracted from the relevant exact tail or
+#' p-value. Exact intervals are conservative; mid-p intervals do not
+#' guarantee nominal coverage.
 #'
 #' @return An object of class \code{"ibist_ci"} containing the common estimate
 #'   and a confidence-limit matrix with one row per method.
