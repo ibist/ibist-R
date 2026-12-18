@@ -6,7 +6,9 @@ test_that("teaching datasets have expected dimensions", {
   data(nrs, package = "ibist")
   data(rds, package = "ibist")
 
-  expect_equal(dim(depress), c(1730L, 9L))
+  expect_equal(dim(depress), c(1730L, 8L))
+  expect_false("IEStert" %in% names(depress))
+  expect_equal(nrow(subset(depress, IESgrp != 1)), 1126L)
   expect_equal(dim(fluorosis), c(24L, 5L))
   expect_equal(dim(midbp), c(16L, 4L))
   expect_equal(dim(mihdl), c(24L, 4L))
@@ -29,13 +31,15 @@ test_that("aggregated count datasets have valid counts and exposure", {
   expect_true(all(midbp$cases >= 0))
   expect_true(all(midbp$pyears > 0))
   expect_equal(range(midbp$dbp), c(1L, 8L))
+  expect_identical(levels(midbp$gender), c("Women", "Men"))
+  expect_identical(levels(mihdl$gender), c("Women", "Men"))
   midbp_dbp8 <- subset(midbp, dbp == 8)
   rownames(midbp_dbp8) <- NULL
   expect_equal(
     midbp_dbp8,
     data.frame(
       dbp = c(8L, 8L),
-      gender = factor(c("Men", "Women"), levels = levels(midbp$gender)),
+      gender = factor(c("Women", "Men"), levels = levels(midbp$gender)),
       cases = c(193L, 40L),
       pyears = c(12965.7, 6687.3)
     )

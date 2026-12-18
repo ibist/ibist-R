@@ -37,9 +37,8 @@ newdat2 <- newdat2[!is.na(newdat2$waso),] # 2078 obs (non-missing insomnia)
 newdat2 <- newdat2[newdat2$stressorA >= 1,] # 2078 obs (had at least 1 stressor in past year)
 newdat2 <- newdat2[newdat2$noctwake <= 90,] # 1730 obs (no extreme outliers in noctural wakefulness)
 
-# if want to get same analytic sample as paper, additionally run this line:
-# newdat2<- newdat2[!is.na(newdat2$IEStert),] #1126 # removes middle cognitive tertial 
-#                                                     equiv. to removing IESgrp==1 below 
+# To reproduce the paper's 1,126-participant analytic sample, remove
+# observations in the middle cognitive-intrusion tertile (IESgrp == 1).
 
 # -----------------------------
 # DERIVED VARIABLES
@@ -62,7 +61,7 @@ depress <- newdat2[,c(
   "age", "gender",
   "stressorA",
   "depress1yr", "depress2yr", "depress1or2yr",
-  "IEStert", "IESgrp", "insom"
+  "IESgrp", "insom"
 )]
 
 # -----------------------------

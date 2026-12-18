@@ -5,17 +5,15 @@
 \alias{depress}
 \title{Depression, insomnia, and stress dataset (Kalmbach et al., 2018)}
 \format{
-A data frame with 1730 observations and 9 variables:
+A data frame with 1730 observations and 8 variables:
 \describe{
   \item{age}{Age in years.}
-  \item{gender}{Gender of the participant (coded per original survey).}
+  \item{gender}{Gender coded as 1 = women and 0 = men.}
   \item{stressorA}{Indicator for experiencing at least one stressor
     in the past year.}
   \item{depress1yr}{Depression status at 1-year follow-up.}
   \item{depress2yr}{Depression status at 2-year follow-up.}
   \item{depress1or2yr}{Depression at either 1 or 2 years.}
-  \item{IEStert}{Tertile of cognitive intrusion score based on the
-    Impact of Event Scale (IES).}
   \item{IESgrp}{Grouped cognitive intrusion:
     0 = lowest tertile, 1 = middle tertile, 2 = highest tertile.}
   \item{insom}{Insomnia indicator defined as:
@@ -50,14 +48,12 @@ The dataset is constructed by applying the following criteria:
 
 The resulting dataset (n = 1730) includes all three cognitive
 intrusion tertiles. In the original paper, the analytic sample was
-further restricted by removing observations with missing
-\code{IEStert}, which effectively excludes the middle tertile
-(coded as \code{IESgrp = 1}), yielding a smaller sample
-(n = 1126). This optional restriction is not applied here but can be
-reproduced by subsetting:
+further restricted by excluding the middle cognitive-intrusion tertile.
+In this dataset, that is equivalent to removing observations with
+\code{IESgrp = 1}, yielding the 1,126-participant analytic sample:
 
 \preformatted{
-depress_paper <- subset(depress, !is.na(IEStert))
+depress_paper <- subset(depress, IESgrp != 1)
 }
 
 Variable definitions follow the original study documentation
@@ -74,7 +70,7 @@ mean(depress$depress1or2yr)
 mean(depress$insom)
 
 # reproduce analytic sample used in the paper
-depress_paper <- subset(depress, !is.na(IEStert))
+depress_paper <- subset(depress, IESgrp != 1)
 
 }
 \keyword{datasets}

@@ -8,7 +8,8 @@
 A data frame with 16 rows and 4 variables:
 \describe{
   \item{dbp}{Diastolic blood pressure category (1--8).}
-  \item{gender}{Gender (Men, Women).}
+  \item{gender}{Gender factor with levels Women and Men; Women is the
+    reference level.}
   \item{cases}{Number of observed cases.}
   \item{pyears}{Person-years of follow-up.}
 }

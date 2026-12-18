@@ -20,11 +20,8 @@ The package currently includes seven teaching datasets:
 
 ### `midbp`
 
-This is the highest-priority mismatch.
-
-The book Rnw files use `midbp.csv` with 16 rows and DBP categories 1--8. The
-package dataset currently has 14 rows and DBP categories 1--7. The manuscript
-also describes eight DBP categories:
+The package data now match the book's 16-row `midbp.csv` with DBP categories
+1--8. The manuscript defines the categories as:
 
 - 1 = <70 mmHg
 - 2 = 70--74 mmHg
@@ -35,19 +32,15 @@ also describes eight DBP categories:
 - 7 = 95--99 mmHg
 - 8 = >=100 mmHg
 
-The package object appears to have combined the case counts from DBP categories
-7 and 8 but retained only category 7 person-years. This changes rates and fitted
-Poisson regression results, so the package should be corrected to match the
-book's 16-row data.
+The `gender` factor now uses Women as its reference level, consistent with the
+chapter analyses.
 
 ### `fluorosis`
 
 The package data match the book's `amoxfluor.csv` after standardizing column
-names to lowercase. The package documentation says the counts sum to 579, but
-the actual data sum to 308. The book statement that the `om == 0` subset contains
-178 subjects is consistent with the package data.
-
-Recommended action: correct the package documentation count from 579 to 308.
+names to lowercase. The package documentation reports the correct total of 308
+subjects. The book statement that the `om == 0` subset contains 178 subjects is
+consistent with the package data.
 
 ### `mihdl`
 
@@ -57,17 +50,14 @@ uses the values from HDL category 11:
 - men: 9 cases over 1817.6 person-years
 - women: 12 cases over 7496.3 person-years
 
-The package documentation currently identifies HDL categories as integers 1--12.
-If category cutpoints are available, documenting them would improve the teaching
-connection.
+The help page now gives the cutpoints for all 12 HDL categories and identifies
+Women as the reference level for gender.
 
 ### `depress`
 
-The package data are consistent with the book's `depress.csv` plus one additional
-derived variable, `depress1or2yr`. The manuscript has an editorial note that
-`IEStert` may be redundant with `IESgrp`; the package documentation already
-explains the relationship between the variables and the optional paper analytic
-sample restriction.
+The package data omit `IEStert`, which was redundant with `IESgrp`. The help
+page describes gender coding and reproduces the paper's analytic sample by
+excluding `IESgrp == 1`.
 
 ### `nrs`
 
@@ -94,9 +84,6 @@ and published table.
 
 ## Recommended Order
 
-1. Fix `midbp` package data, documentation, and tests to match the book's 16-row
-   data with DBP categories 1--8.
-2. Fix the `fluorosis` documentation count.
-3. Replace manuscript Rnw `read.csv("midbp.csv")` and `read.csv("amoxfluor.csv")`
+1. Replace manuscript Rnw `read.csv("midbp.csv")` and `read.csv("amoxfluor.csv")`
    calls with `ibist::midbp` and `ibist::fluorosis` when updating the book.
-4. Identify and document the original source for `rds`.
+2. Identify and document the original source for `rds`.
