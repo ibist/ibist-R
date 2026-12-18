@@ -14,7 +14,7 @@
 #' @param conf_level Confidence level for the interval.
 #' @param method Method or methods for confidence interval. One or more of
 #'   \code{"score"}, \code{"wald"}, \code{"agresti-min"},
-#'   or \code{"wang"}.
+#'   \code{"wang"}, or \code{"melded"}.
 #' @param correct Logical. Apply the continuity correction to Wald intervals
 #'   by adding \eqn{1 / n} to the margin; default \code{FALSE}. It applies
 #'   only when \code{method} includes \code{"wald"}.
@@ -32,18 +32,70 @@
 #' values can improve numerical accuracy at the cost of longer computation.
 #'
 #' @details
-#' For a matched-pair table with discordant counts \eqn{b} and \eqn{c}, the
-#' estimated paired difference is \eqn{(b - c) / n}. The Wald interval uses
-#' the paired Wald standard error; \code{correct = TRUE} adds the continuity-
-#' correction term \eqn{1 / n} to its margin. The \code{"agresti-min"} method
-#' applies the Wald calculation to
-#' \eqn{b + 1/2}, \eqn{c + 1/2}, and \eqn{n + 2}. The \code{"score"} method
-#' inverts Tango's score statistic by numerically maximizing the multinomial
-#' likelihood subject to the candidate difference. The \code{"wang"} method
-#' computes Wang's exact interval based on an inductive ordering of the paired
-#' sample space. This method can be time-consuming when the sample size is
-#' moderate because it searches over nuisance parameters and refines the
-#' confidence limits numerically.
+#' For a matched-pair table with discordant counts \eqn{b} and \eqn{c}, let
+#' \eqn{m=b+c} and \eqn{\widehat{\Delta}=(b-c)/n} estimate
+#' \eqn{\Delta=\pi_1-\pi_2}. For a two-sided interval, let
+#' \eqn{z=z_{1-\alpha/2}}; for a one-sided bound, let
+#' \eqn{z=z_{1-\alpha}}, where \eqn{\alpha=1-\code{conf_level}}.
+#' Limits are restricted to the parameter space \eqn{[-1,1]}.
+#'
+#' The \code{"wald"} interval is
+#' \deqn{\widehat{\Delta} \mathbin{+/-}
+#' z \sqrt{\{m-(b-c)^2/n\}/n^2}.}
+#' When \code{correct = TRUE}, its margin is increased by \eqn{1/n}.
+#' The \code{"agresti-min"} interval applies this Wald formula after setting
+#' \eqn{b^*=b+1/2}, \eqn{c^*=c+1/2}, and \eqn{n^*=n+2}; its center and
+#' standard error are
+#' \deqn{(b^*-c^*)/n^*, \qquad
+#' \sqrt{\{n^*(b^*+c^*)-(b^*-c^*)^2\}/(n^*)^3}.}
+#'
+#' The \code{"score"} interval inverts Tango's score statistic. For each
+#' candidate \eqn{\Delta}, maximize the multinomial likelihood subject to
+#' \eqn{\pi_{10}-\pi_{01}=\Delta}, giving constrained estimates
+#' \eqn{\widetilde{\pi}_{10}(\Delta)} and
+#' \eqn{\widetilde{\pi}_{01}(\Delta)}. The interval contains values
+#' satisfying
+#' \deqn{\frac{|\widehat{\Delta}-\Delta|}
+#' {\sqrt{[\widetilde{\pi}_{10}(\Delta)+
+#' \widetilde{\pi}_{01}(\Delta)-\Delta^2]/n}} \le z.}
+#' The limits are found numerically.
+#'
+#' The \code{"wang"} method constructs a Buehler-type exact interval by
+#' inductively ordering the paired multinomial sample space. It maximizes the
+#' relevant tail probability over nuisance parameters to obtain each
+#' one-sided limit; a two-sided interval is the intersection of two
+#' one-sided intervals with equal tail allocation. The nuisance-parameter
+#' search uses the \code{grid_one} and \code{grid_two} grids, followed by
+#' numerical refinement to \code{precision}. See Wang (2012) for the ordering
+#' and construction.
+#'
+#' The \code{"melded"} method of Fay and Lumbard combines binomial
+#' confidence distributions for the discordance probability \eqn{T} and the
+#' conditional probability \eqn{B} of favoring group 1 among discordant
+#' pairs. Their product transformation targets the paired difference:
+#' \deqn{\Delta=T(2B-1).}
+#' With \eqn{m=b+c}, define independent beta confidence variables
+#' \eqn{B_L\sim\mathrm{Beta}(b,c+1)},
+#' \eqn{B_U\sim\mathrm{Beta}(b+1,c)},
+#' \eqn{T_L\sim\mathrm{Beta}(m,n-m+1)}, and
+#' \eqn{T_U\sim\mathrm{Beta}(m+1,n-m)}, with boundary cases interpreted by
+#' their limiting point masses. Let \eqn{d(T,B)=T(2B-1)} and
+#' \eqn{p_L=\Pr(B_L\le 1/2)}. If \eqn{Q_\alpha(X)} denotes the lower
+#' \eqn{\alpha} quantile of \eqn{X}, the one-sided lower limit is
+#' \deqn{L_{1-\alpha}=
+#' \begin{cases}
+#' Q_\alpha\{d(T_L,B_L)\}, & p_L<\alpha,\\
+#' 0, & p_L=\alpha,\\
+#' Q_\alpha\{d(T_U,B_L)\}, & p_L>\alpha.
+#' \end{cases}}
+#' The upper limit follows by reflection:
+#' \eqn{U_{1-\alpha}(b,c,n)=-L_{1-\alpha}(c,b,n)}. A central
+#' \eqn{1-\alpha} interval uses \eqn{[L_{1-\alpha/2},U_{1-\alpha/2}]}.
+#' These equations follow Fay and Lumbard (2021, equations 8--10). The bounds
+#' are compatible with the exact conditional McNemar test at a null
+#' difference of zero. The authors found numerical evidence for nominal
+#' coverage and left a general coverage proof open. Numerical integration and
+#' root finding calculate the limits.
 #'
 #' @return An object of class \code{"ibist_ci"} containing the common estimate,
 #'   a confidence-limit matrix with one row per method, and the \code{correct}
@@ -56,7 +108,14 @@
 #' prop_paired_ci(b = 3, c = 0, n = 4, method = "wang",
 #'                 precision = 0.0001)
 #'
+#' prop_paired_ci(b = 12, c = 4, n = 38, method = "melded")
+#'
 #' @references
+#' Fay, M. P., and Lumbard, K. (2021). Confidence intervals for difference in
+#' proportions for matched pairs compatible with exact McNemar's or sign
+#' tests. \emph{Statistics in Medicine}, 40, 1147--1159.
+#' \doi{10.1002/sim.8829}.
+#'
 #' Tango, T. (1998). Equivalence test and confidence interval for the difference
 #' in proportions for the paired-sample design. \emph{Statistics in Medicine},
 #' 17, 891--908.
@@ -75,7 +134,7 @@ prop_paired_ci <- function(
   c,
   n,
   conf_level = 0.95,
-  method = c("score", "wald", "agresti-min", "wang"),
+  method = c("score", "wald", "agresti-min", "wang", "melded"),
   correct = FALSE,
   side = NULL, alternative = NULL, ...
 ) {
@@ -106,7 +165,8 @@ prop_paired_ci <- function(
       wald = paired_ci_wald(b, c, n, conf_level, correct = correct,
                             side = side),
       "agresti-min" = paired_ci_agresti_min(b, c, n, conf_level, side = side),
-      wang = paired_ci_wang(b, c, n, conf_level, side = side, ...)
+      wang = paired_ci_wang(b, c, n, conf_level, side = side, ...),
+      melded = paired_ci_melded(b, c, n, conf_level, side)
     )
   )
 

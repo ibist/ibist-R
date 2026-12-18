@@ -202,6 +202,26 @@ Python regression tests account explicitly for clipping; risk-ratio limits
 allow `3e-8` relative or `2e-8` absolute difference, and rate limits use
 `2e-10` relative and absolute tolerance.
 
+### Melded paired-proportion intervals
+
+R provides `prop_paired_ci(b, c, n, method = "melded")`, based on Fay and
+Lumbard (2021), equations 7–10. The lower bound is a lower-tail quantile
+of `T * (2 * B - 1)`. With `m = b + c`, use `B ~ Beta(b, c + 1)`
+and `T ~ Beta(m, n - m + 1)` when the quantile is positive. For a
+negative quantile, use `T ~ Beta(m + 1, n - m)` instead. Swap discordant
+counts and reflect the lower bound to obtain the upper bound. Handle
+degenerate beta distributions as point masses. R integrates the beta
+CDF over the quantile transform of T and solves for the tail probability.
+One-sided bounds use the full tail probability and the endpoints of
+[-1, 1]. The method is compatible with the corresponding exact
+conditional McNemar decision at zero. General nominal coverage is
+supported numerically in the paper and remains a conjecture.
+
+In the renal-stone example (12, 4, 38), the 95% limits are
+(-0.02015857, 0.42043567). Direct integration against the beta density
+confirms both endpoint probabilities. The book's exact2x2 1.7.0 limits
+differ by less than 1e-5 in this example. Python and Julia ports are pending.
+
 ### Attributable measures
 
 The R addition `impact_2x2()` summarizes all four attributable measures
