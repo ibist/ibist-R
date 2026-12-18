@@ -52,8 +52,8 @@ second row's event probability in two independent binomial samples.
 }
 \details{
 Let \eqn{x_i} and \eqn{n_i} be the event and total counts in sample
-\eqn{i}, \eqn{\alpha=1-\code{conf_level}}, and
-\eqn{\hat r=(x_1/n_1)/(x_2/n_2)}. Let
+\eqn{i}, and let \eqn{\hat r=(x_1/n_1)/(x_2/n_2)}. Set
+\eqn{\alpha} to one minus \code{conf_level}, and let
 \eqn{z=\Phi^{-1}(1-\alpha/2)} for a two-sided interval or
 \eqn{z=\Phi^{-1}(1-\alpha)} for a one-sided bound. Katz's method uses
 \deqn{\exp\left\{\log(\hat r)\pm z

@@ -179,7 +179,7 @@ ca_trend_distribution <- function(row.totals, scores, events) {
       scientific = TRUE,
       trim = TRUE
     )
-    states <- aggregate(
+    states <- stats::aggregate(
       log.weight ~ cases + score.key,
       data = states,
       FUN = log_sum_exp

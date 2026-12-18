@@ -27,10 +27,11 @@
 #'
 #' @details
 #' This function provides several confidence intervals for the Poisson
-#' rate \eqn{\lambda=x/T}. Let \eqn{\alpha=1-\code{conf_level}}. The
-#' tail probability is \eqn{\alpha/2} for a two-sided interval and
-#' \eqn{\alpha} for a one-sided bound. Write \eqn{z=\Phi^{-1}(1-\text{tail})}
-#' for the corresponding positive normal critical value.
+#' rate \eqn{\lambda=x/T}. Let \eqn{\alpha} be one minus \code{conf_level}.
+#' The tail probability is \eqn{\alpha/2} for a two-sided interval and
+#' \eqn{\alpha} for a one-sided bound. Write
+#' \eqn{z=\Phi^{-1}(1-t)}, where \eqn{t} is the tail probability, for the
+#' corresponding positive normal critical value.
 #'
 #' \strong{Exact (Garwood):}
 #' Based on inversion of the Poisson test using chi-square quantiles:

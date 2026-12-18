@@ -24,9 +24,9 @@
 #'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.
 #'
 #' @details
-#' Let \eqn{\hat p=x/n}, \eqn{\alpha=1-\code{conf_level}}, and let
-#' \eqn{z=\Phi^{-1}(1-\alpha/2)} for a two-sided interval or
-#' \eqn{z=\Phi^{-1}(1-\alpha)} for a one-sided bound. All limits are
+#' Let \eqn{\hat p=x/n}, with \eqn{\alpha} one minus
+#' \code{conf_level}. Let \eqn{z=\Phi^{-1}(1-\alpha/2)} for a two-sided
+#' interval or \eqn{z=\Phi^{-1}(1-\alpha)} for a one-sided bound. All limits are
 #' restricted to \eqn{[0,1]}.
 #'
 #' Wilson limits invert the binomial score statistic. With

@@ -63,8 +63,8 @@ Computes intervals for the first population proportion minus the second.
 \details{
 Let \eqn{\hat p_i=x_i/n_i}, \eqn{\hat\Delta=\hat p_1-\hat p_2},
 and \eqn{z=\Phi^{-1}(1-\alpha/2)} for a two-sided interval or
-\eqn{z=\Phi^{-1}(1-\alpha)} for a one-sided bound, where
-\eqn{\alpha=1-\code{conf_level}}. All limits are restricted to
+\eqn{z=\Phi^{-1}(1-\alpha)} for a one-sided bound. Here \eqn{\alpha} is
+one minus \code{conf_level}. All limits are restricted to
 \eqn{[-1,1]}.
 
 The \code{"wald"} interval is

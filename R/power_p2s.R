@@ -38,7 +38,8 @@
 #' \deqn{s_0=\sqrt{\bar p(1-\bar p)(1/n_1+1/n_2)},\qquad
 #' s_1=\sqrt{p_1(1-p_1)/n_1+p_2(1-p_2)/n_2}.}
 #' For a one-sided calculation, \eqn{z=z_{1-\alpha}}; for a two-sided
-#' calculation, \eqn{z=z_{1-\alpha/2}}, where \eqn{\alpha=\code{sig_level}}.
+#' calculation, \eqn{z=z_{1-\alpha/2}}. Here \eqn{\alpha} is
+#' \code{sig_level}.
 #' The continuity correction is
 #' \eqn{c=(1/2)(1/n_1+1/n_2)} when \code{correct = TRUE}, and zero otherwise.
 #' The default dominant-tail power is

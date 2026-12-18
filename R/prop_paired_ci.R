@@ -36,7 +36,8 @@
 #' \eqn{m=b+c} and \eqn{\widehat{\Delta}=(b-c)/n} estimate
 #' \eqn{\Delta=\pi_1-\pi_2}. For a two-sided interval, let
 #' \eqn{z=z_{1-\alpha/2}}; for a one-sided bound, let
-#' \eqn{z=z_{1-\alpha}}, where \eqn{\alpha=1-\code{conf_level}}.
+#' \eqn{z=z_{1-\alpha}}. Here \eqn{\alpha} is one minus
+#' \code{conf_level}.
 #' Limits are restricted to the parameter space \eqn{[-1,1]}.
 #'
 #' The \code{"wald"} interval is

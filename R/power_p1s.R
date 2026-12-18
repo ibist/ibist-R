@@ -51,10 +51,10 @@
 #' and a \code{"less"} test has power
 #' \deqn{\Phi\left(\frac{p_0-z_{1-\alpha}s_0-c-p_1}{s_1}\right).}
 #' For a two-sided test, set \eqn{z=z_{1-\alpha/2}}. The lower- and
-#' upper-tail powers are
-#' \deqn{\Phi\left(\frac{p_0-zs_0-c-p_1}{s_1}\right)
-#' \quad\text{and}\quad
-#' 1-\Phi\left(\frac{p_0+zs_0+c-p_1}{s_1}\right).}
+#' upper-tail powers are, respectively,
+#' \deqn{\Phi\left(\frac{p_0-zs_0-c-p_1}{s_1}\right)}
+#' and
+#' \deqn{1-\Phi\left(\frac{p_0+zs_0+c-p_1}{s_1}\right).}
 #' \code{strict = TRUE} adds both tails; otherwise, only the tail in the
 #' direction of \eqn{p_1-p_0} is used.
 #'
@@ -112,9 +112,8 @@
 #'   fraction of the nominal significance level required for the achieved
 #'   level when \code{size_rule = "close"}.
 #'
-#'   The achieved significance level must satisfy
-#'   \deqn{\alpha_{\mathrm{act}} \ge
-#'   \text{alpha_min_frac} \times \alpha.}
+#'   Require \eqn{\alpha_{\mathrm{act}}\ge c\alpha}, where
+#'   \eqn{c} is \code{alpha_min_frac}.
 #'
 #'   The default value \code{0.9} requires the achieved level to be at
 #'   least 90\% of the nominal level. Smaller values allow more

@@ -58,8 +58,8 @@ Computes confidence intervals for the odds ratio in a 2 x 2 table.
 For table entries \eqn{a=n_{11}}, \eqn{b=n_{12}}, \eqn{c=n_{21}}, and
 \eqn{d=n_{22}}, the estimated odds ratio is \eqn{\hat\theta=ad/(bc)}.
 Let \eqn{z=\Phi^{-1}(1-\alpha/2)} for a two-sided interval or
-\eqn{z=\Phi^{-1}(1-\alpha)} for a one-sided bound, where
-\eqn{\alpha=1-\code{conf_level}}.
+\eqn{z=\Phi^{-1}(1-\alpha)} for a one-sided bound. Here
+\eqn{\alpha} is one minus \code{conf_level}.
 
 The \code{"wald"} interval is
 \deqn{\exp\left\{\log(\hat\theta)\pm
