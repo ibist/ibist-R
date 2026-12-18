@@ -42,10 +42,9 @@
 #' }
 #'
 #' Variable definitions follow the original study documentation in the
-#' supplementary S1 Table. Link:
-#' \url{https://doi.org/10.1371/journal.pone.0192088.s002}.
-#' Raw SPSS data are available in the S1 Dataset ZIP. Link:
-#' \url{https://doi.org/10.1371/journal.pone.0192088.s001}.
+#' supplementary S1 Table (\doi{10.1371/journal.pone.0192088.s002}).
+#' Raw SPSS data are available in the S1 Dataset ZIP
+#' (\doi{10.1371/journal.pone.0192088.s001}).
 #'
 #' @source
 #' Kalmbach, D. A., Pillai, V., and Drake, C. L. (2018).
