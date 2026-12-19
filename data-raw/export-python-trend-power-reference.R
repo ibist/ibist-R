@@ -1,5 +1,5 @@
 # Representative interface cases; independent formulas are checked in Python.
-for (file in c("or_common", "ca_trend_test", "trend_test", "power_p1s",
+for (file in c("or_stratified", "ca_trend_test", "trend_test", "power_p1s",
                "power_p2s")) source(paste0("R/", file, ".R"))
 rows <- function(tab) lapply(seq_len(nrow(tab)), function(i) unname(tab[i, ]))
 cases <- list()

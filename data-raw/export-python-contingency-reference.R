@@ -10,7 +10,7 @@ source("R/asym_check.R")
 source("R/indep_test.R")
 source("R/nominal_assoc.R")
 source("R/or_2x2_ci.R")
-source("R/or_common.R")
+source("R/or_stratified.R")
 rows <- function(x) lapply(seq_len(nrow(x)), function(i) unname(x[i, ]))
 number <- function(x) {
   if (is.infinite(x)) "inf" else if (is.na(x)) "nan" else unname(x)
@@ -107,7 +107,7 @@ suppressWarnings({
              statistic = unname(result$statistic), p_value = result$p.value))
   }
 })
-files <- c("R/indep_test.R", "R/nominal_assoc.R", "R/or_common.R")
+files <- c("R/indep_test.R", "R/nominal_assoc.R", "R/or_stratified.R")
 output <- "../ibist-py/tests/reference/contingency_r.json"
 jsonlite::write_json(
   list(source = "R source in ibist-R; independently checked in Python tests",

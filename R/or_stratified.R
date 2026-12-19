@@ -11,10 +11,10 @@
 #' @param side Interval form: \code{"two.sided"} (default),
 #'   \code{"lower"}, or \code{"upper"}. An omitted (\code{NULL}) value
 #'   selects two-sided limits. One-sided bounds use the full error probability.
-#' @param alternative For \code{or_common_value_test()}, the alternative
+#' @param alternative For \code{or_stratified_test()}, the alternative
 #'   hypothesis:
 #'   \code{"two.sided"}, \code{"greater"}, or \code{"less"}.
-#'   For \code{or_common_ci()}, a compatibility alias: \code{"greater"}
+#'   For \code{or_stratified_ci()}, a compatibility alias: \code{"greater"}
 #'   selects a lower bound and \code{"less"} an upper bound. Conflicting
 #'   \code{side} and \code{alternative} values are errors.
 #' @param conf_level Confidence level for the interval.
@@ -71,9 +71,9 @@
 #' procedures. The homogeneity tests assess equality of stratum-specific
 #' odds ratios without specifying their common value.
 #'
-#' @return \code{or_common_value_test()} returns an object of class
+#' @return \code{or_stratified_test()} returns an object of class
 #'   \code{"htest"}.
-#'   \code{or_common_ci()} returns an object of class \code{"ibist_ci"}.
+#'   \code{or_stratified_ci()} returns an object of class \code{"ibist_ci"}.
 #'   \code{or_homogeneity_test()} returns an object of class \code{"htest"}.
 #'   For the homogeneity test, \code{statistic} is the total upper-left count
 #'   and \code{parameter} is the number of strata for Zelen's method; for
@@ -117,19 +117,19 @@
 #'   matrix(c(7, 3, 2, 8), nrow = 2, byrow = TRUE),
 #'   matrix(c(4, 6, 1, 9), nrow = 2, byrow = TRUE)
 #' )
-#' or_common_value_test(tabs)
-#' or_common_ci(tabs)
+#' or_stratified_test(tabs)
+#' or_stratified_ci(tabs)
 #' or_homogeneity_test(tabs)
 #' or_homogeneity_test(tabs, method = "breslow-day")
 #' or_homogeneity_test(tabs, method = "breslow-day", correct = TRUE)
 #' or_homogeneity_test(tabs, method = "woolf")
 #'
-#' @name or_common
+#' @name or_stratified
 NULL
 
-#' @rdname or_common
+#' @rdname or_stratified
 #' @export
-or_common_value_test <- function(
+or_stratified_test <- function(
   x,
   common_value = 1,
   alternative = c("two.sided", "greater", "less")
@@ -168,9 +168,9 @@ or_common_value_test <- function(
   )
 }
 
-#' @rdname or_common
+#' @rdname or_stratified
 #' @export
-or_common_ci <- function(
+or_stratified_ci <- function(
   x,
   conf_level = 0.95,
   algorithm = c("network", "convolution"),
@@ -210,7 +210,7 @@ or_common_ci <- function(
   )
 }
 
-#' @rdname or_common
+#' @rdname or_stratified
 #' @export
 or_homogeneity_test <- function(
   x,

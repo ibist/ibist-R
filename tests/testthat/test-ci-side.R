@@ -9,7 +9,7 @@ ci_side_calls <- function() {
     function(...) or_2x2_ci(tab, ...),
     function(...) or_paired_ci(tab, ...),
     function(...) prop_paired_ci(7, 3, 20, ...),
-    function(...) or_common_ci(list(tab, tab), ...)
+    function(...) or_stratified_ci(list(tab, tab), ...)
   )
 }
 
@@ -81,7 +81,7 @@ test_that("new one-sided methods use one tail rather than two-sided limits", {
     function(...) prop_paired_ci(7, 3, 20, method =
                                   c("wald", "agresti-min"),
                                 correct = TRUE, ...),
-    function(...) or_common_ci(list(tab, tab), ...)
+    function(...) or_stratified_ci(list(tab, tab), ...)
   )
   for (call in calls) {
     two <- call(conf_level = 0.9)$conf.int

@@ -394,9 +394,9 @@ use the same relative probability tie tolerance `1e-7` as the binary tests.
 
 ### Exact common odds-ratio tests
 
-`or_common_value_test(x, common_value = 1, alternative = "two.sided")` has
-the Python counterpart `or_common_value_test()`, which uses the distribution
-engine shared with `or_common_ci()`. Input is a list of 2 x 2 tables or a
+`or_stratified_test(x, common_value = 1, alternative = "two.sided")` has
+the Python counterpart `or_stratified_test()`, which uses the distribution
+engine shared with `or_stratified_ci()`. Input is a list of 2 x 2 tables or a
 2 x 2 x K array.
 The null specifies the same positive finite OR in every stratum. Conditional
 on the margins, combine noncentral hypergeometric distributions at that OR.

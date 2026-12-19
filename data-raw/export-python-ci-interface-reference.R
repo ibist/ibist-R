@@ -1,7 +1,7 @@
 # Shared CI interface cases, generated from R first. Run from ibist-R.
 files <- c("asym_check", "ci", "prop_1s_ci", "prop_2s_ci", "rr_2x2_ci",
            "or_2x2_ci", "rate_1s_ci", "rate_2s_ci", "or_paired_ci",
-           "prop_paired_ci", "or_common")
+           "prop_paired_ci", "or_stratified")
 for (file in files) source(paste0("R/", file, ".R"))
 tab <- matrix(c(7, 27, 1, 33), 2, byrow = TRUE)
 specs <- list(
@@ -52,14 +52,14 @@ for (spec in specs) {
 default.specs <- c(specs, list(
   list(name = "or_paired_ci", args = list(x = tab)),
   list(name = "prop_paired_ci", args = list(b = 8, c = 25, n = 180)),
-  list(name = "or_common_ci", args = list(x = list(tab, tab)))
+  list(name = "or_stratified_ci", args = list(x = list(tab, tab)))
 ))
 defaults <- lapply(default.specs, function(spec) {
   result <- do.call(get(spec$name), spec$args)
   options <- spec$args
   rows <- function(tab) lapply(1:2, function(i) unname(tab[i, ]))
   if (is.matrix(options$x)) options$x <- rows(options$x)
-  if (spec$name == "or_common_ci") options$x <- lapply(options$x, rows)
+  if (spec$name == "or_stratified_ci") options$x <- lapply(options$x, rows)
   list(function_name = spec$name, options = options,
        method = unname(result$method), side = result$side,
        conf_level = result$conf.level, parameter = result$parameter,

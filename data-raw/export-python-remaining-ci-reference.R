@@ -2,7 +2,7 @@
 # Uses the working R sources and records their hashes, not only Git HEAD.
 pkgload::load_all(".", quiet = TRUE)
 sources <- c("R/ci.R", "R/prop_paired_ci.R", "R/or_paired_ci.R",
-             "R/or_common.R", "R/prop_1s_ci.R", "R/prop_2s_ci.R",
+             "R/or_stratified.R", "R/prop_1s_ci.R", "R/prop_2s_ci.R",
              "R/prop_2s_exact.R", "src/wang_paired_ci.cpp", "src/wang_core.h")
 cases <- list()
 add <- function(name, options) {
@@ -12,7 +12,7 @@ add <- function(name, options) {
   portable <- options
   rows <- function(tab) lapply(1:2, function(i) unname(tab[i, ]))
   if (is.matrix(portable$x)) portable$x <- rows(portable$x)
-  if (name == "or_common_ci") portable$x <- lapply(portable$x, rows)
+  if (name == "or_stratified_ci") portable$x <- lapply(portable$x, rows)
   cases[[length(cases) + 1L]] <<- list(
     function_name = name, options = portable,
     estimate = unname(result$estimate),
@@ -70,7 +70,7 @@ for (example in examples) {
   for (level in c(0.2, 0.8, 0.95, 0.99)) {
     for (side in c("two.sided", "lower", "upper")) {
       for (algorithm in c("network", "convolution")) {
-        add("or_common_ci", list(x = lapply(example, matrix, nrow = 2,
+        add("or_stratified_ci", list(x = lapply(example, matrix, nrow = 2,
                                            byrow = TRUE),
             conf_level = level, side = side, algorithm = algorithm))
       }

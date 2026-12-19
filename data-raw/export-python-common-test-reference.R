@@ -1,6 +1,6 @@
 # R common-OR tests supplement independent Python tail/enumeration checks.
 # Run from ibist-R with Rscript --vanilla.
-for (file in c("or_2x2_ci", "or_common")) source(paste0("R/", file, ".R"))
+for (file in c("or_2x2_ci", "or_stratified")) source(paste0("R/", file, ".R"))
 examples <- list(
   list(c(3, 1, 1, 8)),
   list(c(7, 27, 1, 33)),
@@ -21,7 +21,7 @@ add <- function(example, theta) {
   tabs <- lapply(example, matrix, nrow = 2, byrow = TRUE)
   rows <- function(tab) lapply(1:2, function(i) unname(tab[i, ]))
   for (alternative in c("two.sided", "greater", "less")) {
-    result <- or_common_value_test(tabs, common_value = theta,
+    result <- or_stratified_test(tabs, common_value = theta,
                                    alternative = alternative)
     cases[[length(cases) + 1L]] <<- list(
       x = lapply(tabs, rows), theta = theta, alternative = alternative,
@@ -36,7 +36,7 @@ add <- function(example, theta) {
 for (example in examples) for (theta in c(0.25, 1, 4)) add(example, theta)
 add(rep(list(c(1, 0, 0, 1)), 2), 1e-150)
 add(rep(list(c(0, 1, 1, 0)), 2), 1e150)
-files <- c("R/or_2x2_ci.R", "R/or_common.R")
+files <- c("R/or_2x2_ci.R", "R/or_stratified.R")
 jsonlite::write_json(
   list(source = "ibist-R working sources; independent Python checks also used",
        r_revision = system2("git", c("rev-parse", "HEAD"), stdout = TRUE),

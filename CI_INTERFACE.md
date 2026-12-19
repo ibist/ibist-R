@@ -42,7 +42,7 @@ positional arguments retain their positions; use `side` by name.
 | `rate_2s_ci` | `rate_2s_ci` | `log` |
 | `or_paired_ci` | `or_paired_ci` | `wald` |
 | `prop_paired_ci` | `prop_paired_ci` | `score` |
-| `or_common_ci` | `or_common_ci` | `exact` |
+| `or_stratified_ci` | `or_stratified_ci` | `exact` |
 
 All implemented counterparts use the same method names and default
 correction flags. Chan--Zhang exact intervals are implemented in both
