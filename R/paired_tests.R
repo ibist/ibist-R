@@ -142,6 +142,11 @@ paired_equality_p <- function(b, c, alternative, method, correct) {
     return(stats::binom.test(b, discordant, p = 0.5,
                              alternative = alternative)$p.value)
   }
+  if (alternative == "two.sided") {
+    if (discordant == 0) return(1)
+    tab <- matrix(c(0, b, c, 0), nrow = 2L, byrow = TRUE)
+    return(stats::mcnemar.test(tab, correct = correct)$p.value)
+  }
   z <- paired_test_statistic(b, c, method, correct)[[1L]]
   switch(alternative,
     two.sided = 2 * stats::pnorm(-abs(z)),
@@ -154,9 +159,9 @@ paired_test_statistic <- function(b, c, method, correct) {
   discordant <- b + c
   if (method == "exact") return(base::c(successes = b))
   if (discordant == 0) return(base::c(z = 0))
-  correction <- if (correct) 1 else 0
-  base::c(z = sign(b - c) * max(abs(b - c) - correction, 0) /
-            sqrt(discordant))
+  tab <- matrix(c(0, b, c, 0), nrow = 2L, byrow = TRUE)
+  statistic <- stats::mcnemar.test(tab, correct = correct)$statistic
+  base::c(z = sign(b - c) * sqrt(unname(statistic)))
 }
 
 paired_test_result <- function(
