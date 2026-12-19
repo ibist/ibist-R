@@ -56,6 +56,12 @@
 #' squared scores. The nuisance risk is evaluated on a 100-point grid.
 #' Enumeration is
 #' limited to one million possible tables.
+#' The square ordering is related to the single-test score-inversion
+#' approach discussed by Agresti and Min (2002). Its odds-ratio endpoints do
+#' not reproduce their published numerical results in the examples checked;
+#' this method is described as Agresti--Min-type rather than as their exact
+#' published interval. The discrepancy does not by itself establish which
+#' calculation is in error.
 #'
 #' @return An object of class \code{"ibist_ci"} containing the common estimate
 #'   and a confidence-limit matrix with one row per method.

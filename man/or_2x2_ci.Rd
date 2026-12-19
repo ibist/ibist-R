@@ -93,6 +93,12 @@ uses twice the smaller one-sided tail; the square ordering compares
 squared scores. The nuisance risk is evaluated on a 100-point grid.
 Enumeration is
 limited to one million possible tables.
+The square ordering is related to the single-test score-inversion
+approach discussed by Agresti and Min (2002). Its odds-ratio endpoints do
+not reproduce their published numerical results in the examples checked;
+this method is described as Agresti--Min-type rather than as their exact
+published interval. The discrepancy does not by itself establish which
+calculation is in error.
 }
 \examples{
 tab <- matrix(c(7, 27, 1, 33), nrow = 2, byrow = TRUE)
