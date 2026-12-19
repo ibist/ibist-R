@@ -12,7 +12,8 @@
 #' @param conf_level Confidence level for the interval.
 #' @param method Method or methods for confidence interval. One or more of
 #'   \code{"wald"}, \code{"gart"}, \code{"cornfield"}, or
-#'   \code{"baptista-pike"}, or \code{"unconditional"}.
+#'   \code{"baptista-pike"}, \code{"unconditional"}, or
+#'   \code{"agresti-min"}.
 #' @param midp Logical; should the conditional exact method be modified using
 #'   mid-p probabilities? The default is \code{FALSE}.
 #' @param ... Reserved for future extensions.
@@ -20,6 +21,8 @@
 #'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.
 #' @param tsmethod Two-sided ordering for \code{"unconditional"}:
 #'   \code{"central"} or \code{"square"}.
+#' @param inversion Numerical inversion for \code{"agresti-min"}:
+#'   \code{"root"} (default) or \code{"grid"}.
 #'
 #' @details
 #' For table entries \eqn{a=n_{11}}, \eqn{b=n_{12}}, \eqn{c=n_{21}}, and
@@ -53,15 +56,21 @@
 #' The unconditional method enumerates product-binomial tables and maximizes
 #' the score-tail probability over the nuisance risk. The central ordering
 #' uses twice the smaller one-sided tail; the square ordering compares
-#' squared scores. The nuisance risk is evaluated on a 100-point grid.
-#' Enumeration is
-#' limited to one million possible tables.
-#' The square ordering is related to the single-test score-inversion
-#' approach discussed by Agresti and Min (2002). Its odds-ratio endpoints do
-#' not reproduce their published numerical results in the examples checked;
-#' this method is described as Agresti--Min-type rather than as their exact
-#' published interval. The discrepancy does not by itself establish which
-#' calculation is in error.
+#' squared scores. The nuisance risk is evaluated on a 100-point grid. The
+#' odds-ratio squared-score test is the Agresti--Min test. The
+#' \code{"unconditional"} method retains the general parameter-grid
+#' inversion for comparison with implementations such as exact2x2.
+#' Enumeration is limited to one million possible tables.
+#'
+#' The \code{"agresti-min"} method uses the two-sided squared-score ordering
+#' described by Agresti and Min (2002), with inclusive ties. By default,
+#' \code{inversion = "root"} maximizes over a 1,000-point nuisance-risk grid,
+#' brackets limits on the log odds-ratio scale, and uses bisection. The
+#' alternative \code{inversion = "grid"} uses the general parameter-grid
+#' inversion with its 100-point nuisance-risk grid. The root inversion
+#' reproduces their Table 1 to the reported precision.
+#' Since the exact P-value can be discontinuous, either numerical inversion
+#' may miss disconnected parts of the accepted set.
 #'
 #' @return An object of class \code{"ibist_ci"} containing the common estimate
 #'   and a confidence-limit matrix with one row per method.
@@ -103,17 +112,21 @@
 #' or_2x2_ci(tab, method = "gart")
 #' or_2x2_ci(tab, method = "cornfield")
 #' or_2x2_ci(tab, method = "baptista-pike", midp = TRUE)
+#' am_tab <- matrix(c(2, 24, 1, 25), 2, byrow = TRUE)
+#' or_2x2_ci(am_tab, method = "agresti-min")
+#' or_2x2_ci(am_tab, method = "agresti-min", inversion = "grid")
 #'
-#' @importFrom stats qnorm uniroot
+#' @importFrom stats qnorm
 #' @export
 or_2x2_ci <- function(
   x,
   conf_level = 0.95,
   method = c("wald", "gart", "cornfield", "baptista-pike",
-             "unconditional"),
+             "unconditional", "agresti-min"),
   midp = FALSE,
   side = NULL, alternative = NULL, ..., asym_check = FALSE,
-  tsmethod = c("central", "square")
+  tsmethod = c("central", "square"),
+  inversion = c("root", "grid")
 ) {
   if (!is.logical(asym_check) || length(asym_check) != 1L ||
       is.na(asym_check)) {
@@ -131,6 +144,13 @@ or_2x2_ci <- function(
     match.arg(method, several.ok = TRUE)
   }
   tsmethod <- match.arg(tsmethod)
+  inversion <- match.arg(inversion)
+  if ("agresti-min" %in% methods && side != "two.sided") {
+    stop("'agresti-min' provides a two-sided confidence interval.")
+  }
+  if (!("agresti-min" %in% methods) && inversion != "root") {
+    stop("'inversion' applies only to method = 'agresti-min'.")
+  }
 
   if (!is.logical(midp) || length(midp) != 1L || is.na(midp)) {
     stop("'midp' must be TRUE or FALSE.")
@@ -148,11 +168,22 @@ or_2x2_ci <- function(
       if (method %in% names(ci_methods)) {
         return(ci_methods[[method]](tab, conf_level, side = side, ...))
       }
-      if (method == "unconditional") {
+      if (method %in% c("unconditional", "agresti-min")) {
         counts <- c(tab[1L, 1L], tab[2L, 1L])
         sizes <- rowSums(tab)
         if (any(sizes == 0)) {
-          stop("Both sample sizes must be positive for unconditional CIs.")
+          stop("Both sample sizes must be positive for this method.")
+        }
+        if (method == "agresti-min") {
+          if (inversion == "root") {
+            return(agresti_min_score_ci(
+              counts, sizes, conf_level, nuisance_grid = 1000L
+            ))
+          }
+          return(unconditional_score_ci(
+            counts, sizes, "odds_ratio", conf_level, "two.sided",
+            tsmethod = "square", nuisance_grid = 100L
+          ))
         }
         return(unconditional_score_ci(
           counts, sizes, "odds_ratio", conf_level,
@@ -175,6 +206,9 @@ or_2x2_ci <- function(
   method_labels[methods == "gart"] <- "gart"
   method_labels[methods == "unconditional"] <- paste0(
     "unconditional-", tsmethod
+  )
+  method_labels[methods == "agresti-min"] <- paste0(
+    "agresti-min:", inversion
   )
 
   result <- new_ibist_ci(

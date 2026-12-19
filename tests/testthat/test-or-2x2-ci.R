@@ -54,6 +54,24 @@ test_that("or_2x2_ci supports multiple methods", {
   expect_equal(colnames(result$conf.int), c("lower", "upper"))
 })
 
+test_that("Agresti-Min reproduces the paper's Table 1 interval", {
+  tab <- matrix(c(2, 24, 1, 25), nrow = 2, byrow = TRUE)
+  result <- or_2x2_ci(tab, method = "agresti-min")
+  grid <- or_2x2_ci(tab, method = "agresti-min", inversion = "grid")
+  comparison <- or_2x2_ci(tab, method = "unconditional",
+                          tsmethod = "square")
+
+  expect_equal(result$method, "agresti-min:root")
+  expect_equal(round(as.numeric(result$conf.int), c(2, 1)), c(0.23, 29.4))
+  expect_equal(grid$method, "agresti-min:grid")
+  expect_equal(unname(grid$conf.int), unname(comparison$conf.int))
+  expect_false(asym_check(result)$applicable)
+  expect_error(or_2x2_ci(tab, method = "agresti-min", side = "lower"),
+               "two-sided")
+  expect_error(or_2x2_ci(tab, method = "wald", inversion = "grid"),
+               "applies only")
+})
+
 test_that("or_2x2_ci validates inputs", {
   expect_error(or_2x2_ci(matrix(1:6, nrow = 2)), "2 x 2")
   expect_error(or_2x2_ci(matrix(c(1, 2, 3, -1), nrow = 2)), "non-negative")

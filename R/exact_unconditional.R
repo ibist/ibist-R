@@ -1,6 +1,6 @@
 exact_unconditional_score <- function(
   x, n, parameter, null_value, alternative = "two.sided",
-  tsmethod = "central", tol = 1e-8
+  tsmethod = "central", tol = 1e-8, nuisance_grid = 100L
 ) {
   if (prod(n + 1) > 1e6) {
     stop("Exact unconditional enumeration requires at most 1,000,000 ",
@@ -13,8 +13,13 @@ exact_unconditional_score <- function(
   observed <- unconditional_score_stat(
     x[1L], x[2L], n, parameter, null_value
   )
-  upper_included <- score >= observed
-  lower_included <- score <= observed
+  tie_tol <- if (is.finite(observed)) {
+    64 * .Machine$double.eps * max(1, abs(observed))
+  } else {
+    0
+  }
+  upper_included <- score >= observed - tie_tol
+  lower_included <- score <= observed + tie_tol
   informative <- rep(TRUE, nrow(outcomes))
   if (parameter %in% c("ratio", "odds_ratio")) {
     informative <- !(outcomes$x1 == 0 & outcomes$x2 == 0)
@@ -27,34 +32,39 @@ exact_unconditional_score <- function(
   lower_included <- lower_included & informative
   if (alternative == "greater") {
     return(unconditional_tail_max(
-      outcomes, upper_included, n, parameter, null_value, tol
+      outcomes, upper_included, n, parameter, null_value, tol, nuisance_grid
     ))
   }
   if (alternative == "less") {
     return(unconditional_tail_max(
-      outcomes, lower_included, n, parameter, null_value, tol
+      outcomes, lower_included, n, parameter, null_value, tol, nuisance_grid
     ))
   }
   if (tsmethod == "square") {
+    square_tol <- if (is.finite(observed)) {
+      64 * .Machine$double.eps * max(1, observed^2)
+    } else {
+      0
+    }
     return(unconditional_tail_max(
-      outcomes, score^2 >= observed^2 & informative,
+      outcomes, score^2 >= observed^2 - square_tol & informative,
       n, parameter, null_value,
-      tol
+      tol, nuisance_grid
     ))
   }
   min(1, 2 * min(
     unconditional_tail_max(
-      outcomes, upper_included, n, parameter, null_value, tol
+      outcomes, upper_included, n, parameter, null_value, tol, nuisance_grid
     ),
     unconditional_tail_max(
-      outcomes, lower_included, n, parameter, null_value, tol
+      outcomes, lower_included, n, parameter, null_value, tol, nuisance_grid
     )
   ))
 }
 
 unconditional_score_ci <- function(
   x, n, parameter, conf_level, alternative, tsmethod = "central",
-  tol = 1e-6
+  tol = 1e-6, nuisance_grid = 100L
 ) {
   alpha <- 1 - conf_level
   if (parameter == "difference") {
@@ -70,7 +80,7 @@ unconditional_score_ci <- function(
   p_values <- vapply(seq_along(grid), function(index) {
     exact_unconditional_score(
       x, n, parameter, grid[index], test_alternative[index],
-      tsmethod = tsmethod, tol = tol
+      tsmethod = tsmethod, tol = tol, nuisance_grid = nuisance_grid
     )
   }, numeric(1))
   accepted <- p_values >= alpha
@@ -88,7 +98,7 @@ unconditional_score_ci <- function(
   } else if (lower_index > 1L) {
     lower <- unconditional_ci_boundary(
       grid[lower_index - 1L], grid[lower_index], x, n, parameter,
-      alpha, alternative, tsmethod, tol, lower = TRUE
+      alpha, alternative, tsmethod, tol, nuisance_grid, lower = TRUE
     )
   }
   if (alternative == "greater") {
@@ -96,14 +106,58 @@ unconditional_score_ci <- function(
   } else if (upper_index < length(grid)) {
     upper <- unconditional_ci_boundary(
       grid[upper_index], grid[upper_index + 1L], x, n, parameter,
-      alpha, alternative, tsmethod, tol, lower = FALSE
+      alpha, alternative, tsmethod, tol, nuisance_grid, lower = FALSE
     )
   }
   c(lower, upper)
 }
 
+agresti_min_score_ci <- function(x, n, conf_level, nuisance_grid = 1000L,
+                                tol = 1e-6) {
+  alpha <- 1 - conf_level
+  sample_or <- x[1L] * (n[2L] - x[2L]) /
+    ((n[1L] - x[1L]) * x[2L])
+  if (!is.finite(sample_or) || sample_or <= 0) {
+    sample_or <- (x[1L] + 0.5) * (n[2L] - x[2L] + 0.5) /
+      ((n[1L] - x[1L] + 0.5) * (x[2L] + 0.5))
+  }
+  center <- log(sample_or)
+  p_minus_alpha <- function(log_or) {
+    exact_unconditional_score(
+      x, n, "odds_ratio", exp(log_or), "two.sided", "square",
+      nuisance_grid = nuisance_grid
+    ) - alpha
+  }
+  bisect <- function(left, right) {
+    f_left <- p_minus_alpha(left)
+    f_right <- p_minus_alpha(right)
+    if (f_left == 0) return(left)
+    if (f_right == 0) return(right)
+    if (sign(f_left) == sign(f_right)) {
+      stop("Could not bracket an Agresti-Min interval limit.")
+    }
+    for (iteration in seq_len(100L)) {
+      middle <- (left + right) / 2
+      f_middle <- p_minus_alpha(middle)
+      if (f_middle == 0) return(middle)
+      if (sign(f_middle) == sign(f_left)) {
+        left <- middle
+        f_left <- f_middle
+      } else {
+        right <- middle
+      }
+      if (right - left <= tol) break
+    }
+    (left + right) / 2
+  }
+  lower <- bisect(center - 20, center)
+  upper <- bisect(center, center + 20)
+  exp(c(lower, upper))
+}
+
 unconditional_ci_boundary <- function(
-  left, right, x, n, parameter, alpha, alternative, tsmethod, tol, lower
+  left, right, x, n, parameter, alpha, alternative, tsmethod, tol,
+  nuisance_grid, lower
 ) {
   while (right - left > tol * max(1, abs(left), abs(right))) {
     middle <- if (parameter == "difference") (left + right) / 2 else {
@@ -111,7 +165,7 @@ unconditional_ci_boundary <- function(
     }
     p_value <- exact_unconditional_score(
       x, n, parameter, middle, alternative,
-      tsmethod = tsmethod, tol = tol
+      tsmethod = tsmethod, tol = tol, nuisance_grid = nuisance_grid
     )
     if (lower) {
       if (p_value >= alpha) right <- middle else left <- middle
@@ -125,22 +179,36 @@ unconditional_ci_boundary <- function(
 }
 
 unconditional_tail_max <- function(
-  outcomes, included, n, parameter, null_value, tol
+  outcomes, included, n, parameter, null_value, tol, nuisance_grid = 100L
 ) {
+  # The default nuisance grid matches exact2x2's ucControl(nPgrid=100).
   limits <- unconditional_nuisance_limits(parameter, null_value)
-  probability <- function(q) {
-    probs <- switch(parameter,
-      difference = c(q + null_value, q),
-      ratio = c(null_value * q, q),
-      odds_ratio = c(null_value * q / (1 - q + null_value * q), q)
-    )
-    masses <- outer(
-      stats::dbinom(0:n[1L], n[1L], probs[1L]),
-      stats::dbinom(0:n[2L], n[2L], probs[2L])
-    )
-    sum(masses[which(included)])
+  if (limits[1L] == limits[2L]) {
+    q <- limits[1L]
+  } else {
+    q <- seq(limits[1L], limits[2L], length.out = nuisance_grid)
   }
-  unconditional_maximize(probability, limits, tol)
+  probs <- switch(parameter,
+    difference = rbind(q + null_value, q),
+    ratio = rbind(null_value * q, q),
+    odds_ratio = rbind(null_value * q / (1 - q + null_value * q), q)
+  )
+  n1 <- n[1L]
+  n2 <- n[2L]
+  mass1 <- matrix(
+    stats::dbinom(rep(0:n1, length(q)), n1,
+                  rep(probs[1L, ], each = n1 + 1L)),
+    nrow = n1 + 1L
+  )
+  mass2 <- matrix(
+    stats::dbinom(rep(0:n2, length(q)), n2,
+                  rep(probs[2L, ], each = n2 + 1L)),
+    nrow = n2 + 1L
+  )
+  included_matrix <- matrix(included, nrow = n1 + 1L)
+  values <- colSums(mass1 * (included_matrix %*% mass2))
+  if (max(values) - min(values) <= tol) return(max(values))
+  min(1, max(values))
 }
 
 unconditional_nuisance_limits <- function(parameter, null_value) {
@@ -149,16 +217,6 @@ unconditional_nuisance_limits <- function(parameter, null_value) {
     ratio = c(0, min(1, 1 / null_value)),
     odds_ratio = c(0, 1)
   )
-}
-
-unconditional_maximize <- function(probability, limits, tol) {
-  if (limits[1L] == limits[2L]) return(probability(limits[1L]))
-  # exact2x2's default ucControl() uses nPgrid = 100. Match that grid so
-  # exact-method results agree with the package used for validation.
-  grid <- seq(limits[1L], limits[2L], length.out = 100L)
-  values <- vapply(grid, probability, numeric(1))
-  if (max(values) - min(values) <= tol) return(max(values))
-  min(1, max(values))
 }
 
 unconditional_score_stat <- function(x1, x2, n, parameter, null_value) {
