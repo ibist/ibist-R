@@ -9,13 +9,14 @@ prop_2s_ci(
   n = NULL,
   conf_level = 0.95,
   method = c("newcombe", "wald", "miettinen-nurminen", "mee", "agresti-caffo",
-    "brown-li", "chan-zhang"),
+    "brown-li", "chan-zhang", "unconditional"),
   correct = FALSE,
   alternative = NULL,
   tol = 1e-08,
   nuisance_tol = 1e-10,
   side = NULL,
-  asym_check = FALSE
+  asym_check = FALSE,
+  tsmethod = c("central", "square")
 )
 }
 \arguments{
@@ -28,7 +29,8 @@ rows are independent samples and columns are successes and failures.}
 
 \item{method}{One or more of \code{"newcombe"} (default), \code{"wald"},
 \code{"miettinen-nurminen"}, \code{"mee"}, \code{"agresti-caffo"},
-\code{"brown-li"}, or \code{"chan-zhang"}.}
+\code{"brown-li"}, \code{"chan-zhang"}, or
+\code{"unconditional"}.}
 
 \item{correct}{Logical. Apply continuity correction to Newcombe and Wald
 intervals. Other requested methods are unchanged.}
@@ -49,6 +51,9 @@ selects two-sided limits. One-sided bounds use the full error probability.}
 
 \item{asym_check}{Logical. Attach the book's approximation checks under
 \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.}
+
+\item{tsmethod}{Two-sided ordering for \code{"unconditional"}:
+\code{"central"} or \code{"square"}.}
 }
 \value{
 An \code{ibist_ci} object with the observed named \code{estimate},
@@ -115,6 +120,9 @@ of the nuisance probability. Multiplying every score by the common
 Miettinen--Nurminen variance factor does not change the ordering.
 This is the tail/central construction, not the Agresti--Min inversion of
 a single two-sided test. There is no mid-p or continuity correction.
+The unconditional method selects the ordering explicitly: central tails
+or squared-score ordering. It evaluates the nuisance risk on a 100-point
+grid; enumeration is limited to one million tables.
 
 The exact p-value need not be continuous or monotone in the hypothesized
 difference. The search encloses the outer accepted limits rather than

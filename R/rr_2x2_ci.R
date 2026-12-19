@@ -13,7 +13,11 @@
 #'   \code{"greater"} (lower bound), or \code{"less"} (upper bound).
 #'   Conflicting \code{side} and \code{alternative} values are errors.
 #' @param conf_level Confidence level, between 0 and 1.
-#' @param method One or more of \code{"koopman"} (default) or \code{"katz"}.
+#' @param method One or more of \code{"koopman"} (default), \code{"katz"},
+#'   or \code{"unconditional"}. The latter inverts an unconditional score
+#'   test.
+#' @param tsmethod Two-sided ordering for \code{"unconditional"}:
+#'   \code{"central"} or \code{"square"}.
 #' @param tol Positive numerical tolerance for score inversion.
 #' @param asym_check Logical. Attach the book's approximation checks under
 #'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.
@@ -43,6 +47,14 @@
 #' the log-ratio scale, using row reversal for reciprocal symmetry and
 #' numerical stability.
 #'
+#' The \code{"unconditional"} method inverts exact unconditional score tests
+#' by enumerating all product-binomial tables and maximizing tail probability
+#' over the nuisance risk. \code{tsmethod = "central"} uses twice the smaller
+#' one-sided tail; \code{"square"} orders tables by the squared score. The
+#' nuisance risk is evaluated on a 100-point grid. Enumeration is limited to
+#' one million
+#' possible tables and can be computationally expensive.
+#'
 #' If only one event count is zero, the estimate is zero or infinity and
 #' Koopman's interval has the corresponding boundary limit. If both event
 #' counts are zero, the estimate is \code{NA} and the interval is
@@ -64,6 +76,9 @@
 #'
 #' Koopman, P. A. R. (1984). Confidence intervals for the ratio of two binomial
 #' proportions. \emph{Biometrics}, 40, 513--517.
+#'
+#' Miettinen, O., and Nurminen, M. (1985). Comparative analysis of two rates.
+#' \emph{Statistics in Medicine}, 4, 213--226.
 #' @examples
 #' vf <- matrix(c(38, 62, 267, 717), nrow = 2, byrow = TRUE)
 #' rr_2x2_ci(vf)
@@ -71,8 +86,10 @@
 #' rr_2x2_ci(vf, side = "lower")
 #' @export
 rr_2x2_ci <- function(
-  x, conf_level = 0.95, method = c("koopman", "katz"),
-  alternative = NULL, tol = 1e-8, side = NULL, asym_check = FALSE
+  x, conf_level = 0.95,
+  method = c("koopman", "katz", "unconditional"),
+  alternative = NULL, tol = 1e-8, side = NULL, asym_check = FALSE,
+  tsmethod = c("central", "square")
 ) {
   validate_ci_flag(asym_check, "asym_check")
   if (!is.matrix(x) && !inherits(x, "table")) {
@@ -85,6 +102,7 @@ rr_2x2_ci <- function(
   methods <- if (missing(method)) method[1L] else {
     match.arg(method, several.ok = TRUE)
   }
+  tsmethod <- match.arg(tsmethod)
   p <- counts$x / counts$n
   estimate <- if (all(counts$x == 0)) NA_real_ else p[1L] / p[2L]
   z <- stats::qnorm(settings$tail, lower.tail = FALSE)
@@ -95,6 +113,11 @@ rr_2x2_ci <- function(
       }
       se <- sqrt(sum(1 / counts$x - 1 / counts$n))
       limits <- exp(log(estimate) + c(-1, 1) * z * se)
+    } else if (method == "unconditional") {
+      limits <- unconditional_score_ci(
+        counts$x, counts$n, "ratio", conf_level, settings$alternative,
+        tsmethod = tsmethod, tol = tol
+      )
     } else {
       limits <- c(koopman_ratio_lower(counts$x, counts$n, z, tol),
                   1 / koopman_ratio_lower(rev(counts$x), rev(counts$n), z, tol))
@@ -104,7 +127,9 @@ rr_2x2_ci <- function(
     limits
   })
   result <- new_ibist_ci(
-    method = methods, estimate = c("risk ratio" = estimate),
+    method = ifelse(methods == "unconditional",
+                    paste0("unconditional-", tsmethod), methods),
+    estimate = c("risk ratio" = estimate),
     intervals = intervals, conf_level = conf_level, parameter = "risk ratio",
     data.name = deparse(substitute(x)), null.value = c("risk ratio" = 1)
   )

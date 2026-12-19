@@ -4,8 +4,9 @@
   choices <- switch(family,
     p1 = c("wilson", "wald", "agresti-coull", "clopper-pearson", "blaker"),
     p2 = c("newcombe", "wald", "miettinen-nurminen", "mee", "agresti-caffo",
-           "brown-li", "chan-zhang"),
-    rr = c("koopman", "katz"), or = c("wald", "gart", "cornfield", "baptista-pike"),
+           "brown-li", "chan-zhang", "unconditional"),
+    rr = c("koopman", "katz", "unconditional"),
+    or = c("wald", "gart", "cornfield", "baptista-pike", "unconditional"),
     rate2 = c("log", "score", "exact"), stop("unsupported CI family"))
   methods <- match.arg(args$method, choices, several.ok = TRUE)
   orientation <- resolve_ci_side(args$side, args$alternative)
@@ -31,6 +32,7 @@
     stop("invalid nuisance_tol")
   }
   exact <- methods %in% c("clopper-pearson", "blaker", "chan-zhang",
+                           "unconditional",
                            "cornfield", "baptista-pike", "exact")
   if (family == "or" && any(exact) && (!is.numeric(tol) || length(tol) != 1L ||
       !is.finite(tol) || tol <= 0)) stop("invalid tol")

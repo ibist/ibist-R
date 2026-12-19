@@ -12,12 +12,14 @@
 #' @param conf_level Confidence level for the interval.
 #' @param method Method or methods for confidence interval. One or more of
 #'   \code{"wald"}, \code{"gart"}, \code{"cornfield"}, or
-#'   \code{"baptista-pike"}.
+#'   \code{"baptista-pike"}, or \code{"unconditional"}.
 #' @param midp Logical; should the conditional exact method be modified using
 #'   mid-p probabilities? The default is \code{FALSE}.
 #' @param ... Reserved for future extensions.
 #' @param asym_check Logical. Attach the book's approximation checks under
 #'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.
+#' @param tsmethod Two-sided ordering for \code{"unconditional"}:
+#'   \code{"central"} or \code{"square"}.
 #'
 #' @details
 #' For table entries \eqn{a=n_{11}}, \eqn{b=n_{12}}, \eqn{c=n_{21}}, and
@@ -48,6 +50,13 @@
 #' p-value. Exact intervals are conservative; mid-p intervals do not
 #' guarantee nominal coverage.
 #'
+#' The unconditional method enumerates product-binomial tables and maximizes
+#' the score-tail probability over the nuisance risk. The central ordering
+#' uses twice the smaller one-sided tail; the square ordering compares
+#' squared scores. The nuisance risk is evaluated on a 100-point grid.
+#' Enumeration is
+#' limited to one million possible tables.
+#'
 #' @return An object of class \code{"ibist_ci"} containing the common estimate
 #'   and a confidence-limit matrix with one row per method.
 #'   Original counts and settings are retained for \code{asym_check(result)}.
@@ -71,6 +80,10 @@
 #' intervals for two independent binomial proportions.
 #' \emph{Statistical Methods in Medical Research}, 24(2), 224--254.
 #'
+#' Agresti, A., and Min, Y. (2002). Unconditional small-sample confidence
+#' intervals for the odds ratio. Biostatistics, 3(3), 379--386.
+#' DOI: 10.1093/biostatistics/3.3.379.
+#'
 #' Gart, J. J. (1966). Alternative analyses of contingency tables.
 #' \emph{Journal of the Royal Statistical Society: Series B}, 28(1), 164--179.
 #'
@@ -90,14 +103,18 @@
 or_2x2_ci <- function(
   x,
   conf_level = 0.95,
-  method = c("wald", "gart", "cornfield", "baptista-pike"),
+  method = c("wald", "gart", "cornfield", "baptista-pike",
+             "unconditional"),
   midp = FALSE,
-  side = NULL, alternative = NULL, ..., asym_check = FALSE
+  side = NULL, alternative = NULL, ..., asym_check = FALSE,
+  tsmethod = c("central", "square")
 ) {
-  if (!is.logical(asym_check) || length(asym_check) != 1L || is.na(asym_check)) {
+  if (!is.logical(asym_check) || length(asym_check) != 1L ||
+      is.na(asym_check)) {
     stop("'asym_check' must be TRUE or FALSE.")
   }
-  side <- resolve_ci_side(side, alternative)$side
+  orientation <- resolve_ci_side(side, alternative)
+  side <- orientation$side
   tab <- validate_2x2_table(x)
   if (!is.numeric(conf_level) || length(conf_level) != 1L ||
         !is.finite(conf_level) || conf_level <= 0 || conf_level >= 1) {
@@ -107,6 +124,7 @@ or_2x2_ci <- function(
   methods <- if (missing(method)) method[1L] else {
     match.arg(method, several.ok = TRUE)
   }
+  tsmethod <- match.arg(tsmethod)
 
   if (!is.logical(midp) || length(midp) != 1L || is.na(midp)) {
     stop("'midp' must be TRUE or FALSE.")
@@ -124,6 +142,17 @@ or_2x2_ci <- function(
       if (method %in% names(ci_methods)) {
         return(ci_methods[[method]](tab, conf_level, side = side, ...))
       }
+      if (method == "unconditional") {
+        counts <- c(tab[1L, 1L], tab[2L, 1L])
+        sizes <- rowSums(tab)
+        if (any(sizes == 0)) {
+          stop("Both sample sizes must be positive for unconditional CIs.")
+        }
+        return(unconditional_score_ci(
+          counts, sizes, "odds_ratio", conf_level,
+          orientation$alternative, tsmethod = tsmethod
+        ))
+      }
       if (method == "cornfield" || side != "two.sided") {
         return(or_ci_cornfield(tab, conf_level, midp = midp, side = side, ...))
       }
@@ -138,6 +167,9 @@ or_2x2_ci <- function(
   )
   method_labels[methods == "wald"] <- "wald"
   method_labels[methods == "gart"] <- "gart"
+  method_labels[methods == "unconditional"] <- paste0(
+    "unconditional-", tsmethod
+  )
 
   result <- new_ibist_ci(
     method = method_labels,

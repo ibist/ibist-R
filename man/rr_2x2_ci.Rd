@@ -7,11 +7,12 @@
 rr_2x2_ci(
   x,
   conf_level = 0.95,
-  method = c("koopman", "katz"),
+  method = c("koopman", "katz", "unconditional"),
   alternative = NULL,
   tol = 1e-08,
   side = NULL,
-  asym_check = FALSE
+  asym_check = FALSE,
+  tsmethod = c("central", "square")
 )
 }
 \arguments{
@@ -21,7 +22,9 @@ Both row totals must be positive.}
 
 \item{conf_level}{Confidence level, between 0 and 1.}
 
-\item{method}{One or more of \code{"koopman"} (default) or \code{"katz"}.}
+\item{method}{One or more of \code{"koopman"} (default), \code{"katz"},
+or \code{"unconditional"}. The latter inverts an unconditional score
+test.}
 
 \item{alternative}{Compatibility alias: \code{"two.sided"},
 \code{"greater"} (lower bound), or \code{"less"} (upper bound).
@@ -35,6 +38,9 @@ selects two-sided limits. One-sided bounds use the full error probability.}
 
 \item{asym_check}{Logical. Attach the book's approximation checks under
 \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.}
+
+\item{tsmethod}{Two-sided ordering for \code{"unconditional"}:
+\code{"central"} or \code{"square"}.}
 }
 \value{
 An \code{ibist_ci} object containing the observed named
@@ -75,6 +81,14 @@ or finite-sample variance factor is applied. Inversion is performed on
 the log-ratio scale, using row reversal for reciprocal symmetry and
 numerical stability.
 
+The \code{"unconditional"} method inverts exact unconditional score tests
+by enumerating all product-binomial tables and maximizing tail probability
+over the nuisance risk. \code{tsmethod = "central"} uses twice the smaller
+one-sided tail; \code{"square"} orders tables by the squared score. The
+nuisance risk is evaluated on a 100-point grid. Enumeration is limited to
+one million
+possible tables and can be computationally expensive.
+
 If only one event count is zero, the estimate is zero or infinity and
 Koopman's interval has the corresponding boundary limit. If both event
 counts are zero, the estimate is \code{NA} and the interval is
@@ -94,4 +108,7 @@ confidence intervals for the risk ratio in cohort studies.
 
 Koopman, P. A. R. (1984). Confidence intervals for the ratio of two binomial
 proportions. \emph{Biometrics}, 40, 513--517.
+
+Miettinen, O., and Nurminen, M. (1985). Comparative analysis of two rates.
+\emph{Statistics in Medicine}, 4, 213--226.
 }

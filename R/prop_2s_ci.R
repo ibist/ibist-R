@@ -14,7 +14,8 @@
 #' @param conf_level Confidence level, between 0 and 1.
 #' @param method One or more of \code{"newcombe"} (default), \code{"wald"},
 #'   \code{"miettinen-nurminen"}, \code{"mee"}, \code{"agresti-caffo"},
-#'   \code{"brown-li"}, or \code{"chan-zhang"}.
+#'   \code{"brown-li"}, \code{"chan-zhang"}, or
+#'   \code{"unconditional"}.
 #' @param correct Logical. Apply continuity correction to Newcombe and Wald
 #'   intervals. Other requested methods are unchanged.
 #' @param tol Positive numerical tolerance for interval endpoints.
@@ -23,6 +24,8 @@
 #'   tolerance are treated as acceptance, giving conservative endpoints.
 #' @param asym_check Logical. Attach the book's approximation checks under
 #'   \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.
+#' @param tsmethod Two-sided ordering for \code{"unconditional"}:
+#'   \code{"central"} or \code{"square"}.
 #'
 #' @details
 #' Let \eqn{\hat p_i=x_i/n_i}, \eqn{\hat\Delta=\hat p_1-\hat p_2},
@@ -79,6 +82,9 @@
 #' Miettinen--Nurminen variance factor does not change the ordering.
 #' This is the tail/central construction, not the Agresti--Min inversion of
 #' a single two-sided test. There is no mid-p or continuity correction.
+#' The unconditional method selects the ordering explicitly: central tails
+#' or squared-score ordering. It evaluates the nuisance risk on a 100-point
+#' grid; enumeration is limited to one million tables.
 #'
 #' The exact p-value need not be continuous or monotone in the hypothesized
 #' difference. The search encloses the outer accepted limits rather than
@@ -143,9 +149,11 @@
 prop_2s_ci <- function(
   x, n = NULL, conf_level = 0.95,
   method = c("newcombe", "wald", "miettinen-nurminen", "mee",
-             "agresti-caffo", "brown-li", "chan-zhang"),
+             "agresti-caffo", "brown-li", "chan-zhang",
+             "unconditional"),
   correct = FALSE, alternative = NULL,
-  tol = 1e-8, nuisance_tol = 1e-10, side = NULL, asym_check = FALSE
+  tol = 1e-8, nuisance_tol = 1e-10, side = NULL, asym_check = FALSE,
+  tsmethod = c("central", "square")
 ) {
   validate_ci_flag(asym_check, "asym_check")
   counts <- independent_binomial_counts(x, n)
@@ -155,6 +163,7 @@ prop_2s_ci <- function(
   methods <- if (missing(method)) method[1L] else {
     match.arg(method, several.ok = TRUE)
   }
+  tsmethod <- match.arg(tsmethod)
   if (!is.numeric(nuisance_tol) || length(nuisance_tol) != 1L ||
         !is.finite(nuisance_tol) || nuisance_tol <= 0 || nuisance_tol >= 1) {
     stop("'nuisance_tol' must be a number between 0 and 1.")
@@ -183,6 +192,11 @@ prop_2s_ci <- function(
       limits <- independent_exact_limits(counts$x, counts$n, settings$tail,
                                          settings$alternative, tol,
                                          nuisance_tol)
+    } else if (method == "unconditional") {
+      limits <- unconditional_score_ci(
+        counts$x, counts$n, "difference", conf_level,
+        settings$alternative, tsmethod = tsmethod, tol = tol
+      )
     } else if (method == "brown-li") {
       adjusted <- (counts$x + 0.5) / (counts$n + 1)
       margin <- z * sqrt(sum(adjusted * (1 - adjusted) / counts$n))
@@ -202,6 +216,9 @@ prop_2s_ci <- function(
     limits
   })
   labels <- methods
+  labels[methods == "unconditional"] <- paste0(
+    "unconditional-", tsmethod
+  )
   corrected <- correct & methods %in% c("wald", "newcombe")
   labels[corrected] <- paste0(labels[corrected], "-corrected")
   result <- new_ibist_ci(

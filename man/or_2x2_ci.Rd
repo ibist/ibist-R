@@ -7,12 +7,13 @@
 or_2x2_ci(
   x,
   conf_level = 0.95,
-  method = c("wald", "gart", "cornfield", "baptista-pike"),
+  method = c("wald", "gart", "cornfield", "baptista-pike", "unconditional"),
   midp = FALSE,
   side = NULL,
   alternative = NULL,
   ...,
-  asym_check = FALSE
+  asym_check = FALSE,
+  tsmethod = c("central", "square")
 )
 }
 \arguments{
@@ -22,7 +23,7 @@ or_2x2_ci(
 
 \item{method}{Method or methods for confidence interval. One or more of
 \code{"wald"}, \code{"gart"}, \code{"cornfield"}, or
-\code{"baptista-pike"}.}
+\code{"baptista-pike"}, or \code{"unconditional"}.}
 
 \item{midp}{Logical; should the conditional exact method be modified using
 mid-p probabilities? The default is \code{FALSE}.}
@@ -39,6 +40,9 @@ Conflicting \code{side} and \code{alternative} values are errors.}
 
 \item{asym_check}{Logical. Attach the book's approximation checks under
 \code{diagnostics}; default \code{FALSE}. See \code{\link{asym_check}}.}
+
+\item{tsmethod}{Two-sided ordering for \code{"unconditional"}:
+\code{"central"} or \code{"square"}.}
 }
 \value{
 An object of class \code{"ibist_ci"} containing the common estimate
@@ -82,6 +86,13 @@ corresponding Cornfield one-sided tail. With \code{midp = TRUE}, half the
 observed-table probability is subtracted from the relevant exact tail or
 p-value. Exact intervals are conservative; mid-p intervals do not
 guarantee nominal coverage.
+
+The unconditional method enumerates product-binomial tables and maximizes
+the score-tail probability over the nuisance risk. The central ordering
+uses twice the smaller one-sided tail; the square ordering compares
+squared scores. The nuisance risk is evaluated on a 100-point grid.
+Enumeration is
+limited to one million possible tables.
 }
 \examples{
 tab <- matrix(c(7, 27, 1, 33), nrow = 2, byrow = TRUE)
@@ -103,6 +114,10 @@ confidence limits for the odds ratio in a 2 x 2 table.
 Fagerland, M. W., Lydersen, S., and Laake, P. (2015). Recommended confidence
 intervals for two independent binomial proportions.
 \emph{Statistical Methods in Medical Research}, 24(2), 224--254.
+
+Agresti, A., and Min, Y. (2002). Unconditional small-sample confidence
+intervals for the odds ratio. Biostatistics, 3(3), 379--386.
+DOI: 10.1093/biostatistics/3.3.379.
 
 Gart, J. J. (1966). Alternative analyses of contingency tables.
 \emph{Journal of the Royal Statistical Society: Series B}, 28(1), 164--179.
