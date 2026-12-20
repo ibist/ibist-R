@@ -36,7 +36,7 @@ unconditional score test for two independent samples.}
 \item{correct}{Apply the continuity correction to the score test.}
 
 \item{tsmethod}{Two-sided ordering for exact two-sample tests:
-code{"central"} or code{"square"}. The one-sample binomial test
+\code{"central"} or \code{"square"}. The one-sample binomial test
 always uses its standard two-sided ordering.}
 }
 \value{

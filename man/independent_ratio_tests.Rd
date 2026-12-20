@@ -39,8 +39,8 @@ larger squared statistic. Enumeration is
 limited to one million possible tables. These tests do not return a
 confidence interval.}
 
-\item{tsmethod}{Two-sided ordering for code{method = "exact"}:
-code{"central"} or code{"square"}.}
+\item{tsmethod}{Two-sided ordering for \code{method = "exact"}:
+\code{"central"} or \code{"square"}.}
 }
 \value{
 An object of class \code{"htest"}.

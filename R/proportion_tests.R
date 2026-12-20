@@ -16,7 +16,7 @@
 #'   unconditional score test for two independent samples.
 #' @param correct Apply the continuity correction to the score test.
 #' @param tsmethod Two-sided ordering for exact two-sample tests:
-#'   code{"central"} or code{"square"}. The one-sample binomial test
+#'   \code{"central"} or \code{"square"}. The one-sample binomial test
 #'   always uses its standard two-sided ordering.
 #'
 #' @details
@@ -138,8 +138,8 @@ prop_test <- function(
 #'   larger squared statistic. Enumeration is
 #'   limited to one million possible tables. These tests do not return a
 #'   confidence interval.
-#' @param tsmethod Two-sided ordering for code{method = "exact"}:
-#'   code{"central"} or code{"square"}.
+#' @param tsmethod Two-sided ordering for \code{method = "exact"}:
+#'   \code{"central"} or \code{"square"}.
 #'
 #' @details
 #' For the risk ratio, the score statistic is based on
