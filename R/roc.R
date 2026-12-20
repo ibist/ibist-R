@@ -110,6 +110,7 @@ plot.ibist_roc <- function(
 #' @examples
 #' curve <- roc_curve(c(1, 1, 0, 0), c(3, 1, 2, 0), event = 1)
 #' roc_auc(curve)
+#' roc_auc_ci(curve)
 #' roc_auc(curve, fpr_lim = c(0, 0.1), tpr_lim = c(0.8, 1))
 #' @export
 roc_auc <- function(roc, fpr_lim = c(0, 1), tpr_lim = c(0, 1)) {
@@ -148,6 +149,121 @@ roc_auc <- function(roc, fpr_lim = c(0, 1), tpr_lim = c(0, 1)) {
     }
   }
   unname(area)
+}
+
+#' Confidence intervals for ROC areas
+#'
+#' @param roc An `ibist_roc` object.
+#' @param fpr_lim,tpr_lim Numeric lower and upper limits in `[0, 1]`.
+#' @param method One or more of `"delong"` and `"bootstrap"`.
+#' @param n_resamples Number of stratified bootstrap resamples, at least 99.
+#' @param conf_level Confidence level, strictly between zero and one.
+#' @param side Interval form: `"two.sided"`, `"lower"`, or `"upper"`.
+#' @param alternative Compatibility alias: `"two.sided"`, `"less"`, or
+#'   `"greater"`.
+#' @param seed Optional non-negative integer for reproducible bootstrapping.
+#' @return An `ibist_ci` object with one interval per requested method.
+#' @details
+#' DeLong intervals use the case and control placement variance and are
+#' available only for the full AUC. Bootstrap intervals resample cases and
+#' controls separately and use percentile limits. Restricted area intervals
+#' therefore require `method = "bootstrap"`.
+#' @references DeLong, E. R., DeLong, D. M., and Clarke-Pearson, D. L. (1988).
+#' Comparing the areas under two or more correlated receiver operating
+#' characteristic curves: a nonparametric approach. *Biometrics*, 44, 837-845.
+#' @examples
+#' curve <- roc_curve(c(1, 1, 0, 0), c(3, 1, 2, 0), event = 1)
+#' roc_auc_ci(curve)
+#' roc_auc_ci(curve, method = "bootstrap", n_resamples = 999, seed = 10)
+#' @export
+roc_auc_ci <- function(
+  roc, fpr_lim = c(0, 1), tpr_lim = c(0, 1), method = "delong",
+  n_resamples = 2000L, conf_level = 0.95, side = NULL,
+  alternative = NULL, seed = NULL
+) {
+  if (!inherits(roc, "ibist_roc")) stop("'roc' must be an ibist_roc object.")
+  validate_roc_limits(fpr_lim, "fpr_lim")
+  validate_roc_limits(tpr_lim, "tpr_lim")
+  if (!is.character(method) || !length(method) || anyNA(method) ||
+      any(!method %in% c("delong", "bootstrap"))) {
+    stop("'method' must contain 'delong' or 'bootstrap'.")
+  }
+  if (!is.numeric(conf_level) || length(conf_level) != 1L ||
+      !is.finite(conf_level) || conf_level <= 0 || conf_level >= 1) {
+    stop("'conf_level' must be strictly between zero and one.")
+  }
+  orientation <- resolve_ci_side(side, alternative)
+  side <- orientation$side
+  validate_roc_seed(seed)
+  restricted <- any(fpr_lim != c(0, 1)) || any(tpr_lim != c(0, 1))
+  if (restricted && "delong" %in% method) {
+    stop("DeLong intervals are implemented only for full AUC.")
+  }
+  if ("bootstrap" %in% method &&
+      (!is.numeric(n_resamples) || length(n_resamples) != 1L ||
+       !is.finite(n_resamples) || n_resamples < 99 ||
+       n_resamples != as.integer(n_resamples))) {
+    stop("'n_resamples' must be an integer of at least 99.")
+  }
+  if ("delong" %in% method && min(roc$n_case, roc$n_control) < 2L) {
+    stop("DeLong intervals require at least two cases and controls.")
+  }
+  estimate <- roc_auc(roc, fpr_lim, tpr_lim)
+  tail <- ci_tail(conf_level, side)
+  intervals <- lapply(method, function(name) {
+    if (name == "delong") {
+      placements <- roc_auc_placements(roc)
+      se <- sqrt(stats::var(placements$case) / roc$n_case +
+                   stats::var(placements$control) / roc$n_control)
+      limits <- estimate + c(-1, 1) * stats::qnorm(1 - tail) * se
+      limits <- pmin(1, pmax(0, limits))
+    } else {
+      boot <- with_roc_seed(seed, roc_auc_bootstrap_one(
+        roc, fpr_lim, tpr_lim, as.integer(n_resamples)
+      ))
+      limits <- stats::quantile(boot, c(tail, 1 - tail), names = FALSE)
+    }
+    ci_bounds(limits, side, domain = c(0, 1))
+  })
+  new_ibist_ci(
+    method = method, estimate = estimate, intervals = intervals,
+    conf_level = conf_level, parameter = "ROC area",
+    data.name = deparse(substitute(roc)), side = side
+  )
+}
+
+roc_auc_placements <- function(roc) {
+  case <- roc$response == roc$event
+  score <- if (roc$direction == "higher") roc$predictor else -roc$predictor
+  cases <- score[case]
+  controls <- score[!case]
+  sorted_controls <- sort(controls)
+  control_le <- findInterval(cases, sorted_controls)
+  control_lt <- findInterval(cases, sorted_controls, left.open = TRUE)
+  case_placement <- (control_lt + 0.5 * (control_le - control_lt)) /
+    length(controls)
+  sorted_cases <- sort(cases)
+  case_le <- findInterval(controls, sorted_cases)
+  case_lt <- findInterval(controls, sorted_cases, left.open = TRUE)
+  control_placement <- (length(cases) - case_le +
+                          0.5 * (case_le - case_lt)) / length(cases)
+  list(case = case_placement, control = control_placement)
+}
+
+roc_auc_bootstrap_one <- function(roc, fpr_lim, tpr_lim, n) {
+  cases <- roc$predictor[roc$response == roc$event]
+  controls <- roc$predictor[roc$response != roc$event]
+  vapply(seq_len(n), function(i) {
+    control_sample <- sample(controls, length(controls), replace = TRUE)
+    case_sample <- sample(cases, length(cases), replace = TRUE)
+    response <- c(rep(roc$event, length(case_sample)),
+                  rep(if (is.logical(roc$event)) !roc$event else
+                    setdiff(unique(roc$response), roc$event)[1L],
+                    length(control_sample)))
+    boot_roc <- roc_curve(response, c(case_sample, control_sample),
+                          roc$event, roc$direction)
+    roc_auc(boot_roc, fpr_lim, tpr_lim)
+  }, numeric(1))
 }
 
 validate_roc_limits <- function(x, name) {

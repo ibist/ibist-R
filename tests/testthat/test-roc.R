@@ -7,6 +7,50 @@ test_that("ROC curves and areas agree for ordinary and tied scores", {
                0.25)
 })
 
+test_that("ROC area intervals match pROC DeLong and bootstrap references", {
+  # pROC 1.19.1, ci.auc() with these fixed inputs and direction.
+  response <- c(rep(1, 6), rep(0, 7))
+  predictor <- c(9, 8, 8, 6, 4, 2, 8, 7, 6, 4, 3, 2, 1)
+  roc <- roc_curve(response, predictor, event = 1, direction = "higher")
+
+  delong <- roc_auc_ci(roc, method = "delong")
+  expect_equal(delong$estimate, 0.702380952380952,
+               tolerance = 1e-14)
+  expect_equal(unname(delong$conf.int[1L, ]),
+               c(0.398694437262027, 1), tolerance = 1e-12)
+
+  bootstrap <- roc_auc_ci(roc, method = "bootstrap", n_resamples = 499,
+                          seed = 29)
+  expect_equal(unname(bootstrap$conf.int[1L, ]),
+               c(0.380952380952381, 0.928571428571429),
+               tolerance = 1e-12)
+  expect_equal(bootstrap$estimate, roc$auc)
+
+  partial <- roc_auc_ci(roc, fpr_lim = c(0, 0.5), method = "bootstrap",
+                        n_resamples = 499, seed = 29)
+  expect_equal(partial$estimate, 0.25297619047619, tolerance = 1e-12)
+  expect_equal(unname(partial$conf.int[1L, ]),
+               c(0.0787202380952381, 0.430059523809524),
+               tolerance = 1e-12)
+  both <- roc_auc_ci(roc, method = c("delong", "bootstrap"),
+                     n_resamples = 99, seed = 17)
+  expect_equal(both$method, c("delong", "bootstrap"))
+})
+
+test_that("ROC area intervals support restricted regions and one-sided bounds", {
+  roc <- roc_curve(c(1, 1, 0, 0), c(3, 1, 2, 0), event = 1)
+  restricted <- roc_auc_ci(roc, fpr_lim = c(0, 0.5),
+                           method = "bootstrap", n_resamples = 199,
+                           seed = 12)
+  expect_true(all(is.finite(restricted$conf.int)))
+  lower <- roc_auc_ci(roc, side = "lower")
+  upper <- roc_auc_ci(roc, alternative = "less")
+  expect_equal(lower$conf.int[1L, "upper"], 1)
+  expect_equal(upper$conf.int[1L, "lower"], 0)
+  expect_error(roc_auc_ci(roc, method = "delong", tpr_lim = c(0.2, 1)),
+               "full AUC")
+})
+
 test_that("ROC direction and validation are explicit", {
   high <- roc_curve(c(1, 1, 0, 0), c(3, 1, 2, 0), event = 1,
                     direction = "higher")

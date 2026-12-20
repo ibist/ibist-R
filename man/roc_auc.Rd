@@ -28,5 +28,6 @@ is the empirical ROC curve. Full limits give the usual AUC.
 \examples{
 curve <- roc_curve(c(1, 1, 0, 0), c(3, 1, 2, 0), event = 1)
 roc_auc(curve)
+roc_auc_ci(curve)
 roc_auc(curve, fpr_lim = c(0, 0.1), tpr_lim = c(0.8, 1))
 }
