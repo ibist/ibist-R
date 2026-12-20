@@ -8,7 +8,7 @@ rate_1s_ci(
   x,
   exposure = 1,
   conf_level = 0.95,
-  method = c("exact", "score", "wilson-hilferty", "wald", "log"),
+  method = c("exact", "daly", "score", "wilson-hilferty", "wald", "log"),
   correct = TRUE,
   side = NULL,
   alternative = NULL,
@@ -26,6 +26,8 @@ rate_1s_ci(
 \item{method}{Method or methods for confidence interval. One or more of:
 \itemize{
   \item \code{"exact"}: Exact (Garwood) interval
+  \item \code{"daly"}: Gamma-quantile interval with Daly's
+    zero-count upper limit
   \item \code{"score"}: Score interval (inversion of score test)
   \item \code{"wilson-hilferty"}: Wilson-Hilferty interval
   \item \code{"wald"}: Wald interval (normal approximation)
@@ -79,6 +81,15 @@ Based on inversion of the Poisson test using chi-square quantiles:
   \right].
 }
 
+\strong{Daly:}
+For \eqn{x>0}, the limits use the same gamma quantiles as the Garwood
+interval. For \eqn{x=0}, the upper limit is
+\eqn{-\log(\alpha)/T}, using the full error probability
+because the lower limit is zero. At 95% confidence and unit exposure, this
+gives 2.996 rather than the Garwood upper limit 3.689. This is the
+zero-count convention described by Daly (1992) and used by
+\code{epitools::pois.daly()}.
+
 \strong{Score:}
 Inverts the Poisson score statistic. For a tail critical value \eqn{z},
 let \eqn{x_L=\max(0,x-1/2)} and \eqn{x_U=x+1/2} when corrected, and
@@ -123,6 +134,11 @@ scale for methods that support it.
 rate_1s_ci(5, 10)
 rate_1s_ci(5, 10, method = "score")
 rate_1s_ci(5, 10, method = c("exact", "score", "log"))
-rate_1s_ci(0, 10, method = "exact")
+rate_1s_ci(0, 1, method = c("exact", "daly"))
 
+}
+\references{
+Daly, L. (1992). Simple SAS macros for the calculation of exact binomial
+and Poisson confidence limits. \emph{Computers in Biology and Medicine},
+22(5), 351--361. \doi{10.1016/0010-4825(92)90023-G}
 }

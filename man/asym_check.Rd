@@ -18,7 +18,8 @@ one-rate counts accept the arguments of \code{rate_1s_ci()}.}
 
 \item{method}{Raw-data procedure: \code{"pearson"}, \code{"likelihood-ratio"},
 \code{"fisher"}, or \code{"mantel-haenszel"}. Rate CI methods
-\code{"exact"}, \code{"score"}, \code{"wilson-hilferty"},
+\code{"exact"}, \code{"daly"}, \code{"score"},
+\code{"wilson-hilferty"},
 \code{"wald"}, and
 \code{"log"} select one-rate intervals. For a function pre-check,
 this is that function's method argument. Omit for result objects.}

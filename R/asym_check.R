@@ -9,7 +9,8 @@
 #'   one-rate counts accept the arguments of \code{rate_1s_ci()}.
 #' @param method Raw-data procedure: \code{"pearson"}, \code{"likelihood-ratio"},
 #'   \code{"fisher"}, or \code{"mantel-haenszel"}. Rate CI methods
-#'   \code{"exact"}, \code{"score"}, \code{"wilson-hilferty"},
+#'   \code{"exact"}, \code{"daly"}, \code{"score"},
+#'   \code{"wilson-hilferty"},
 #'   \code{"wald"}, and
 #'   \code{"log"} select one-rate intervals. For a function pre-check,
 #'   this is that function's method argument. Omit for result objects.
@@ -335,13 +336,13 @@ mantelhaen_stratum_variance <- function(tab) {
   orientation <- resolve_ci_side(args$side, args$alternative)
   methods <- args$method
   if (!is.character(methods) || !length(methods) || anyNA(methods) ||
-      any(!methods %in% c("exact", "score", "wilson-hilferty", "wald",
-                          "log"))) {
+      any(!methods %in% c("exact", "daly", "score", "wilson-hilferty",
+                          "wald", "log"))) {
     stop("unsupported one-rate interval method")
   }
   fallback <- x == 0 & (methods == "log" |
     (methods == "wald" & !args$correct))
-  approximate <- methods != "exact" & !fallback
+  approximate <- !methods %in% c("exact", "daly") & !fallback
   checks <- do.call(rbind, lapply(seq_along(methods), function(i) {
     threshold <- if (!approximate[i]) NA_real_ else
       switch(methods[i], wald = 50, log = 10,

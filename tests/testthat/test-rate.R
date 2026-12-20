@@ -8,6 +8,21 @@ test_that("rate_1s_ci returns stable exact intervals", {
                tolerance = 1e-7)
 })
 
+test_that("Daly rate interval matches its gamma and zero-count formulas", {
+  zero <- rate_1s_ci(0, exposure = 1, method = c("daly", "exact"))
+  positive <- rate_1s_ci(5, exposure = 10, method = c("daly", "exact"))
+  lower <- rate_1s_ci(0, exposure = 2, method = "daly", side = "lower")
+  upper <- rate_1s_ci(0, exposure = 2, method = "daly", side = "upper")
+
+  expect_equal(unname(zero$conf.int["daly", ]), c(0, -log(0.05)))
+  expect_equal(unname(zero$conf.int["exact", ]), c(0, qchisq(0.975, 2) / 2))
+  expect_equal(unname(positive$conf.int["daly", ]),
+               unname(positive$conf.int["exact", ]))
+  expect_equal(as.numeric(lower$conf.int), c(0, Inf))
+  expect_equal(as.numeric(upper$conf.int), c(0, -log(0.05) / 2))
+  expect_false(asym_check(rate_1s_ci(0, method = "daly"))$applicable)
+})
+
 test_that("rate_1s_ci methods return stable intervals", {
   methods <- c("score", "wilson-hilferty", "wald", "log")
   expected <- list(

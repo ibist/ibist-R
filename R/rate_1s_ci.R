@@ -15,6 +15,8 @@
 #' @param method Method or methods for confidence interval. One or more of:
 #'   \itemize{
 #'     \item \code{"exact"}: Exact (Garwood) interval
+#'     \item \code{"daly"}: Gamma-quantile interval with Daly's
+#'       zero-count upper limit
 #'     \item \code{"score"}: Score interval (inversion of score test)
 #'     \item \code{"wilson-hilferty"}: Wilson-Hilferty interval
 #'     \item \code{"wald"}: Wald interval (normal approximation)
@@ -41,6 +43,15 @@
 #'     \frac{1}{2T} \chi^2_{2(x+1), 1-\alpha/2}
 #'   \right].
 #' }
+#'
+#' \strong{Daly:}
+#' For \eqn{x>0}, the limits use the same gamma quantiles as the Garwood
+#' interval. For \eqn{x=0}, the upper limit is
+#' \eqn{-\log(\alpha)/T}, using the full error probability
+#' because the lower limit is zero. At 95% confidence and unit exposure, this
+#' gives 2.996 rather than the Garwood upper limit 3.689. This is the
+#' zero-count convention described by Daly (1992) and used by
+#' \code{epitools::pois.daly()}.
 #'
 #' \strong{Score:}
 #' Inverts the Poisson score statistic. For a tail critical value \eqn{z},
@@ -96,15 +107,20 @@
 #' rate_1s_ci(5, 10)
 #' rate_1s_ci(5, 10, method = "score")
 #' rate_1s_ci(5, 10, method = c("exact", "score", "log"))
-#' rate_1s_ci(0, 10, method = "exact")
+#' rate_1s_ci(0, 1, method = c("exact", "daly"))
 #'
-#' @importFrom stats qchisq
+#' @references
+#' Daly, L. (1992). Simple SAS macros for the calculation of exact binomial
+#' and Poisson confidence limits. \emph{Computers in Biology and Medicine},
+#' 22(5), 351--361. \doi{10.1016/0010-4825(92)90023-G}
+#'
+#' @importFrom stats qchisq qgamma
 
 #' @export
 rate_1s_ci <- function(
   x, exposure = 1.0,
   conf_level = 0.95,
-  method = c("exact", "score", "wilson-hilferty", "wald", "log"),
+  method = c("exact", "daly", "score", "wilson-hilferty", "wald", "log"),
   correct = TRUE,
   side = NULL, alternative = NULL, ..., asym_check = FALSE
 ) {
@@ -130,6 +146,7 @@ rate_1s_ci <- function(
 
   ci_methods <- list(
     exact = ci_exact,
+    daly = ci_daly,
     score = ci_score,
     wald  = ci_wald,
     log   = ci_log,
@@ -159,6 +176,20 @@ rate_1s_ci <- function(
     x = x, exposure = exposure, method = methods, conf_level = conf_level,
     correct = correct, side = side, alternative = NULL))
   result
+}
+
+ci_daly <- function(x, exposure, conf_level, correct = TRUE,
+                    alternative = "two.sided", ...) {
+  side <- resolve_ci_side(alternative = alternative)$side
+  tail <- ci_tail(conf_level, side)
+  if (x == 0) {
+    alpha <- 1 - conf_level
+    upper_tail <- if (side == "two.sided") alpha else tail
+    return(ci_bounds(c(0, -log(upper_tail) / exposure), side))
+  }
+  lower <- stats::qgamma(tail, shape = x) / exposure
+  upper <- stats::qgamma(1 - tail, shape = x + 1) / exposure
+  ci_bounds(c(lower, upper), side)
 }
 
 ci_exact <- function(x, exposure, conf_level, correct = TRUE,
