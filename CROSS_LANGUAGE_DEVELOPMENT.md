@@ -1,6 +1,6 @@
 # R, Python, and Julia development principles
 
-Agreed: 2026-11-06. Last updated: 2026-12-16.
+Agreed: 2026-11-06. Last updated: 2026-12-19.
 
 This document records the agreed approach to the Python and Julia sister
 packages for ibist. It is the authoritative policy for all three implementations.
@@ -1038,6 +1038,45 @@ calls remain valid. Book sources are unchanged.
 The first complete implementation should combine datasets and `or_2x2_ci()`,
 including documentation and cross-language validation, to establish the
 conventions before translating the remaining methods.
+
+## Inverse-variance meta-analysis
+
+The shared public function is `meta(yi, vi, model, tau_method, conf_level)`.
+It fits an independent-study common-effect model or a univariate
+random-effects model to normally distributed effect estimates and known,
+positive sampling variances. It does not calculate effect sizes from raw data.
+Meta-regression, multilevel, and network models remain out of scope.
+
+Random-effects tau-squared methods are `dersimonian-laird`, `hedges`,
+`hunter-schmidt`, `sidik-jonkman`, `ml`, `reml`, and `paule-mandel`. Apply the
+definitions used by `metafor::rma.uni()` for the corresponding standard
+estimators; this package's API and result object remain native. Hedges,
+Hunter--Schmidt, and Paule--Mandel estimates are truncated to zero where their
+estimating equations yield a negative value. Sidik--Jonkman uses its
+nonnegative two-step estimator. ML and REML solve their scalar likelihood
+score equations. Empirical Bayes is not a separate option because it is
+equivalent to Paule--Mandel for this model.
+
+Both models report the number of studies, pooled estimate, normal Wald
+standard error, interval, Z statistic, and two-sided p-value. Heterogeneity
+summaries include Cochran Q and its chi-square p-value, I-squared in percent,
+and H-squared. Common-effect results use Q-based I-squared and H-squared.
+Random-effects results use `v_typical=(k-1)/C`, where
+`C=sum(1/vi)-sum((1/vi)^2)/sum(1/vi)`, with
+`I2=100*tau2/(v_typical+tau2)` and `H2=1+tau2/v_typical`. Thus these
+definitions equal the Q-based values for DerSimonian--Laird. Random-effects
+models also report a prediction interval using the t critical value with
+`k - 2` degrees of freedom and standard error `sqrt(SE^2 + tau2)`; it is
+unavailable for fewer than three studies. R returns `ibist_meta`; Python
+returns `MetaAnalysisResult`. Both preserve the same model and estimator
+labels and full-precision estimates. Python uses snake_case field names.
+
+The initial reference comparison used `metafor` 5.0-1 for all seven
+tau-squared estimators on a heterogeneous five-study fixture. Estimates,
+standard errors, and pooled effects agreed within 5e-6 absolute tolerance;
+the book's four-study mesh example reproduces Q=1.8855, p=0.5965, and the
+zero DerSimonian--Laird variance. This is a numerical reference check, not an
+interface dependency.
 
 ## Maintaining these decisions
 

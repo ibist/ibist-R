@@ -25,6 +25,11 @@ interval describe the conditional odds ratio. All methods return observed
 and expected counts; Fisher returns no chi-squared statistic or degrees
 of freedom.
 
+`meta(yi, vi)` fits common-effect and random-effects inverse-variance models.
+The random-effects model offers DerSimonian--Laird, Hedges, Hunter--Schmidt,
+Sidik--Jonkman, ML, REML, and Paule--Mandel tau-squared estimators, with
+heterogeneity summaries and a prediction interval.
+
 `nominal_assoc(x)` returns Phi, Pearson's contingency coefficient, and
 Cramer's V as descriptive point estimates. Use `measure = "cramer-v"` to
 select one measure. Phi is non-negative for all table sizes and can exceed
